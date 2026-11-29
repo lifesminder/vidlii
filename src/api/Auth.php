@@ -1,7 +1,7 @@
 <?php
-    namespace Vidlii\Vidlii\API;
+    namespace VidLii\API;
 
-    class Auth extends \Vidlii\Vidlii\API {
+    class Auth extends \VidLii\API {
         function login($args, $files = null) {
             require_once $this->dir."/_includes/init.php";
 
@@ -18,8 +18,9 @@
                     $userData = $this->db("SELECT username, password from users where username = \"$username\" or displayname = \"$username\" or email = \"$username\"", false)["data"];
                     $valid = password_verify($password, $userData["password"]);
                     if($valid) {
-                        $_USER->username = $userData["username"];
-                        if($_USER->login()) {
+                        // A user of its own, as init.php may have been loaded elsewhere and its $_USER isn't ours to reach
+                        $user = new \User($userData["username"], new \VidLii\DB(false));
+                        if($user->login()) {
                             $data = $this->api_message(0, "Access Granted");
                         }
                         else $data = $this->api_message(-1, "Invalid Username or Password");

@@ -36,6 +36,8 @@ class HttpCache implements HttpKernelInterface, TerminableInterface
     private ?ResponseCacheStrategyInterface $surrogateCacheStrategy = null;
     private array $options = [];
     private array $traces = [];
+    private ?Request $forwardedRequest = null;
+    private ?Request $backendRequest = null;
 
     /**
      * Constructor.
@@ -89,7 +91,12 @@ class HttpCache implements HttpKernelInterface, TerminableInterface
         array $options = [],
     ) {
         // needed in case there is a fatal error because the backend is too slow to respond
-        register_shutdown_function($this->store->cleanup(...));
+        $pid = getmypid();
+        register_shutdown_function(static function () use ($store, $pid) {
+            if ($pid === getmypid()) {
+                $store->cleanup();
+            }
+        });
 
         $this->options = array_merge([
             'debug' => false,
@@ -186,6 +193,8 @@ class HttpCache implements HttpKernelInterface, TerminableInterface
         // FIXME: catch exceptions and implement a 500 error page here? -> in Varnish, there is a built-in error page mechanism
         if (HttpKernelInterface::MAIN_REQUEST === $type) {
             $this->traces = [];
+            $this->forwardedRequest = null;
+            $this->backendRequest = null;
             // Keep a clone of the original request for surrogates so they can access it.
             // We must clone here to get a separate instance because the application will modify the request during
             // the application flow (we know it always does because we do ourselves by setting REMOTE_ADDR to 127.0.0.1
@@ -217,6 +226,12 @@ class HttpCache implements HttpKernelInterface, TerminableInterface
                 } catch (CacheWasLockedException) {
                 }
             } while (null === $response);
+        }
+
+        if (HttpKernelInterface::MAIN_REQUEST === $type) {
+            // Expose the request actually handled by the backend (a sub-request on a cache miss)
+            // to kernel.terminate listeners, as would happen behind a real reverse proxy.
+            $this->backendRequest = $this->forwardedRequest ?? $request;
         }
 
         $this->restoreResponseBody($request, $response);
@@ -252,7 +267,7 @@ class HttpCache implements HttpKernelInterface, TerminableInterface
         }
 
         if ($this->getKernel() instanceof TerminableInterface) {
-            $this->getKernel()->terminate($request, $response);
+            $this->getKernel()->terminate($this->backendRequest ?? $request, $response);
         }
     }
 
@@ -344,7 +359,12 @@ class HttpCache implements HttpKernelInterface, TerminableInterface
         if (!$this->isFreshEnough($request, $entry)) {
             $this->record($request, 'stale');
 
-            return $this->validate($request, $entry, $catch);
+            try {
+                return $this->validate($request, $entry, $catch);
+            } finally {
+                // release the lock taken by isFreshEnough(), even when nothing was stored
+                $this->store->unlock($request);
+            }
         }
 
         if ($entry->headers->hasCacheControlDirective('no-cache')) {
@@ -464,6 +484,13 @@ class HttpCache implements HttpKernelInterface, TerminableInterface
 
         // always a "master" request (as the real master request can be in cache)
         $response = SubRequestHandler::handle($this->kernel, $request, HttpKernelInterface::MAIN_REQUEST, $catch);
+        $this->forwardedRequest = $request;
+
+        // These headers drive how the body is restored before sending the response.
+        // Only the store and the surrogate may set them, never the backend.
+        $response->headers->remove('X-Body-File');
+        $response->headers->remove('X-Body-Eval');
+        $response->headers->remove('X-Content-Digest');
 
         /*
          * Support stale-if-error given on Responses or as a config option.
@@ -569,12 +596,19 @@ class HttpCache implements HttpKernelInterface, TerminableInterface
         // wait for the lock to be released
         if ($this->waitForLock($request)) {
             throw new CacheWasLockedException(); // unwind back to handle(), try again
-        } else {
-            // backend is slow as hell, send a 503 response (to avoid the dog pile effect)
-            $entry->setStatusCode(503);
-            $entry->setContent('503 Service Unavailable');
-            $entry->headers->set('Retry-After', 10);
         }
+
+        // a no-cache entry must be validated anyway, call the backend
+        if ($entry->headers->hasCacheControlDirective('no-cache')) {
+            return false;
+        }
+
+        // backend is slow as hell, send a 503 response (to avoid the dog pile effect)
+        $entry->setStatusCode(503);
+        if (!$entry->headers->has('X-Body-File') && !$entry->headers->has('X-Body-Eval')) {
+            $entry->setContent('503 Service Unavailable');
+        }
+        $entry->headers->set('Retry-After', 10);
 
         return true;
     }
@@ -598,9 +632,13 @@ class HttpCache implements HttpKernelInterface, TerminableInterface
             }
 
             $this->store->write($request, $response);
-            $this->record($request, 'store');
 
-            $response->headers->set('Age', $response->getAge());
+            // A response that cannot provide its content, like StreamedResponse, is stored only if the store gave it a content digest
+            if (false !== $response->getContent() || $response->headers->has('X-Content-Digest')) {
+                $this->record($request, 'store');
+
+                $response->headers->set('Age', $response->getAge());
+            }
         } catch (\Exception $e) {
             $this->record($request, 'store-failed');
 
@@ -625,20 +663,27 @@ class HttpCache implements HttpKernelInterface, TerminableInterface
         if ($response->headers->has('X-Body-Eval')) {
             \assert(self::BODY_EVAL_BOUNDARY_LENGTH === 24);
 
+            $level = ob_get_level();
             ob_start();
 
-            $content = $response->getContent();
-            $boundary = substr($content, 0, 24);
-            $j = strpos($content, $boundary, 24);
-            echo substr($content, 24, $j - 24);
-            $i = $j + 24;
-
-            while (false !== $j = strpos($content, $boundary, $i)) {
-                [$uri, $alt, $ignoreErrors, $part] = explode("\n", substr($content, $i, $j - $i), 4);
+            try {
+                $content = $response->getContent();
+                $boundary = substr($content, 0, 24);
+                $j = strpos($content, $boundary, 24);
+                echo substr($content, 24, $j - 24);
                 $i = $j + 24;
 
-                echo $this->surrogate->handle($this, $uri, $alt, $ignoreErrors);
-                echo $part;
+                while (false !== $j = strpos($content, $boundary, $i)) {
+                    [$uri, $alt, $ignoreErrors, $part] = explode("\n", substr($content, $i, $j - $i), 4);
+                    $i = $j + 24;
+
+                    echo $this->surrogate->handle($this, $uri, $alt, $ignoreErrors);
+                    echo $part;
+                }
+            } catch (\Throwable $e) {
+                Response::closeOutputBuffers($level, false);
+
+                throw $e;
             }
 
             $response->setContent(ob_get_clean());
@@ -676,7 +721,7 @@ class HttpCache implements HttpKernelInterface, TerminableInterface
             $key = strtolower(str_replace('HTTP_', '', $key));
 
             if ('cookie' === $key) {
-                if (\count($request->cookies->all())) {
+                if ($request->cookies->all()) {
                     return true;
                 }
             } elseif ($request->headers->has($key)) {
@@ -718,6 +763,10 @@ class HttpCache implements HttpKernelInterface, TerminableInterface
      */
     private function mayServeStaleWhileRevalidate(Response $entry): bool
     {
+        if ($entry->mustRevalidate()) {
+            return false;
+        }
+
         $timeout = $entry->headers->getCacheControlDirective('stale-while-revalidate');
         $timeout ??= $this->options['stale_while_revalidate'];
 

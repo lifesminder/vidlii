@@ -2,12 +2,12 @@
     require "vendor/autoload.php";
     error_reporting(E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED);
 
-    use \Vidlii\Vidlii\API;
-    use \Vidlii\Vidlii\Engine;
-    use \Vidlii\Vidlii\Setup;
+    $vidlii = new \VidLii\VidLii();
+    $engine = $vidlii;
+
+    use \VidLii\Setup;
     $router = new \Bramus\Router\Router();
-    $api = new API($_SERVER["DOCUMENT_ROOT"]);
-    $engine = new Engine();
+    $api = $vidlii->api;
 
     $router->before("GET|POST", "/(.*)", function() {
         global $engine;
@@ -17,137 +17,19 @@
     });
     $router->all("/", function() use($api, $engine) {
         require_once "_includes/init.php";
-        $message = ""; $messageColor = "";
-        if(isset($_COOKIE["old"]) && (bool)$_COOKIE["old"]) {
-            include_once "indexold.php";
-        } else {
-            $session = $api->session();
-            $feed = new \Vidlii\Vidlii\API\Feed($_SERVER["DOCUMENT_ROOT"]);
-            $feed = $feed->index();
-            // selected modules
-            if(!empty($_COOKIE["h"])) {
-                $modules = explode(",", $_COOKIE["h"]);
-                $modules = ["subscriptions" => str_replace("a=", "", $modules[0]), "inbox" => str_replace("b=", "", $modules[1]), "recommended" => str_replace("c=", "", $modules[2]), "stats" => str_replace("d=", "", $modules[3]), "being_watched" => str_replace("e=", "", $modules[4]), "featured" => str_replace("f=", "", $modules[5]), "most_popular" => str_replace("g=", "", $modules[6])];
-            } else {
-                $modules = ["subscriptions" => true, "recommended" => true, "being_watched" => false, "featured" => true, "most_popular" => true, "inbox" => true, "stats" => false];
-            }
-            // widgets positions
-            if($session["user"]["id"] != -1) {
-                if(isset($_POST["save_modules"])) {
-                    $i_subs = isset($_POST["i_subs"]) ? 1 : 0;
-                    $i_in = isset($_POST["i_in"])   ? 1 : 0;
-                    $i_rec = isset($_POST["i_rec"])  ? 1 : 0;
-                    $i_stat = isset($_POST["i_stat"]) ? 1 : 0;
-                    $i_bein = isset($_POST["i_bein"]) ? 1 : 0;
-                    $i_feat = isset($_POST["i_feat"]) ? 1 : 0;
-                    $i_pop = isset($_POST["i_pop"])  ? 1 : 0;
-
-                    setcookie("h", "a=$i_subs,b=$i_in,c=$i_rec,d=$i_stat,e=$i_bein,f=$i_feat,g=$i_pop", time() + 60 * 60 * 24 * 128, "/");
-
-                    $modules = [
-                        "subscriptions" => (bool)$i_subs,
-                        "inbox" => (bool)$i_in,
-                        "recommended" => (bool)$i_rec,
-                        "stats" => (bool)$i_stat,
-                        "being_watched" => (bool)$i_bein,
-                        "featured" => (bool)$i_feat,
-                        "most_popular" => (bool)$i_pop
-                    ];
-
-                    $message = "Homepage successfully updated";
-                    $messageColor = "green";
-                }
-                if(!empty($_COOKIE["po"])) {
-                    $position = explode(",", str_replace("0=", "", str_replace("1=", "", str_replace("2=", "", str_replace("3=", "", str_replace("4=", "", $_COOKIE["po"]))))));
-                    $position = [0 => $position[0], 1 => $position[1], 2 => $position[2], 3 => $position[3], 4 => $position[4]];
-                } else {
-                    $position = [0 => "s", 1 => "r", 2 => "b", 3 => "f", 4 => "m"];
-                }
-            } else {
-                $position = [0 => "r", 1 => "b", 2 => "f", 3 => "m"];
-            }
-            // statistics
-            $stats = $api->db("SELECT video_views, channel_views, subscriptions, subscribers, friends FROM users WHERE username = :user", false, ["user" => $session["user"]["displayname"]]);
-            $stats = ($stats["count"] == 1) ? $stats["data"] : [];
-            if($stats["subscriptions"] > 0) {
-                $Subscription_Videos = new Videos($DB, $_USER);
-                $Subscription_Videos->JOIN = "INNER JOIN subscriptions ON subscriptions.subscription = videos.uploaded_by";
-                $Subscription_Videos->WHERE_P = ["subscriptions.subscriber" => $session["user"]["username"]];
-                $Subscription_Videos->WHERE_C = " AND videos.url <> 'OvQv1MiQN0X' ";
-                $Subscription_Videos->LIMIT = 8;
-                $Subscription_Videos->ORDER_BY = "videos.uploaded_on DESC";
-                $Subscription_Videos->Shadowbanned_Users = false;
-                $Subscription_Videos->get();
-
-                if ($Subscription_Videos::$Videos) {
-                    $Subscription_Videos = $Subscription_Videos->fixed();
-                } else {
-                    $Subscription_Videos = false;
-                }
-            }
-            // watched videos
-            $Watched = new Videos($DB, $_USER);
-            $Watched->JOIN = "INNER JOIN recently_viewed ON videos.url = recently_viewed.url";
-            $Watched->ORDER_BY = "recently_viewed.time_viewed DESC";
-            $Watched->Blocked = false;
-            $Watched->LIMIT = 4;
-            $Watched->Racism = false;
-            $Watched->get();
-            $Watched = $Watched->fixed();
-            // recommended videos
-            if($session["user"]["id"] != -1) {
-                $Recommended_Videos = new Videos($DB, $_USER);
-                $Recommended_Videos->LIMIT = 8;
-                $Recommended_Videos->Blocked = false;
-                $Recommended_Videos->Racism = false;
-                $Recommended_Videos->get();
-
-                $Recommended_Amount = $Recommended_Videos::$Amount;
-                if($Recommended_Videos::$Videos) {
-                    $Recommended_Videos = $Recommended_Videos->fixed();
-                } else {
-                    $Recommended_Videos = false;
-                }
-            } else {
-                $Recommended_Amount = 0;
-            }
-
-            $engine->template("nouveau/index.html", [
-                "categories" => [
-                    1 => "Film & Animation",
-                    2 => "Autos & Vehicles",
-                    3 => "Music",
-                    4 => "Pets & Animals",
-                    5 => "Sports",
-                    6 => "Travel & Events",
-                    7 => "Gaming",
-                    8 => "People & Blogs",
-                    9 => "Comedy",
-                    10 => "Entertainment",
-                    11 => "News & Politics",
-                    12 => "Howto & Style",
-                    13 => "Education",
-                    14 => "Science & Technology",
-                    15 => "Nonprofits & Activism"
-                ],
-                "feed" => $feed,
-                "modules" => $modules,
-                "position" => $position,
-                "stats" => [
-                    "channel" => $stats,
-                    "inbox" => []
-                ],
-                "watched" => $Watched,
-                "recommended" => [
-                    "videos" => $Recommended_Videos,
-                    "amount" => $Recommended_Amount,
-                ],
-                "subscriptions" => $Subscription_Videos,
-                "message" => $message,
-                "messageColor" => $messageColor,
-                "page_type" => "Home"
-            ]);
+        $module = new \VidLii\Modules\Home();
+        if($module->banned((string)user_ip())) {
+            http_response_code(403);
+            echo "You are banned";
+            exit();
         }
+        $args = $module->show($_COOKIE, $_POST);
+        if($args["message"] != "") setcookie("h", $args["cookie_h"], time() + 60 * 60 * 24 * 128, "/");
+        $feed = (new \VidLii\API\Feed($_SERVER["DOCUMENT_ROOT"]))->index();
+        $feed["inbox"] = $args["inbox"];
+        $feed["popular_videos"] = ["count" => count($args["popular"]), "data" => $args["popular"]];
+        unset($args["inbox"], $args["popular"], $args["cookie_h"]);
+        $engine->template("nouveau/index.html", $args + ["feed" => $feed]);
     });
     $router->all("/videos", function() {
         require_once "_includes/init.php";
@@ -326,114 +208,110 @@
     });
     $router->all("/community", function() {
         require_once "_includes/init.php";
-        if(isset($_COOKIE["old"]) && (bool)$_COOKIE["old"]) {
-            include_once "community.php";
-        } else {
-            global $api;
-            $session = $api->session();
-            $message = "";
+        global $api;
+        $session = $api->session();
+        $message = "";
 
-            if (isset($_POST["submit_suggestion"]) && $session["user"]["username"] != -1) {
-                $_GUMP->validation_rules([
-                    "s_title" => "required|max_len,100",
-                    "s_description" => "required|max_len,1100"
-                ]);
-                $_GUMP->filter_rules([
-                    "s_title" => "trim|NoHTML",
-                    "s_description" => "trim|NoHTML"
-                ]);
+        if (isset($_POST["submit_suggestion"]) && $session["user"]["username"] != -1) {
+            $_GUMP->validation_rules([
+                "s_title" => "required|max_len,100",
+                "s_description" => "required|max_len,1100"
+            ]);
+            $_GUMP->filter_rules([
+                "s_title" => "trim|NoHTML",
+                "s_description" => "trim|NoHTML"
+            ]);
 
-                $Validation = $_GUMP->run($_POST);
-                if ($Validation) {
-                    $Title = $Validation["s_title"];
-                    $Description = $Validation["s_description"];
-                    $Feature_Exist = $api->db("SELECT id FROM feature_suggestions WHERE from_user = :USERNAME", false, ["USERNAME" => $session["user"]["username"]]);
+            $Validation = $_GUMP->run($_POST);
+            if ($Validation) {
+                $Title = $Validation["s_title"];
+                $Description = $Validation["s_description"];
+                $Feature_Exist = $api->db("SELECT id FROM feature_suggestions WHERE from_user = :USERNAME", false, ["USERNAME" => $session["user"]["username"]]);
 
-                    if($Feature_Exist["count"] == 0) {
-                        $DB->modify("INSERT INTO feature_suggestions (title,description,from_user) VALUES (:TITLE,:DESCRIPTION,:USERNAME)", false, [
-                            ":TITLE" => $Title,
-                            ":DESCRIPTION" => $Description,
-                            ":USERNAME" => $session["user"]["username"]
-                        ]);
-                        $message = "Your suggestion has been added! Thank you.";
-                        // notification("","/community","green"); exit();
-                    } else {
-                        $message = "You can only have one suggestion at once!";
-                        // notification("You can only have one suggestion at once!","/community"); exit();
-                    }
+                if($Feature_Exist["count"] == 0) {
+                    $DB->modify("INSERT INTO feature_suggestions (title,description,from_user) VALUES (:TITLE,:DESCRIPTION,:USERNAME)", false, [
+                        ":TITLE" => $Title,
+                        ":DESCRIPTION" => $Description,
+                        ":USERNAME" => $session["user"]["username"]
+                    ]);
+                    $message = "Your suggestion has been added! Thank you.";
+                    // notification("","/community","green"); exit();
+                } else {
+                    $message = "You can only have one suggestion at once!";
+                    // notification("You can only have one suggestion at once!","/community"); exit();
                 }
             }
-
-            $Random_Video = new Videos($DB, $_USER);
-            $Random_Video->Blocked = false;
-            $Random_Video->LIMIT = 1;
-
-            if (!isset($_GET["v"])) {
-                $Random_Video->ORDER_BY = "rand()";
-            } elseif ($_GET["v"] == "l") {
-                $Random_Video->ORDER_BY = "videos.uploaded_on DESC";
-            } elseif ($_GET["v"] == "b") {
-                $Random_Video->JOIN     = "INNER JOIN recently_viewed ON videos.url = recently_viewed.url";
-                $Random_Video->ORDER_BY = "recently_viewed.time_viewed DESC";
-            } else {
-                redirect("/community");
-            }
-
-            $Random_Video->get();
-            $Random_Video = $Random_Video->fixed();
-
-            $Status = $Random_Video["status"];
-            $URL = $Random_Video["url"];
-            $FILENAME = $Random_Video["file"];
-            $ISHD = $Random_Video["hd"] == 1 ? true : false;
-            $Length = $Random_Video["seconds"];
-            $Autoplay = false;
-
-            if (isset($_COOKIE["player"])) {
-                $Player = (int)$_COOKIE["player"];
-                if ($Player < 0 || $Player > 3) $Player = 2;
-            } else {
-                $Player = 2;
-            }
-
-            // RECENTLY FAVORITED VIDEOS
-            $Favorites = new Videos($DB, $_USER);
-            $Favorites->ORDER_BY = "video_favorites.date DESC";
-            $Favorites->SELECT .= ", video_favorites.date";
-            $Favorites->JOIN = "INNER JOIN video_favorites ON videos.url = video_favorites.url";
-            $Favorites->LIMIT = 4;
-            $Favorites->Blocked = false;
-            $Favorites->get();
-            $Favorites = $Favorites->fixed();
-
-            // RECENT COMMENTS
-            $Comments = $api->db("SELECT video_comments.comment, videos.url, video_comments.by_user, videos.title, users.avatar, users.displayname FROM video_comments INNER JOIN users ON video_comments.by_user = users.username INNER JOIN videos ON video_comments.url = videos.url WHERE videos.privacy = 0 AND videos.status = 2 AND videos.banned_uploader = 0 AND videos.shadowbanned_uploader = 0 ORDER BY video_comments.date_sent DESC LIMIT 5", true);
-
-            // FEATURE REQUESTS
-            $Requests = $api->db("SELECT users.avatar, users.displayname, feature_suggestions.title, feature_suggestions.description, feature_suggestions.from_user FROM feature_suggestions INNER JOIN users ON feature_suggestions.from_user = users.username WHERE users.banned = 0 ORDER BY rand() LIMIT 5", true);
-
-            if ($session["session"] != -1) {
-                $Your_Request = $api->db("SELECT users.avatar, users.displayname, feature_suggestions.title, feature_suggestions.description, feature_suggestions.from_user FROM feature_suggestions INNER JOIN users ON feature_suggestions.from_user = users.username WHERE feature_suggestions.from_user = :USERNAME", true, ["USERNAME" => $session["user"]["username"]]);
-                if ($Your_Request["count"] == 1) { $Has_Requested = true; } else { $Has_Requested = false; }
-            } else {
-                $Has_Requested = false;
-            }
-
-            // CURRENTLY WINNING CONTEST
-            $Contest = $api->db("SELECT contest_entries.url, videos.title FROM contest_entries INNER JOIN videos ON contest_entries.url = videos.url ORDER BY votes DESC LIMIT 1", true);
-
-            $engine->template("nouveau/community.html", [
-                "page_type" => "Community",
-                "get" => $_GET,
-                "random" => $Random_Video,
-                "favorites" => $Favorites,
-                "has_requested" => $Has_Requested,
-                "your_request" => $Your_Request,
-                "comments" => $Comments["data"] ?? [],
-                "requests" => $Requests["data"] ?? [],
-                "contenst" => $Contest,
-            ]);
         }
+
+        $Random_Video = new Videos($DB, $_USER);
+        $Random_Video->Blocked = false;
+        $Random_Video->LIMIT = 1;
+
+        if (!isset($_GET["v"])) {
+            $Random_Video->ORDER_BY = "rand()";
+        } elseif ($_GET["v"] == "l") {
+            $Random_Video->ORDER_BY = "videos.uploaded_on DESC";
+        } elseif ($_GET["v"] == "b") {
+            $Random_Video->JOIN = "INNER JOIN recently_viewed ON videos.url = recently_viewed.url";
+            $Random_Video->ORDER_BY = "recently_viewed.time_viewed DESC";
+        } else {
+            redirect("/community");
+        }
+
+        $Random_Video->get();
+        $Random_Video = $Random_Video->fixed();
+
+        $Status = $Random_Video["status"];
+        $URL = $Random_Video["url"];
+        $FILENAME = $Random_Video["file"];
+        $ISHD = $Random_Video["hd"] == 1 ? true : false;
+        $Length = $Random_Video["seconds"];
+        $Autoplay = false;
+
+        if (isset($_COOKIE["player"])) {
+            $Player = (int)$_COOKIE["player"];
+            if ($Player < 0 || $Player > 3) $Player = 2;
+        } else {
+            $Player = 2;
+        }
+
+        // RECENTLY FAVORITED VIDEOS
+        $Favorites = new Videos($DB, $_USER);
+        $Favorites->ORDER_BY = "video_favorites.date DESC";
+        $Favorites->SELECT .= ", video_favorites.date";
+        $Favorites->JOIN = "INNER JOIN video_favorites ON videos.url = video_favorites.url";
+        $Favorites->LIMIT = 4;
+        $Favorites->Blocked = false;
+        $Favorites->get();
+        $Favorites = $Favorites->fixed();
+
+        // RECENT COMMENTS
+        $Comments = $api->db("SELECT video_comments.comment, videos.url, video_comments.by_user, videos.title, users.avatar, users.displayname FROM video_comments INNER JOIN users ON video_comments.by_user = users.username INNER JOIN videos ON video_comments.url = videos.url WHERE videos.privacy = 0 AND videos.status = 2 AND videos.banned_uploader = 0 AND videos.shadowbanned_uploader = 0 ORDER BY video_comments.date_sent DESC LIMIT 5", true);
+
+        // FEATURE REQUESTS
+        $Requests = $api->db("SELECT users.avatar, users.displayname, feature_suggestions.title, feature_suggestions.description, feature_suggestions.from_user FROM feature_suggestions INNER JOIN users ON feature_suggestions.from_user = users.username WHERE users.banned = 0 ORDER BY rand() LIMIT 5", true);
+
+        if ($session["session"] != -1) {
+            $Your_Request = $api->db("SELECT users.avatar, users.displayname, feature_suggestions.title, feature_suggestions.description, feature_suggestions.from_user FROM feature_suggestions INNER JOIN users ON feature_suggestions.from_user = users.username WHERE feature_suggestions.from_user = :USERNAME", true, ["USERNAME" => $session["user"]["username"]]);
+            if ($Your_Request["count"] == 1) { $Has_Requested = true; } else { $Has_Requested = false; }
+        } else {
+            $Has_Requested = false;
+        }
+
+        // CURRENTLY WINNING CONTEST
+        $Contest = $api->db("SELECT contest_entries.url, videos.title FROM contest_entries INNER JOIN videos ON contest_entries.url = videos.url ORDER BY votes DESC LIMIT 1", true);
+
+        $engine->template("nouveau/community.html", [
+            "page_type" => "Community",
+            "get" => $_GET,
+            "random" => $Random_Video,
+            "favorites" => $Favorites,
+            "has_requested" => $Has_Requested,
+            "your_request" => $Your_Request,
+            "comments" => $Comments["data"] ?? [],
+            "requests" => $Requests["data"] ?? [],
+            "contenst" => $Contest,
+        ]);
     });
     $router->all("/admin/(.*)", function($page) {
         include_once "admin/$page.php";
@@ -450,15 +328,15 @@
     });
     $router->mount("/vi", function() use($router) {
         $router->get("/ava/(.*).jpg", function($id) {
-            $cdn = new \Vidlii\Vidlii\CDN($_SERVER["DOCUMENT_ROOT"]);
+            $cdn = new \VidLii\CDN($_SERVER["DOCUMENT_ROOT"]);
             $cdn->avatar($id, $_GET);
         });
         $router->get("/cover/(.*).jpg", function($id) {
-            $cdn = new \Vidlii\Vidlii\CDN($_SERVER["DOCUMENT_ROOT"]);
+            $cdn = new \VidLii\CDN($_SERVER["DOCUMENT_ROOT"]);
             $cdn->cover($id, $_GET);
         });
         $router->get("/(.*)/(.*).jpg", function($id, $type) {
-            $cdn = new \Vidlii\Vidlii\CDN($_SERVER["DOCUMENT_ROOT"]); $params = [];
+            $cdn = new \VidLii\CDN($_SERVER["DOCUMENT_ROOT"]); $params = [];
             switch(strtolower($type)) {
                 case "maxdefault": $params["percent"] = 1.0; break;
                 case "hqdefault": default: $params["percent"] = 0.5; break;
@@ -467,7 +345,7 @@
             $cdn->thumbnail($id, $params);
         });
         $router->get("/(.*).jpg", function($id) {
-            $cdn = new \Vidlii\Vidlii\CDN($_SERVER["DOCUMENT_ROOT"]);
+            $cdn = new \VidLii\CDN($_SERVER["DOCUMENT_ROOT"]);
             $cdn->thumbnail($id, $_GET);
         });
     });
@@ -475,10 +353,12 @@
         $router->get("/(\d+)", function($id) {
             global $api, $engine;
             require_once "_includes/init.php";
+            $parsedown = new \Parsedown();
 
             // Get blog post, according by ID
             $post = $api->db("SELECT * from blog where id = $id");
             if($post["count"] == 1) {
+                $post["data"]["content"] = $parsedown->parse($post["data"]["content"]);
                 $post["data"]["date"] = get_date($post["data"]["date"]);
             }
 
@@ -486,35 +366,47 @@
         });
         $router->get("/", function() {
             require_once "_includes/init.php";
+            $parsedown = new \Parsedown();
 
             // Blog posts
             $sort = (isset($_GET["sort"]) && strtolower($_GET["sort"]) == "old") ? "asc" : "desc";
-            $Blog_Posts = $DB->execute("SELECT * FROM blog ORDER BY date $sort");
-            foreach($Blog_Posts as $Key => $Post) {
-                $Blog_Posts[$Key]["content"] = nl2br($Post["content"]);
-                $Blog_Posts[$Key]["date"] = get_date($Post["date"]);
+            $posts = $api->db("SELECT * FROM blog ORDER BY date $sort", true); // make it more secure ---
+            $posts = ($posts["count"] > 0) ? $posts["data"] : [];
+            foreach($posts as $Key => $Post) {
+                $posts[$Key]["content"] = $parsedown->parse($Post["content"]);
+                $posts[$Key]["date"] = get_date($Post["date"]);
             }
 
-            $engine->template("nouveau/blog.html", ["posts" => $Blog_Posts]);
+            $engine->template("nouveau/blog.html", ["posts" => $posts]);
         });
     });
     $router->all("/api/(.*)", function($query) {
         global $api;
         $api->point($query, $_SERVER['REQUEST_METHOD'], ($_SERVER['REQUEST_METHOD'] == "POST") ? $_POST : $_GET, $_FILES);
     });
-    $router->mount("/user", function() use($router) {
-        $router->all("/(.*)/(.*)", function($user, $page) {
-            $_GET["user"] = $user; $_GET["page"] = $page;
-            include_once "profile.php";
-        });
-        $router->all("/(.*)", function($user) {
+    $router->mount("/user", function() use($router, $engine) {
+        $channel = function($user, $page) use($engine) {
             $_GET["user"] = $user;
-            include_once "profile.php";
-        });
-        $router->get("/", function() {
+            $userModule = new \VidLii\Modules\User($user);
             require_once "_includes/init.php";
-            if($_USER->displayname != null && $_USER->displayname != "") {
-                header("Location: /user/".$_USER->displayname);
+            if ($_SERVER["REQUEST_METHOD"] == "POST") {
+                [$message, $colour] = $userModule->post($_POST, $_FILES, $engine->api->session());
+                notification($message, $userModule->handle(), $colour);
+            }
+            [$template, $args] = $userModule->view($page, $_GET, $engine->api->session());
+            $engine->template($template, $args);
+        };
+        $router->all("/(.*)/(.*)", function($user, $page) use($channel) {
+            $_GET["page"] = $page;
+            $channel($user, $page);
+        });
+        $router->all("/(.*)", function($user) use($channel) {
+            $channel($user, (isset($_GET["page"]) && $_GET["page"] != "") ? $_GET["page"] : "index");
+        });
+        $router->get("/", function() use($engine) {
+            $session = $engine->api->session();
+            if (!empty($session["user"]["id"]) && $session["user"]["displayname"] != "") {
+                header("Location: /user/".$session["user"]["displayname"]);
             } else header("Location: /login?next=user");
         });
     });
@@ -532,7 +424,7 @@
                 if($username == "" || $password == "") {
                     $args["message"] = "All fields are required";
                 } else {
-                    $auth = new \Vidlii\Vidlii\API\Auth($_SERVER["DOCUMENT_ROOT"]);
+                    $auth = new \VidLii\API\Auth($_SERVER["DOCUMENT_ROOT"]);
                     $result = $auth->login([
                         "username" => $username,
                         "password" => $password,
@@ -581,14 +473,14 @@
                 } else if(strtolower($password) != strtolower($password2)) {
                     $args["message"] = "Passwords don't match";
                 } else {
-                    $birthDate = new DateTime($birthday);
+                    $birthDate = new DateTime(\VidLii\VidLii::datetime($birthday));
                     $currentDate = new DateTime("today");
                     $interval = $birthDate->diff($currentDate);
                     $age = $interval->y;
                     if($age < 18) {
                         $args["message"] = "You must be 18 years old to register";
                     } else {
-                        $auth = new \Vidlii\Vidlii\API\Auth($_SERVER["DOCUMENT_ROOT"]);
+                        $auth = new \VidLii\API\Auth($_SERVER["DOCUMENT_ROOT"]);
                         $result = $auth->register([
                             "username" => $username,
                             "password" => $password,
@@ -649,7 +541,7 @@
                     break;
                 }
                 default: {
-                    $playlist = new \Vidlii\Vidlii\API\Playlist($_SERVER["DOCUMENT_ROOT"]);
+                    $playlist = new \VidLii\API\Playlist($_SERVER["DOCUMENT_ROOT"]);
                     $playlist_info = $playlist->index(["id" => $id], []);
 
                     if($playlist_info["status"] == 1) {
@@ -672,39 +564,185 @@
             $article["content"] = $parsedown->parse($article["content"]);
             $engine->template("help.html", $article);
         } else {
-            $feed = new \Vidlii\Vidlii\API\Feed($_SERVER["DOCUMENT_ROOT"]);
+            $feed = new \VidLii\API\Feed($_SERVER["DOCUMENT_ROOT"]);
             $engine->template("nouveau/error.html", ["featured" => $feed->index(["show" => "featured"])]);
         }
     });
-    $router->all("/my_(\w+)", function($action) use($api, $engine) {
-        if(file_exists("my_$action.php")) {
+    // Account pages (module: src/modules/Account.php)
+    $account = function(string $page) use($engine) {
+        $module = new \VidLii\Modules\Account();
+        if(!$module->signedIn()) { header("Location: /login?next=/$page"); exit(); }
+        [$template, $args] = match(strtolower(preg_replace('/^my_/', "", $page))) {
+            "channel_setup" => $module->setup($_POST, $_FILES),
+            "channel_theme" => $module->theme($_POST, $_FILES),
+            "channel_version" => $module->version($_POST),
+            "manage_account" => $module->manage($_POST),
+            "delete_account" => $module->delete($_POST),
+            "profile" => $module->details($_POST, $engine->countries()),
+            "playback" => $module->playback($_POST, $_COOKIE),
+            default => $module->overview()
+        };
+        if($template == "redirect") { header("Location: ".$args["to"]); exit(); }
+        $engine->template($template, $args);
+    };
+    // Library pages (module: src/modules/Library.php)
+    $library = function(string $page) use($engine) {
+        $module = new \VidLii\Modules\Library();
+        if(!$module->signedIn()) { header("Location: /login?next=/$page"); exit(); }
+        [$template, $args] = match(strtolower(preg_replace('/^my_/', "", $page))) {
+            "favorites" => $module->favorites($_GET),
+            "subscriptions" => $module->subscriptions($_GET),
+            "playlists" => $module->playlists($_GET, $_POST),
+            "quicklist" => $module->quicklist($_POST),
+            default => $module->videos($_GET)
+        };
+        if($template == "redirect") { header("Location: ".$args["to"]); exit(); }
+        $engine->template($template, $args);
+    };
+    $router->all("/(channel_setup|channel_theme|channel_version|manage_account|delete_account)", $account);
+    $router->all("/my_(\w+)", function($action) use($api, $engine, $account, $library) {
+        if(in_array(strtolower($action), ["account", "profile", "playback"])) {
+            $account("my_$action");
+        } else if(in_array(strtolower($action), ["videos", "favorites", "subscriptions", "playlists", "quicklist"])) {
+            $library("my_$action");
+        } else if(file_exists("my_$action.php")) {
             include_once "my_$action.php";
-        } else if(file_exists("_templates/nouveau/account/my_$action.html")) {
-            $args = []; $session = $api->session();
-            if($session["user"]["id"] < 0) {
-                header("Location: /login?next=my_quicklist");
-            }
-            switch(strtolower($action)) {
-                case "quicklist": {
-                    $args["videos"] = $api->db("SELECT * from quicklist where user = ".$session["user"]["id"]." order by sequence asc", true);
-                    if($args["videos"]["count"] > 0) {
-                        foreach($args["videos"]["data"] as $i => $video) {
-                            $video["video"] = $api->db("SELECT url, title, description, tags, uploaded_by, uploaded_on, displayviews, watched, comments, favorites, length from videos where url = \"".$video["video"]."\" and status >= 2")["data"] ?? [];
-                            $args["videos"]["data"][$i] = $video;
-                        }
-                    }
-                    break;
-                }
-            }
-            $engine->template("nouveau/account/my_$action.html", $args);
         } else {
-            $feed = new \Vidlii\Vidlii\API\Feed($_SERVER["DOCUMENT_ROOT"]);
+            $feed = new \VidLii\API\Feed($_SERVER["DOCUMENT_ROOT"]);
             $engine->template("nouveau/error.html", ["featured" => $feed->index(["show" => "featured"])]);
         }
+    });
+    // Channel analytics (module: src/modules/Analytics.php)
+    $router->get("/analytics", function() use($engine) {
+        $module = new \VidLii\Modules\Analytics();
+        if(!$module->signedIn()) { header("Location: /login?next=/analytics"); exit(); }
+        [$template, $args] = $module->show($_GET, $engine->countries());
+        if($template == "redirect") { header("Location: ".$args["to"]); exit(); }
+        $engine->template($template, $args);
+    });
+    // Partner settings (module: src/modules/Partner.php)
+    $router->all("/partner_settings", function() use($engine) {
+        $module = new \VidLii\Modules\Partner();
+        if(!$module->signedIn()) { header("Location: /login?next=/partner_settings"); exit(); }
+        [$template, $args] = $module->show($_POST, $_FILES);
+        if($template == "redirect") { header("Location: ".$args["to"]); exit(); }
+        $engine->template($template, $args);
+    });
+    // Partnership information and application (module: src/modules/Partners.php)
+    $router->all("/partners", function() use($engine) {
+        $module = new \VidLii\Modules\Partners();
+        [$template, $args] = $module->show($_GET, $_POST, $engine->countries());
+        if($template == "redirect") { header("Location: ".$args["to"]); exit(); }
+        $engine->template($template, $args);
+    });
+    // Developer API page
+    $router->get("/developers", function() use($engine) {
+        $engine->template("nouveau/developers.html", []);
+    });
+    // Inbox (module: src/modules/Inbox.php)
+    $router->all("/inbox", function() use($engine) {
+        $module = new \VidLii\Modules\Inbox();
+        if(!$module->signedIn()) { header("Location: /login?next=/inbox"); exit(); }
+        [$template, $args] = $module->show($_GET, $_POST, $_COOKIE);
+        if($template == "redirect") { header("Location: ".$args["to"]); exit(); }
+        $engine->template($template, $args);
+    });
+    // Edit a video (module: src/modules/EditVideo.php)
+    $router->all("/edit_video", function() use($engine) {
+        $module = new \VidLii\Modules\EditVideo();
+        if(!$module->signedIn()) { header("Location: /login?next=/my_videos"); exit(); }
+        [$template, $args] = $module->show($_GET, $_POST, $_FILES, $engine->categories());
+        if($template == "redirect") { header("Location: ".$args["to"]); exit(); }
+        if($template == "raw") { echo $args["body"]; exit(); }
+        $engine->template($template, $args);
+    });
+    // Password recovery (module: src/modules/Recovery.php)
+    $router->all("/forgot_password", function() use($engine) {
+        $module = new \VidLii\Modules\Recovery();
+        $site = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] != "off" ? "https" : "http")."://".$_SERVER["SERVER_NAME"];
+        [$template, $args] = $module->show($_GET, $_POST, $site);
+        if($template == "redirect") { header("Location: ".$args["to"]); exit(); }
+        $engine->template($template, $args);
+    });
+    // Search results (module: src/modules/Search.php)
+    $router->get("/results", function() use($engine) {
+        $module = new \VidLii\Modules\Search();
+        [$template, $args] = $module->show($_GET);
+        $engine->template($template, $args);
+    });
+    // Testlii experiments (module: src/modules/Testlii.php)
+    $router->get("/testlii", function() use($engine) {
+        $module = new \VidLii\Modules\Testlii();
+        [$template, $args] = $module->show($_GET, $_COOKIE);
+        $engine->template($template, $args);
+    });
+    // Upload page (module: src/modules/Upload.php)
+    $router->all("/upload", function() use($engine) {
+        $module = new \VidLii\Modules\Upload();
+        if(!$module->signedIn()) { header("Location: /login?next=/upload"); exit(); }
+        [$template, $args] = $module->show($_GET, $engine->categories());
+        if($template == "redirect") { header("Location: ".$args["to"]); exit(); }
+        $engine->template($template, $args);
+    });
+    // Watch page (module: src/modules/Watch.php)
+    $router->all("/watch", function() use($engine) {
+        require_once "_includes/init.php";
+        if(isset($_COOKIE["old"]) && (bool)$_COOKIE["old"]) { include_once "watchz.php"; return; }
+        [$template, $args] = (new \VidLii\Modules\Watch())->show($_GET, $_COOKIE);
+        if($template == "redirect") {
+            if(!empty($args["notice"])) notification($args["notice"], $args["to"], "red");
+            header("Location: ".$args["to"]); exit();
+        }
+        header("Permissions-Policy: unload=(self)"); // JW Player still listens for "unload"
+        $engine->template($template, $args);
+    });
+    // Video response, themes, friends, termination and activation (modules: Response.php, Themes.php, Friends.php, Account.php)
+    $redirect = function(array $args, string $default = "/") {
+        require_once "_includes/init.php";
+        if(!empty($args["notice"])) notification($args["notice"], $args["to"], $args["colour"] ?? "red");
+        if(array_key_exists("cookie", $args)) setcookie("css", (string)$args["cookie"], $args["cookie"] === null ? time() - 3600 : time() + 86400 * 31, "/");
+        if(!empty($args["logout"])) setcookie("session", "", time() - 3600, "/");
+        header("Location: ".$args["to"]);
+        exit();
+    };
+    $router->all("/post_response", function() use($engine, $redirect) {
+        require_once "_includes/init.php";
+        $module = new \VidLii\Modules\Response();
+        if(!$module->signedIn()) { header("Location: /login"); exit(); }
+        [$template, $args] = $module->show($_GET, $_POST);
+        if($template == "redirect") $redirect($args);
+        $engine->template($template, $args);
+    });
+    $router->all("/themes", function() use($engine, $redirect) {
+        require_once "_includes/init.php";
+        $module = new \VidLii\Modules\Themes();
+        [$template, $args] = $module->show($_GET, $_POST, $_FILES, $_COOKIE);
+        if($template == "redirect") $redirect($args);
+        $engine->template($template, $args);
+    });
+    $router->get("/friends", function() use($engine, $redirect) {
+        require_once "_includes/init.php";
+        $module = new \VidLii\Modules\Friends();
+        if(!$module->signedIn()) { header("Location: /login"); exit(); }
+        [$template, $args] = $module->show($_GET);
+        if($template == "redirect") $redirect($args);
+        $engine->template($template, $args);
+    });
+    $router->all("/terminate", function() use($engine, $redirect) {
+        require_once "_includes/init.php";
+        $module = new \VidLii\Modules\Account();
+        if(!$module->signedIn()) { header("Location: /login"); exit(); }
+        [$template, $args] = $module->terminate($_GET, $_POST);
+        if($template == "redirect") $redirect($args);
+        $engine->template($template, $args);
+    });
+    $router->all("/activate", function() use($redirect) {
+        [$template, $args] = (new \VidLii\Modules\Account())->activate((string)($_GET["code"] ?? ""));
+        $redirect($args);
     });
     // RSS feed
     $router->get("/feed/(.*).xml", function(string $user) {
-        $rss = new \Vidlii\Vidlii\RSS($_SERVER["DOCUMENT_ROOT"]);
+        $rss = new \VidLii\RSS($_SERVER["DOCUMENT_ROOT"]);
         $rss->show($user);
     });
     $router->all("/(.*)", function($url) {
@@ -730,17 +768,21 @@
                 $urls[0] = $api->db("SELECT username from users where id = '".$handle["data"]["user"]."'")["data"]["username"];
             }
         }
-        if($handle_type > 0) {
-            $profile_page = (bool)$api->db("SELECT count(*) from users where id = '".$handle["data"]["user"]."'")["data"]["count(*)"];
-        } else {
-            $profile_page = (bool)$api->db("SELECT count(*) from users where username = '".$urls[0]."' or displayname = '".$urls[0]."'")["data"]["count(*)"];
-        }
+
+        $profile_page = ($handle_type > 0) ? (bool)$api->db("SELECT count(*) from users where id = '".$handle["data"]["user"]."'")["data"]["count(*)"]
+                                           : (bool)$api->db("SELECT count(*) from users where username = '".$urls[0]."' or displayname = '".$urls[0]."'")["data"]["count(*)"];
 
         if($profile_page) {
             $_GET["user"] = $urls[0];
-            if((count($urls) > 1))
-                $_GET["page"] = $urls[1];
-            include_once "profile.php";
+            $_GET["page"] = (count($urls) > 1) ? $urls[1] : "index";
+            $userModule = new \VidLii\Modules\User($_GET["user"]);
+            require_once "_includes/init.php";
+            if ($_SERVER["REQUEST_METHOD"] == "POST") {
+                [$message, $colour] = $userModule->post($_POST, $_FILES, $engine->api->session());
+                notification($message, $userModule->handle(), $colour);
+            }
+            [$template, $args] = $userModule->view($_GET["page"], $_GET, $engine->api->session());
+            $engine->template($template, $args);
         } else if(file_exists($static_page)) {
             $content = file_get_contents($static_page);
             $title = preg_split('#\r?\n#', ltrim($content), 2)[0];
@@ -755,7 +797,7 @@
         } else {
             if(file_exists($system_page)) include_once $system_page;
             else {
-                $feed = new \Vidlii\Vidlii\API\Feed($_SERVER["DOCUMENT_ROOT"]);
+                $feed = new \VidLii\API\Feed($_SERVER["DOCUMENT_ROOT"]);
                 $engine->template("nouveau/error.html", ["featured" => $feed->index(["show" => "featured"])]);
             }
         }

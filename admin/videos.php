@@ -100,9 +100,9 @@
 
                 $Categories = return_categories();
                 $Months = ['January' => 1, 'February' => 2, 'March' => 3, 'April' => 4, 'May' => 5, 'June' => 6, 'July ' => 7, 'August' => 8, 'September' => 9, 'October' => 10, 'November' => 11, 'December' => 12];
-                $Year = date("Y",strtotime($Video["uploaded_on"]));
-                $Month = date("m",strtotime($Video["uploaded_on"]));
-                $Day = date("d",strtotime($Video["uploaded_on"]));
+                $Year = date("Y",strtotime(\VidLii\VidLii::datetime($Video["uploaded_on"])));
+                $Month = date("m",strtotime(\VidLii\VidLii::datetime($Video["uploaded_on"])));
+                $Day = date("d",strtotime(\VidLii\VidLii::datetime($Video["uploaded_on"])));
                 $Date   = "$Year-$Month-$Day";
 
                 if (isset($_POST["save_video"])) {

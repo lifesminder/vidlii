@@ -3,9 +3,9 @@
      * VidLii Instance Setup Routine
      */
 
-    namespace Vidlii\Vidlii;
+    namespace VidLii;
 
-    class Setup extends Engine {
+    class Setup extends VidLii {
         public function process(array $data = []) {
             header("Content-Type: text/json");
             try {
@@ -13,29 +13,47 @@
                     $step = (int)$data["step"];
                     switch($step) {
                         case 1: {
+                            $type = strtolower($data["type"] ?? "mysql");
                             $host = $data["host"] ?? ""; $username = $data["username"] ?? ""; $password = $data["password"] ?? ""; $db = $data["name"] ?? "";
-                            if($host == "" || $username == "" || $db == "") {
+                            if(!in_array($type, ["mysql", "postgres", "sqlite"])) {
+                                throw new \Exception("Unsupported database type");
+                            }
+                            if($type == "sqlite") {
+                                if($host == "") throw new \Exception("Specify the path to your database file");
+                            } else if($host == "" || $username == "" || $db == "") {
                                 throw new \Exception("Correctly fill your DB host, username and name");
                             }
-                            // To-Do: mysqli replace with DB type
-                            $node = "mysqli://".$username.($password != "" ? ":".urlencode($password) : "")."@".$host;
+
+                            if($type == "sqlite") {
+                                // Relative paths are placed in the project's root
+                                $file = (preg_match('~^([a-z]:)?[\\/]~i', $host)) ? $host : $_SERVER["DOCUMENT_ROOT"]."/".$host;
+                                $node = "sqlite:///".$file;
+                            } else {
+                                $node = $type."://".$username.($password != "" ? ":".urlencode($password) : "")."@".$host;
+                            }
 
                             // Test the connection
                             try {
-                                $dsnParser = new \Doctrine\DBAL\Tools\DsnParser();
-                                $connectionParams = $dsnParser->parse($node);
-                                $conn = \Doctrine\DBAL\DriverManager::getConnection($connectionParams);
+                                $connectionParams = $this->dsn()->parse($node);
+                                if($type == "sqlite") {
+                                    // Start with a clean file, so it's like re-creating the database
+                                    if(file_exists($file)) unlink($file);
+                                    $conn = \Doctrine\DBAL\DriverManager::getConnection($connectionParams);
+                                    $conn->executeQuery("SELECT 1");
+                                } else {
+                                    $conn = \Doctrine\DBAL\DriverManager::getConnection($connectionParams);
 
-                                // Initialize schema manager and create DB, if exists, delete and make new one
-                                $schemaManager = $conn->createSchemaManager();
-                                $existingDatabases = array_map(function($e) { return strtolower($e); }, $schemaManager->listDatabases());
-                                if(in_array(strtolower($db), $existingDatabases)) {
-                                    $schemaManager->dropDatabase($db);
+                                    // Initialize schema manager and create DB, if exists, delete and make new one
+                                    $schemaManager = $conn->createSchemaManager();
+                                    $existingDatabases = array_map(function($e) { return strtolower($e); }, $schemaManager->listDatabases());
+                                    if(in_array(strtolower($db), $existingDatabases)) {
+                                        $schemaManager->dropDatabase($db);
+                                    }
+                                    $schemaManager->createDatabase($db);
+                                    $node .= "/".$db."?charset=".($type == "mysql" ? "utf8mb4" : "utf8");
                                 }
-                                $schemaManager->createDatabase($db);
 
                                 // Make a cookie with Step 1 details
-                                $node .= "/".$db."?charset=utf8mb4";
                                 setcookie("s1-data", $this->encrypt($node), [
                                     "expires" => time() + (86400 * 30),
                                     "path" => "/setup",
@@ -54,75 +72,56 @@
                             $node = $this->decrypt($_COOKIE["s1-data"] ?? "");
                             if($node != "") {
                                 try {
-                                    $dsnParser = new \Doctrine\DBAL\Tools\DsnParser();
-                                    $connectionParams = $dsnParser->parse($node);
-                                    $conn = \Doctrine\DBAL\DriverManager::getConnection($connectionParams);
+                                    $conn = \Doctrine\DBAL\DriverManager::getConnection($this->dsn()->parse($node));
 
-                                    // Now importing the entire schema
-                                    $schemaFile = $_SERVER["DOCUMENT_ROOT"]."/schema.sql";
-                                    if(file_exists($schemaFile) && is_readable($schemaFile)) {
-                                        $sql = file($schemaFile);
-                                        $query = ""; $affectedRows = 0; $dbErrors = 0;
+                                    $envFile = $_SERVER["DOCUMENT_ROOT"]."/.env";
+                                    if(file_exists($envFile)) throw new \Exception("Cannot modify existing env-file");
 
-                                        try {
-                                            $conn->beginTransaction();
-                                            foreach($sql as $line) {
-                                                $startWith = substr(trim($line), 0, 2);
-                                                $endWith = substr(trim($line), -1, 1);
+                                    // User-specified settings
+                                    $title = $data["title"] ?? ""; $slogan = $data["slogan"] ?? "";
+                                    // Sign in and sign up escape these the same way, so they have to match here too
+                                    $admin_username = htmlspecialchars($data["adminuser"] ?? ""); $admin_email = htmlspecialchars($data["adminemail"] ?? ""); $admin_password = htmlspecialchars($data["adminpass"] ?? "");
+                                    if(($data["adminpass"] ?? "") === "" || ($data["adminpass"] ?? "") !== ($data["adminpass2"] ?? "")) {
+                                        throw new \Exception("Passwords do not match");
+                                    }
 
-                                                if(empty(trim($line)) || $startWith == '--' || $startWith == '/*' || $startWith == '//') {
-                                                    continue;
-                                                }
+                                    // Building the entire schema using the Migrator
+                                    ob_start();
+                                    try {
+                                        (new \VidLii\CLI\Migrate(dirname(__DIR__)))->install($conn);
+                                    } finally {
+                                        ob_end_clean();
+                                    }
 
-                                                $query .= $line;
-                                                $query = str_replace("\r\n", "", $query);
-                                                if($endWith == ';') {
-                                                    try {
-                                                        $conn->executeStatement($query);
-                                                        $affectedRows++;
-                                                    } catch(\Exception $e) {
-                                                        $dbErrors++;
-                                                    }
-                                                    $query = "";
-                                                }
-                                            }
-                                            $conn->commit();
+                                    $file = fopen($envFile, "w");
+                                    fwrite($file, "database = \"".$node."\"\n");
+                                    fwrite($file, "host = \"".$_SESSION["host"]."\"\n");
+                                    fwrite($file, "db = \"".$_SESSION["name"]."\"\n");
+                                    fwrite($file, "username = \"".$_SESSION["username"]."\"\n");
+                                    if(isset($_SESSION["password"]) && $_SESSION["password"] != "")
+                                        fwrite($file, "password = \"".$_SESSION["password"]."\"\n");
+                                    fclose($file);
 
-                                            // If import done successfully, deal with env-file adding
-                                            if($dbErrors == 0) {
-                                                $envFile = $_SERVER["DOCUMENT_ROOT"]."/.env";
-                                                if(!file_exists($envFile)) {
-                                                    $file = fopen($envFile, "w");
-                                                    fwrite($file, "database = \"".$node."\"\n");
-                                                    fwrite($file, "host = \"".$_SESSION["host"]."\"\n");
-                                                    fwrite($file, "db = \"".$_SESSION["name"]."\"\n");
-                                                    fwrite($file, "username = \"".$_SESSION["username"]."\"\n");
-                                                    if(isset($_SESSION["password"]) && $_SESSION["password"] != "")
-                                                        fwrite($file, "password = \"".$_SESSION["password"]."\"\n");
-                                                    fclose($file);
-                                                } else $data = ["status" => -1, "message" => "Cannot modify existing env-file"];
-                                            } else $data = ["status" => -1, "message" => $dbErrors." imports have been failed"];
+                                    // And apply them
+                                    // Same clock as the rest of the app will use for this database
+                                    if(!($conn->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\AbstractMySQLPlatform)) date_default_timezone_set("UTC");
 
-                                            // And apply user-specified settings
-                                            $title = $data["title"]; $slogan = $data["slogan"];
-                                            $admin_username = $data["adminuser"]; $admin_email = $data["adminemail"]; $admin_password = $data["adminpass"]; $admin_password2 = $data["adminpass2"];
+                                    // DBAL doesn't quote column names itself, and "1st_latest_ip" isn't valid unquoted outside of MySQL
+                                    $insert = function(string $table, array $values) use ($conn) {
+                                        $conn->insert($table, array_combine(array_map(fn($column) => $conn->quoteSingleIdentifier($column), array_keys($values)), $values));
+                                    };
+                                    $insert("options", ["option_name" => "title", "value" => $title]);
+                                    $insert("options", ["option_name" => "slogan", "value" => $slogan]);
+                                    $insert("users", [
+                                        "username" => $admin_username, "displayname" => $admin_username, "email" => $admin_email,
+                                        "password" => password_hash($admin_password, PASSWORD_BCRYPT),
+                                        "reg_date" => date("Y-m-d H:i:s"), "last_login" => date("Y-m-d H:i:s"),
+                                        "birthday" => "1910-01-01", "1st_latest_ip" => "127.0.0.1", "country" => "US",
+                                        "partner" => 1, "is_admin" => 1, "is_mod" => 1
+                                    ]);
 
-                                            $insert_title = $conn->executeQuery("INSERT into options (option_name, value) values ('title', '$title')");
-                                            $insert_slogan = $conn->executeQuery("INSERT into options (option_name, value) values ('slogan', '$slogan')");
-                                            if($insert_title == 1 && $insert_slogan == 1) {
-                                                $register_admin = $conn->executeQuery("INSERT INTO users (username,displayname,email,password,reg_date,last_login,birthday,1st_latest_ip,country, partner, is_admin, is_mod) VALUES ('$admin_username', '$admin_username', '$admin_email', '".password_hash($admin_password, PASSWORD_BCRYPT)."', NOW(), NOW(), '1910-01-01', '127.0.0.1', 'US', 1, 1, 1)");
-                                                if($register_admin == 1) {
-                                                    $data = ["status" => 1, "step" => 3];
-                                                } else throw new \Exception($register_admin);
-                                            } else $data = ["status" => -1, "message" => "Cannot apply instance settings"];
-
-                                            $conn->close();
-                                        } catch(\Exception $e) {
-                                            // Re-throw the exception after rolling back
-                                            $conn->rollBack();
-                                            throw $e;
-                                        }
-                                    } else $data = ["status" => -1, "message" => "Cannot find appropriate schema"];
+                                    $conn->close();
+                                    $data = ["status" => 1, "step" => 3];
                                 } catch (\Exception $e) {
                                     $data = ["status" => -1, "message" => (str_contains($e->getMessage(), ":") ? end(explode(": ", $e->getMessage())) : $e->getMessage())];
                                 }
@@ -136,6 +135,10 @@
                 $data = ["status" => -1, "message" => $e->getMessage()];
             }
             echo json_encode($data);
+        }
+        // Same DSN schemes as in API::connection()
+        private function dsn(): \Doctrine\DBAL\Tools\DsnParser {
+            return new \Doctrine\DBAL\Tools\DsnParser(["mysql" => "mysqli", "postgres" => "pdo_pgsql", "sqlite" => "pdo_sqlite"]);
         }
         public function show() {
             $this->template("setup.html");

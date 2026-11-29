@@ -1,0 +1,47 @@
+{%extends "base.html"%}
+
+{%block title%}{{account_title}} - VidLii{%endblock%}
+
+{%block body%}
+    <main class="bottom_wrapper" id="st">
+        <div class="crumb-header">
+            <div class="account_dropdown">
+                <a href="/my_account" class="dropbtn">My Account <span style="font-size: 9px;">▼</span></a>
+                <div class="inner">
+                    <div class="first"><a href="/inbox">Inbox</a></div>
+                    <div><a href="/my_videos">Videos, Favorites & Playlists</a></div>
+                    <div><a href="/my_subscriptions">Subscriptions</a></div>
+                    <div><a href="/channel_setup">My Channel</a></div>
+                    <div><a href="/my_account">Account Settings</a></div>
+                    <div><a href="/analytics">Insight: Statistics and Data</a></div>
+                </div>
+            </div>
+            <span style="word-spacing:10px; margin: 0 10.56px 0 10.56px;">/</span>
+            {{account_title}}
+        </div>
+        <div class="settings_menu">
+            <a href="/my_account"{%if page == 'account'%} id="nav_sel"{%endif%}>Overview</a>
+            <a href="/channel_setup"{%if page == 'channel_setup'%} id="nav_sel"{%endif%}>Channel Setup</a>
+            {%if profile.channel_version < 2%}<a href="/channel_theme"{%if page == 'channel_theme'%} id="nav_sel"{%endif%}>Channel Theme</a>{%endif%}
+            <a href="/channel_version"{%if page == 'channel_version'%} id="nav_sel"{%endif%}>Channel Version</a>
+            {%if profile.channel_version != 2%}<a href="/my_profile"{%if page == 'my_profile'%} id="nav_sel"{%endif%}>Profile Setup</a>{%endif%}
+            <a href="/analytics"{%if page == 'analytics'%} id="nav_sel"{%endif%}>Channel Analytics</a>
+            <a href="/my_playback"{%if page == 'playback'%} id="nav_sel"{%endif%}>Playback Setup</a>
+            {%if profile.partner == 1%}<a href="/partner_settings"{%if page == 'partner_settings'%} id="nav_sel"{%endif%}>Partner Settings</a>{%endif%}
+            <a href="/manage_account"{%if page == 'manage_account'%} id="nav_sel"{%endif%}>Manage Account</a>
+        </div>
+        <div class="subpage">
+            <div class="subpage-content">
+                {%block content%}{%endblock%}
+            </div>
+        </div>
+        <script>
+            /* main3.js binds .u_sct in <head>, before these sections exist, so the collapsible sections are bound here */
+            $(document).on("click", ".u_sct", function() {
+                var body = $(this).next(), open = body.css("display") == "block";
+                body.css("display", open ? "none" : "block");
+                $(this).children("img").first().attr("src", open ? "/img/clp00.png" : "/img/clp11.png");
+            });
+        </script>
+    </main>
+{%endblock%}

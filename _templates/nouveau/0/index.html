@@ -1,0 +1,85 @@
+<style>
+    td {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 12px;
+    }
+    .profileLabel {
+        font-size: 12px;
+        font-weight: bold;
+        color: #DD8833;
+        margin: 10px 0px 2px 0px;
+    }
+</style>
+
+<div style="padding: 0px 5px 0px 5px; max-width: 800px; margin: 0 auto;">
+    <div style="padding-bottom: 15px;">
+        <table align="center" cellpadding="0" cellspacing="0" border="0">
+            <tbody>
+                <tr>
+                    <td><strong>Profile</strong></td>
+                    <td style="padding: 0px 5px 0px 5px;">|</td>
+                    <td><a href="#">Public Videos</a> (0)</td>
+                    <td style="padding: 0px 5px 0px 5px;">|</td>
+                    <td><a href="#">Private Videos</a> (0)</td>
+                    <td style="padding: 0px 5px 0px 5px;">|</td>
+                    <td><a href="#">Favorites</a> (0)</td>
+                    <td style="padding: 0px 5px 0px 5px;">|</td>
+                    <td><a href="#">Friends</a> (0)</td>
+                    <td style="padding: 0px 5px 0px 5px;">|</td>
+                    <td><a href="#">Playlists</a> (0)</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <table width="100%" align="center" cellpadding="0" cellspacing="0" border="0">
+        <tbody>
+            <tr valign="top">
+                <td width="595" style="padding-right: 15px;">
+                    <div style="border: 1px solid #CCCCCC; padding: 15px 15px 30px 15px;">
+                        <div style="font-size: 18px; font-weight: bold; color: #CC6633; margin-bottom: 2px;">Hello. I'm {{profile.displayname}}.</div>
+                        <div style="font-size: 14px; font-weight: bold; color: #999999;">I have watched 5 videos!</div>
+                        <!-- Personal Information: -->
+                        <div class="profileLabel">Last Login:</div>
+                        3 months ago			
+                        <div class="profileLabel">Signed up:</div>
+                        4 months ago
+                        <div class="profileLabel">Gender:</div>
+                        Male
+                        <!-- Location Information -->
+                    </div>
+                </td>
+                <td width="180">
+                    <table width="180" align="center" cellpadding="0" cellspacing="0" border="0" bgcolor="#E5ECF9">
+                        <tbody>
+                            <tr>
+                                <td><img src="/web/20051103005320im_/http://www.youtube.com/img/box_login_tl.gif" width="5" height="5"></td>
+                                <td width="170"><img src="/web/20051103005320im_/http://www.youtube.com/img/pixel.gif" width="1" height="5"></td>
+                                <td><img src="/web/20051103005320im_/http://www.youtube.com/img/box_login_tr.gif" width="5" height="5"></td>
+                            </tr>
+                            <tr>
+                                <td><img src="/web/20051103005320im_/http://www.youtube.com/img/pixel.gif" width="5" height="1"></td>
+                                <td align="center" style="padding: 5px;">
+                                    <div style="padding: 5px; text-align: center;">
+                                        <div style="font-size: 14px; font-weight: bold; color: #003366;">Latest Video Added</div>
+                                        <div style="padding-bottom: 10px;">
+                                            <a href="#"><img src="/web/20051103005320im_/http://www.youtube.com/get_still.php?video_id=_QBPp6zso7g" class="moduleFeaturedThumb" width="120" height="90"></a>
+                                            <div class="moduleFeaturedTitle"><a href="#">Denny's</a></div>
+                                            <div class="moduleFeaturedDetails">Added: 4 months ago</div>
+                                        </div>
+                                        <div style="padding-bottom: 10px;"><a href="/signup">Sign up</a> or <a href="/login">log in</a> to add {{profile.displayname}} as a friend.</div>
+                                        <div style="margin-bottom: 16px;">
+                                            <a href="/inbox?page=send_message&to={{profile.displayname}}" class="btn" role="link" href="/inbox">Send Message</a>
+                                        </div>
+                                        <div style="margin-bottom: 16px;">
+                                            <button class="subscribe">Subscribe to {{profile.displayname}}'s Videos</button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

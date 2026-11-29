@@ -1,0 +1,106 @@
+{%extends "nouveau/account/frame.html"%}
+
+{%block content%}
+<h4>Partner Settings</h4>
+<div class="u_sct" style="border-bottom:1px solid #ccc;padding-bottom:6px;margin-top:15px">
+    <img src="/img/clp0{{open == 'watch' ? 1 : 0}}.png">
+    <span class="u_sct_hd">Watch Page Banner</span>
+</div>
+<div style="display:{{open == 'watch' ? 'block' : 'none'}};position:relative;left:6.5px">
+    <form action="/partner_settings" method="POST" enctype="multipart/form-data" id="watch_page_uploader">
+        <input type="hidden" name="cst" value="{{cst}}">
+        <div style="width:50%;float:left;padding-right:10px;margin-right:10px;{%if has_banner%}border-right:1px solid #ccc{%endif%}">
+            <div style="color:#303030;font-size:13px;margin-bottom: 12px">
+                Your Watch Page Banner appears next to every of your videos.<br>
+                Max File Size: <strong>300KB</strong><br>
+                Exact Resolution: <strong>340x50</strong>
+            </div>
+            {%if not has_banner%}
+            <input type="file" name="watch_page_banner">
+            <input type="submit" name="submit" value="Upload">
+            {%else%}
+            <input type="submit" name="delete" value="Delete">
+            {%endif%}
+        </div>
+        {%if has_banner%}
+        <div style="float:left">
+            <img src="/usfi/wbner/{{profile.username}}.png?{{banner_version}}" style="width:340px;height:50px;position:relative;left:4px;top:15px" alt="">
+        </div>
+        {%endif%}
+    </form>
+</div>
+<div style="clear:both"></div>
+<div class="u_sct" style="border-bottom:1px solid #ccc;padding-bottom:6px;margin-top:15px">
+    <img src="/img/clp0{{open == 'channel' ? 1 : 0}}.png">
+    <span class="u_sct_hd">Channel Page Banner</span>
+</div>
+<div style="display:{{open == 'channel' ? 'block' : 'none'}};position:relative;left:6.5px">
+    <form action="/partner_settings" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="cst" value="{{cst}}">
+        <div style="width:50%;padding-right:10px;margin-right:10px;">
+            {%if has_channel_banner%}
+            <div class="channel_banner" style="position:relative;background-image:url(/usfi/bner/{{profile.username}}.png?{{banner_version}})">{%for link in banner_links%}<a{%if link.href%} href="{{link.href}}"{%endif%} style="width:{{link.width}}%; height:{{link.height}}%; left:{{link.left}}%; top:{{link.top}}%;" target="_blank"></a>{%endfor%}</div>
+
+            <div class="banner_disclaimer">
+                <i>* Use the mouse right click to either add, edit or remove links.</i>
+                <i>** Hold down the mouse left click to either resize or drag the links around.</i>
+            </div>
+
+            <input type="button" onclick="bannerAction('save')" value="Save">
+            <input type="button" onclick="bannerAction('delete')" value="Delete">
+            {%else%}
+            <div style="color:#303030;font-size:13px;margin-bottom: 12px">
+                Your Channel Page Banner appears on top of your channel page.<br>
+                Max File Size: <strong>300KB</strong><br>
+                Exact Resolution: <strong>1000x150</strong>
+            </div>
+
+            <input type="file" name="channel_page_banner">
+            <input type="button" onclick="bannerAction('upload')" value="Upload">
+            {%endif%}
+        </div>
+
+        <input type="hidden" name="channel_banner_links" value="">
+        <input type="hidden" name="channel_banner_action" value="">
+    </form>
+</div>
+<div class="u_sct" style="border-bottom:1px solid #ccc;padding-bottom:6px;margin-top:15px">
+    <img src="/img/clp0{{open == 'adsense' ? 1 : 0}}.png">
+    <span class="u_sct_hd">Adsense</span>
+</div>
+<div style="display:{{open == 'adsense' ? 'block' : 'none'}};position:relative;left:6.5px">
+    <div style="color:#303030;font-size:13px;margin-bottom: 12px">
+        {%if not profile.adsense%}
+        Enter you Adsense publisher ID into the text field below.<br>
+        Remember that for it to work, you need to have a independent adsense account that isn't only connected to YouTube!<br>
+        Also please make sure that the code you enter is correct because you won't be able to change it again!
+        <form action="/partner_settings" method="POST" style="margin-top:5px">
+            <input type="hidden" name="cst" value="{{cst}}">
+            <input type="text" name="adsense" maxlength="50" style="width:250px"> <input type="submit" value="Update" class="search_button" name="update_adsense">
+        </form>
+        {%else%}
+        Your adsense publisher ID is: <strong>{{profile.adsense}}</strong>
+        {%endif%}
+    </div>
+</div>
+
+<script src="/js/bannerEditor.js"></script>
+<script>
+    function bannerAction(action) {
+        if (action == "save")
+            $("input[name='channel_banner_links']").val(ban.save());
+
+        if (action == "delete") {
+            if (!confirm("Are you sure you want to delete your channel banner?"))
+                return false;
+        }
+
+        var input = $("input[name='channel_banner_action']");
+        input.val(action).parent()[0].submit();
+    }
+
+    {%if has_channel_banner%}
+    var ban = new ChannelBannerEditor($(".channel_banner"));
+    {%endif%}
+</script>
+{%endblock%}

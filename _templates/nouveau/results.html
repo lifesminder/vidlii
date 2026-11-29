@@ -1,0 +1,64 @@
+{%extends "base.html"%}
+{%import "nouveau/account/_library.html" as library%}
+
+{%block title%}{{term ?: "Search"}} - VidLii{%endblock%}
+
+{%block body%}
+<main class="bottom_wrapper">
+    {%if term|length >= 2%}
+    <div class="search_hd">
+        <div>
+            <strong>Search: </strong>
+            <a href="/results?q={{term|url_encode}}"><strong{%if filter == 0%} style="color:black"{%endif%}>All</strong></a>
+            <a href="/results?q={{term|url_encode}}&f=1"><strong{%if filter == 1%} style="color:black"{%endif%}>Videos</strong></a>
+            <a href="/results?q={{term|url_encode}}&f=2"><strong{%if filter == 2%} style="color:black"{%endif%}>Users</strong></a></div>
+        <div>
+            About {{total|number_format}} "{{term}}" results
+        </div>
+    </div>
+    <div>
+        {%if filter != 2%}
+            {%if user and pager.current == 1%}
+            <div class="result" style="margin-top:20px;width: 500px;">
+                <div style="float:left;margin-right:10px">
+                    <a href="/user/{{user.name}}"><img src="/vi/ava/{{user.name}}.jpg" width="100" height="100" class="avt2 " alt="{{user.name}}"></a>
+                </div>
+                <a href="/user/{{user.name}}" class="r_title">{{user.name}}</a>
+                {%if user.description%}{{user.description}}{%else%}<em>No Description</em>{%endif%}
+                <div style="margin-top:6px">{{user.subscribers|number_format}} subscribers - {{user.video_views|number_format}} video views - {{user.channel_views|number_format}} channel views</div>
+            </div>
+            {%endif%}
+            {%for video in videos%}
+            <div class="result">
+                <div class="th">
+                    <div class="th_t">{{secondsToTime(video.length)}}</div>
+                    <a href="/watch?v={{video.url}}"><img class="vid_th" src="/vi/{{video.url}}/hqresdefault.jpg" width="186" height="111" alt=""></a>
+                </div>
+                <a href="/watch?v={{video.url}}" class="r_title">{{video.title}}</a>
+                By. <a href="/user/{{video.displayname}}">{{video.displayname}}</a><br>
+                {{ago(video.uploaded_on)}} - {{video.displayviews|number_format}} views
+                <div class="r_descr">{{video.description}}</div>
+                {{ratings(video, 15, 14)}}
+            </div>
+            {%endfor%}
+        {%else%}
+            {%for channel in channels%}
+            <div class="result" style="margin-top:20px;width: 500px;">
+                <div style="float:left;margin-right:10px">
+                    <a href="/user/{{channel.name}}"><img src="/vi/ava/{{channel.name}}.jpg" width="100" height="100" class="avt2 " alt="{{channel.name}}"></a>
+                </div>
+                <a href="/user/{{channel.name}}" class="r_title">{{channel.name}}</a>
+                {%if channel.description%}{{channel.description}}{%else%}<em>No Description</em>{%endif%}
+                <div style="margin-top:6px">{{channel.subscribers|number_format}} subscribers - {{channel.video_views|number_format}} video views - {{channel.channel_views|number_format}} channel views</div>
+            </div>
+            {%else%}
+            <div style="text-align: center; font-size: 20px; margin: 60px 0; color: #616161">No Results!</div>
+            {%endfor%}
+        {%endif%}
+    </div>
+    <div style="padding-top:5px;margin-top:17px;border-top: 1px solid #ccc;font-weight: bold;word-spacing:4px">
+        {{library.pager(pager)}}
+    </div>
+    {%endif%}
+</main>
+{%endblock%}

@@ -27,18 +27,26 @@
         <div class="you_wnt" id="re_box">
             <div class="setup-1">
                 <div style="margin: 0.5rem">
-                    <label for="host">Hostname: </label>
-                    <input type="text" class="vl-field" name="host" placeholder="Database Host" required>
+                    <label for="type">Type: </label>
+                    <select class="vl-field" name="type" id="db-type">
+                        <option value="mysql" selected>MySQL / MariaDB</option>
+                        <option value="postgres">PostgreSQL</option>
+                        <option value="sqlite">SQLite</option>
+                    </select>
                 </div>
                 <div style="margin: 0.5rem">
+                    <label for="host" id="db-host-label">Hostname: </label>
+                    <input type="text" class="vl-field" name="host" placeholder="Database Host" required>
+                </div>
+                <div style="margin: 0.5rem" class="db-server">
                     <label for="host">Username: </label>
                     <input type="text" class="vl-field" name="username" placeholder="Username" required>
                 </div>
-                <div style="margin: 0.5rem">
+                <div style="margin: 0.5rem" class="db-server">
                     <label for="host">Password: </label>
                     <input type="password" class="vl-field" name="password" placeholder="Password">
                 </div>
-                <div style="margin: 0.5rem">
+                <div style="margin: 0.5rem" class="db-server">
                     <label for="host">Database: </label>
                     <input type="text" class="vl-field" name="name" placeholder="Name of DB" value="vidlii" required>
                 </div>
@@ -104,7 +112,7 @@
 
             let setup = document.querySelector(`.setup-${_step}`);
             let fd = new FormData(); fd.append("step", _step);
-            let values = setup.querySelectorAll("input");
+            let values = setup.querySelectorAll("input, select");
             values.forEach(value => {
                 fd.append(value.getAttribute("name"), value.value);
             });
@@ -124,6 +132,18 @@
                 }
             });
         }
+
+        // SQLite is a single file, so there's no server, credentials or database name
+        const dbType = document.getElementById("db-type");
+        dbType.addEventListener("change", () => {
+            let sqlite = dbType.value == "sqlite";
+            document.querySelectorAll(".db-server").forEach(row => {
+                row.style.display = sqlite ? "none" : "";
+                row.querySelectorAll("input").forEach(input => input.required = !sqlite && input.name != "password");
+            });
+            document.getElementById("db-host-label").textContent = sqlite ? "File: " : "Hostname: ";
+            document.querySelector("[name=host]").placeholder = sqlite ? "Path to database file, e.g. vidlii.db" : "Database Host";
+        });
 
         const submitBtns = document.querySelectorAll("[type=submit]");
         submitBtns.forEach(btn => {

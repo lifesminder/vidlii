@@ -1,0 +1,29 @@
+{%extends "nouveau/account/library_frame.html"%}
+
+{%block content%}
+<form action="/my_playlists" method="POST">
+    <div style="background-color: #e2e2e2; padding: 12px">
+        <button type="button" onclick="document.getElementById('cr_playlist').style.display = 'inline'; this.style.display = 'none'">Create New Playlist</button> <span id="cr_playlist" style="display:none"><input type="text" name="playlist_name" maxlength="128" placeholder="Playlist Name"> <input type="submit" name="create_playlist" value="Create"></span>
+    </div>
+    <div style="border: 2px solid #e2e2e2; border-top: 0;padding: 10px;">
+        {%if playlists%}
+        {%for playlist in playlists%}
+        <table class="mv_sct" style="min-height:175px;padding-bottom:25px">
+            <tr>
+                <td width="20%" valign="top" align="center">
+                    <img src="/vi/{{playlist.thumbnail}}/sqdefault.jpg" width="189" height="130" style="border: 3px double #999999" alt="">
+                    <br><a href="/ajax/df/delete?p={{playlist.purl}}"><button type="button">Delete Playlist</button></a>
+                </td>
+                <td width="75%" valign="top" class="mv_info">
+                    <strong><a href="/my_playlists?pl={{playlist.purl}}">{{playlist.title}}</a></strong><br>
+                    <span>Added:</span> {{playlist.created_on|date("M d, Y")}}, {{playlist.created_on|date("H:i")}}<br>
+                </td>
+            </tr>
+        </table>
+        {%endfor%}
+        {%else%}
+        <center style="font-size: 20px;color:gray">You don't have any Playlists!<br><span style="font-size:16px">Create one by clicking "Create New Playlist" on the header.</span></center>
+        {%endif%}
+    </div>
+</form>
+{%endblock%}

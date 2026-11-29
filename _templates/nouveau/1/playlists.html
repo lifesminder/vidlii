@@ -1,0 +1,35 @@
+{%import "nouveau/1/_macros.html" as m%}
+<style>
+{{style|raw}}
+</style>
+
+<div class="wrapper">
+    {{m.header(_context)}}
+    <div>
+        <main class="bottom_wrapper" id="prfle">
+            <section>
+                <div class="nm_box">
+                    <div class="prbx_hd nm_hd">Playlists ({{total|number_format}})</div>
+                    <div class="prbx_in nm_in">
+                        {%for playlist in playlists.data%}
+                        <div class="pl_row" id="pl_{{playlist.purl}}">
+                            <div class="playlist"><a href="/playlist?p={{playlist.purl}}"><img src="{{playlist.thumbnail_url}}" alt=""></a></div>
+                            <div class="pl_info" style="width:735px">
+                                <a href="/playlist?p={{playlist.purl}}">{{playlist.title}}</a>
+                                {%if playlist.description%}<em>{{playlist.description|slice(0, 160)}}</em>{%else%}<em>No Description...</em>{%endif%}
+                            </div>
+                            <div><a href="/playlist?p={{playlist.purl}}">Play All</a><br><a href="javascript:void(0)" onclick="copyToClipboard('#pls_{{playlist.purl}}');alert('Link copied to your clipboard!')">Share</a>
+                                <div id="pls_{{playlist.purl}}" style="display:none">/playlist?p={{playlist.purl}}</div>
+                            </div>
+                        </div>
+                        {%else%}
+                        <div style="text-align:center;font-size:14px;padding:12px">No playlists yet.</div>
+                        {%endfor%}
+                        {{m.pager(pager)}}
+                    </div>
+                </div>
+            </section>
+        </main>
+        <script src="/js/profile.js"></script>
+    </div>
+</div>

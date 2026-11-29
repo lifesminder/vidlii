@@ -1,7 +1,7 @@
 <?php
-	namespace Vidlii\Vidlii\API;
+	namespace VidLii\API;
 	
-	class Video extends \Vidlii\Vidlii\API {
+	class Video extends \VidLii\API {
 		function index(array $args, array $files = []) {
 			$data = [];
 			if(isset($args["id"]) && $args["id"] != "") {

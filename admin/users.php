@@ -495,17 +495,17 @@
                 }
 
 				$Birthday = $User_Info["birthday"];
-				$Birth_Year = date("Y",strtotime($Birthday));
-				$Birth_Month = ltrim(date("m",strtotime($Birthday)),0);
-				$Birth_Day = ltrim(date("d",strtotime($Birthday)),0);
+				$Birth_Year = date("Y",strtotime(\VidLii\VidLii::datetime($Birthday)));
+				$Birth_Month = ltrim(date("m",strtotime(\VidLii\VidLii::datetime($Birthday))),0);
+				$Birth_Day = ltrim(date("d",strtotime(\VidLii\VidLii::datetime($Birthday))),0);
 
 				$Joined = $User_Info["reg_date"];
-				$Reg_Year = date("Y",strtotime($Joined));
-				$Reg_Month = date("m",strtotime($Joined));
-				$Reg_Day = date("d",strtotime($Joined));
-				$Reg_Hour = date("h",strtotime($Joined));
-				$Reg_Minute = date("m",strtotime($Joined));
-				$Reg_Second = date("s",strtotime($Joined));
+				$Reg_Year = date("Y",strtotime(\VidLii\VidLii::datetime($Joined)));
+				$Reg_Month = date("m",strtotime(\VidLii\VidLii::datetime($Joined)));
+				$Reg_Day = date("d",strtotime(\VidLii\VidLii::datetime($Joined)));
+				$Reg_Hour = date("h",strtotime(\VidLii\VidLii::datetime($Joined)));
+				$Reg_Minute = date("m",strtotime(\VidLii\VidLii::datetime($Joined)));
+				$Reg_Second = date("s",strtotime(\VidLii\VidLii::datetime($Joined)));
 			} else {
 				notification("This user doesn't exist!","/admin/users","red");
 			}

@@ -1,0 +1,41 @@
+{%macro row(video, remove)%}
+<table class="mv_sct">
+    <tr>
+        <td width="20%" valign="top" align="center">
+            <div class="th">
+                <div class="th_t">{{secondsToTime(video.length)}}</div>
+                <a href="/watch?v={{video.url}}"><img class="vid_th" src="/vi/{{video.url}}/sqdefault.jpg" width="190" height="131" alt="{{video.title}}"></a>
+            </div>
+        </td>
+        <td width="75%" valign="top" class="mv_info">
+            <strong><a href="/watch?v={{video.url}}">{{video.title}}</a></strong><br>
+            <div class="mv_descr">{{video.description}}</div>
+            <span>Tags:</span> {{video.tags}}<br>
+            <span>Added:</span> {{video.uploaded_on|date("M d, Y")}} | {{video.uploaded_on|date("H:i")}}<br>
+            <span>Ratings:</span> {{video.ratings|number_format}}<br>
+            <span>Comments:</span> {{video.comments|number_format}} | <span>Views:</span> {{video.views|number_format}}<br>
+            <span>Status:</span> <strong>{%if video.status == 2%}<font color="green">Live!</font>{%elseif video.status == 1%}<font color="orange">Converting.</font>{%elseif video.status == 0%}<font color="red">#{{(video.queue ?? 0) + 1}} in queue.</font>{%elseif video.status == -1%}Uploading.{%elseif video.status == -2%}<font color="red">Conversion failed.</font>{%else%}<font color="red">Striked.</font>{%endif%}</strong><br>
+            {%if remove == "delete"%}
+            <a href="/edit_video?v={{video.url}}"><button type="button">Edit Video</button></a> <input type="button" value="Delete Video" class="delvidbtn" data-id="{{video.url}}">
+            {%elseif remove == "favorite"%}
+            <a href="/ajax/df/favorite?v={{video.url}}"><button type="button">Remove from Favorites</button></a>
+            {%elseif remove == "playlist"%}
+            <a href="/ajax/df/remove_playlist?v={{video.url}}&p={{video.purl}}"><button type="button">Remove from Playlist</button></a>
+            {%endif%}
+        </td>
+    </tr>
+</table>
+{%endmacro%}
+
+{%macro pager(pager)%}
+{%if pager.pages > 1%}
+<div style="padding-top: 5px;text-align: left;border-top:0" class="vc_pagination">
+    {%set base = pager.query ? "?" ~ pager.query ~ "&" : "?"%}
+    {%if pager.current > 1%}<a href="{{base}}p={{pager.current - 1}}">Previous</a> {%endif%}
+    {%for n in max(1, pager.current - 5)..min(pager.pages, pager.current + 5)%}
+        {%if n == pager.current%}<strong>{{n}}</strong>{%else%}<a href="{{base}}p={{n}}">{{n}}</a>{%endif%}
+    {%endfor%}
+    {%if pager.current < pager.pages%} <a href="{{base}}p={{pager.current + 1}}">Next</a>{%endif%}
+</div>
+{%endif%}
+{%endmacro%}

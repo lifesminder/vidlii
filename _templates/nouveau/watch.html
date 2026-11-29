@@ -1,0 +1,576 @@
+{%extends "base.html"%}
+{%import "nouveau/account/_library.html" as library%}
+
+{%macro rating_icons(c, x)%}
+{%if not x.signed_in%}<img src="/img/td0.png" onclick="alert('Please sign in to rate this comment')"><img src="/img/tu0.png" onclick="alert('Please sign in to rate this comment')">{%else%}<img {%if c.vote == -1%}src="/img/td1.png" style="opacity:0.75" {%else%}src="/img/td0.png" onclick="wr({{c.id}},'0',this)"{%endif%}><img {%if c.vote == 1%} src="/img/tu1.png" style="opacity:0.75" {%else%}src="/img/tu0.png" onclick="wr({{c.id}},'1',this)"{%endif%}>{%endif%}
+{%endmacro%}
+
+{%macro comment(c, kind, op, x)%}
+{%set open = kind == "reply" ? "wt_c_sct wt_r_sct" : "wt_c_sct"%}
+<div class="{{open}}{%if c.rating < -4%} op_c{%endif%}" id="wt_{{c.id}}"{%if kind == "reply"%} op="{{op}}" data-op-user="{{c.by}}"{%endif%}>
+    <div {%if kind == "top"%}style="background:#cfffc4"{%elseif c.op%}style="background:#fffcc2"{%elseif c.official%}style="background:#d2ebff"{%endif%}>
+        <a href="/user/{{c.name}}">{{c.name}}</a> <span>({{ago(c.date)}})</span>
+        {%if kind != "top"%}
+        <div>
+            {%if x.signed_in and not x.blocked.has and not x.blocked.is%}<a href="javascript:void(0)" onclick="show_reply({{op}},{{x.owner ? "true" : "false"}},'{{c.name|e('js')}}')">Reply</a>{%endif%}{%if x.signed_in and (x.owner or c.by == x.session.user.username or x.staff)%}<a href="javascript:void(0)" onclick="delete_wtc({{c.id}})" style="padding-left:9px;margin-left:9px;border-left:1px solid #7d7d7d">Delete</a>{%endif%}
+        </div>
+        {%endif%}
+    </div>
+    <div>
+        <a href="/user/{{c.name}}"><img src="/vi/ava/{{c.name}}.jpg" width="41" height="41" class="avt2 wp_avt" alt="{{c.name}}"></a>
+        <div>
+            <span{%if c.rating < 0%} style="color:red"{%elseif c.rating > 0%} style="color:green"{%endif%}>{{c.rating}}</span>
+            {{_self.rating_icons(c, x)}}
+        </div>
+        <div{%if kind == "reply"%} style="width:442px"{%endif%}>
+            {{c.html|raw}}
+        </div>
+    </div>
+</div>
+{%endmacro%}
+
+{%macro video_list(videos)%}
+<div>
+    {%for item in videos%}
+    <div>
+        <div class="th">
+            <div class="th_t">{{item.length}}</div>
+            <a href="/watch?v={{item.url}}"><img class="vid_th" src="/vi/{{item.url}}/default.jpg" alt="{{item.title}}" title="{{item.title}}" width="121" height="78"></a>
+        </div>
+        <div>
+            <a href="/watch?v={{item.url}}" class="ln2">{{item.title}}</a>
+            <span class="vw s">{{item.views|number_format}} views</span><br>
+            {{ratings(item, 14, 14)}}
+        </div>
+    </div>
+    {%endfor%}
+</div>
+{%endmacro%}
+
+{%block title%}{{title}} - {{config.title}}{%endblock%}
+
+{%block head%}
+    <meta property="datePublished" content="{{video.uploaded_on|date("Y-m-d")}}">
+    <meta property="og:type" content="video">
+    <meta property="og:video:url" content="/embed?v={{video.url}}&a=0">
+    <meta property="og:video:secure_url" content="/embed?v={{video.url}}&a=0">
+    <meta property="og:video:type" content="video/mp4">
+    <meta property="og:video:width" content="640">
+    <meta property="og:video:height" content="360">
+    <meta property="video:duration" content="{{video.length}}">
+    <meta property="twitter:card" content="player">
+    <meta property="twitter:title" content="{{title}} - {{config.title}}">
+    <meta property="twitter:player" content="/embed?v={{video.url}}&a=0">
+    <meta property="twitter:player:width" content="640">
+    <meta property="twitter:player:height" content="360">
+    <meta property="twitter:image" content="/usfi/thmp/{{video.url}}.jpg">
+    {%if player_type%}
+    <script src="/jwplayer2/jwplayer.js"></script>
+    <script>jwplayer.key="pC5h3OO+44j2Ht66GosiwI/yBi8Kp1KC8cZL/g=="</script>
+    <script src="/js/modern_player.js"></script>
+    {%endif%}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.4/jquery.rateyo.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.4/jquery.rateyo.min.js"></script>
+{%endblock%}
+
+{%block body%}
+{%set x = _context%}
+<main class="bottom_wrapper">
+<script>
+	let vitag = {};
+
+	function getCookie(name) {
+		var value = "; " + document.cookie;
+		var parts = value.split("; " + name + "=");
+		if (parts.length == 2) return parts.pop().split(";").shift();
+	}
+
+	function expandPlayer() {
+		var cook = getCookie("cp2");
+		cook = (!cook ? ["1","0"] : cook.split(","));
+
+		$("#vtbl").toggleClass("expanded");
+		cook[1] = $("#vtbl").hasClass("expanded") ? "1" : "0";
+
+		var CookieDate = new Date;
+		CookieDate.setFullYear(CookieDate.getFullYear() + 10);
+		document.cookie = 'cp2='+cook.join(",")+'; expires=' + CookieDate.toGMTString( ) + '; path=/';
+		$(".vlPlayer").toggleClass("expanded");
+	}
+
+	var videoInfo = {
+		expand: expandPlayer,
+		complete: function() {
+			expandPlayer();
+			expandPlayer();
+		},
+		ended: function() {
+			{%if playlist and playlist.next%}
+			window.location = '/watch?v={{playlist.next}}&pl={{playlist.id}}';
+			{%endif%}
+		}
+	};
+</script>
+
+<style>
+	#vtbl_pl,
+	#vtbl_actions,
+	#vtbl_desc {
+		display:inline-block;
+		vertical-align:top;
+	}
+
+	#vtbl_pl,
+	#vtbl_actions {
+		width:640px;
+		margin-right:20px;
+		overflow:hidden;
+	}
+
+	#vtbl_pl {
+		height:360px;
+	}
+
+	#vtbl_desc {
+		width:340px;
+		float:right;
+	}
+
+	#vtbl.expanded #vtbl_pl {
+		width:1000px;
+		height:563px;
+		margin-right:0;
+	}
+
+	#vtbl.expanded #vtbl_desc {
+		margin-top:11px;
+	}
+</style>
+
+{%if status == 2%}
+<div class="w_title">
+    <h1{%if player_size == 1%} style="width:auto"{%endif%}>{{title}}</h1>
+</div>
+{%endif%}
+
+<div id="vtbl">
+    <noscript>
+        <div id="noscript-player">
+            <video id="noscript-player-video" src="{{noscript_src}}" allow="autoplay" controls autoplay></video>
+            {%if video.hd == 1%}
+            <form action="" method="GET" id="noscript-player-hd">
+                <input type="hidden" name="v" value="{{video.url}}">
+                <input type="hidden" name="hd" value="{{hd ? 0 : 1}}">
+                <input type="submit" value="Switch to {{hd ? "SD" : "HD"}}" id="noscript-player-hd-button">
+            </form>
+            {%endif%}
+        </div>
+    </noscript>
+    <div id="vtbl_pl">
+        {%include "nouveau/player.html"%}
+    </div>{%if status == 2%}<div id="vtbl_desc">
+        {%if player_size == 1%}<script>expandPlayer();</script>{%endif%}
+        {%if playlist%}
+        <div class="playlist_box" oncontextmenu="event.preventDefault()">
+            <div style="margin-bottom:8px;position:relative">
+                <div style="font-weight:bold;font-size:15px;"><a href="/playlist?p={{playlist.purl}}">{{playlist.title}}</a></div>
+                <div style="margin-top: 3px;font-size: 13px">by <a href="/user/{{playlist.by}}">{{playlist.by}}</a></div>
+                {%if playlist.next%}
+                <a href="/watch?v={{playlist.next}}&pl={{playlist.id}}" style="font-weight:bold;color:#222222;text-decoration:none;position:absolute;right:2px;top:7px;font-size:18px">Next</a>
+                {%endif%}
+            </div>
+            <div id="plcontainer">
+                {%for item in playlist.videos%}
+                <a href="/watch?v={{item.url}}&pl={{playlist.id}}"{%if item.url == video.url%} style="background:#dddddd" id="plwatching"{%endif%}>
+                    <img src="/vi/{{item.url}}/sqresdefault.jpg">
+                    <div>
+                        <div style="color: #000000;font-weight:bold;width:194px;margin-left: 10px;height:35px;overflow:hidden">{%if item.title%}{{item.title}}{%else%}Deleted Video{%endif%}</div>
+                        <div style="margin-top:3px;color:#111111;margin-left: 10px;width:200px;font-size:12px">{%if item.uploaded_by%}By {{item.uploaded_by}} | {{ago(item.uploaded_on)}}{%endif%}</div>
+                    </div>
+                </a>
+                {%endfor%}
+            </div>
+        </div>
+        {%if not playlist.first%}
+        <script>$("#plcontainer").animate({ scrollTop: $('#plwatching').offset().top - $('#plcontainer').offset().top }, 500);</script>
+        {%endif%}
+        {%endif%}
+
+        {%if banner%}<img src="/usfi/wbner/{{video.uploaded_by}}.png" style="width:100%;height:50px;display:block;-webkit-user-drag: none">{%endif%}<div class="wt_des" style="{%if owner%}margin-bottom:0;border-bottom-left-radius: 0;border-bottom-right-radius: 0{%endif%}{%if banner%};border-top-left-radius: 0;border-top-right-radius: 0{%endif%}">
+            <div>
+                <a href="/user/{{uploader.displayname}}"><img src="/vi/ava/{{uploader.displayname}}.jpg" width="55" height="55" class="avt2 " alt="{{uploader.displayname}}"></a>
+                <div class="wt_person">
+                    <a href="/user/{{uploader.displayname}}">{{uploader.channel_title ?: uploader.displayname}}</a><br>
+                    {{video.uploaded_date}}<br>
+                    (<a href="javascript:void(0)" id="show_more">more info</a>)
+                </div>
+                <div id="subsbtns">
+                    {%if not owner%}
+                    <a href="javascript:void(0)" class="yel_btn sub_button" user="{{video.uploaded_by}}" id="sub">{{subscribed and not blocked.is and not blocked.has ? "Unsubscribe" : "Subscribe"}}</a>
+                    {%elseif not blocked.is and not blocked.has%}
+                    <a href="/my_account" class="yel_btn" style="border-radius:5px !important;margin-right:7.5px">Edit Channel</a>
+                    {%endif%}
+                    <a href="/user/{{uploader.displayname}}/subscribers" class="yel_btn"{%if owner%} style="display:none"{%endif%}>{{uploader.subscribers|number_format}}</a>
+                </div>
+            </div>
+            <div class="cl"></div>
+            <div id="des_text" style="max-height:84px">
+                {%if video.description_html != ""%}{{video.description_html|raw}}{%else%}<em>No Description...</em>{%endif%}
+            </div>
+            <div id="des_info" class="hddn">
+                <div>
+                    <div>Category: </div>
+                    <div> <a href="/videos?c={{video.category}}&o=re&t=2">{{category}}</a></div>
+                </div>
+                <div class="cl"></div>
+                {%if video.tags_list|length > 0%}
+                <div>
+                    <div>Tags:</div>
+                    <div style="width: 281px">
+                        {%for tag in video.tags_list%}
+                        <a href="/results?q={{tag|url_encode}}">{{tag}}</a>
+                        {%endfor%}
+                    </div>
+                </div>
+                {%endif%}
+            </div>
+            <div>
+                <table>
+                    <tr>
+                        <td align="right"><label for="em">Embed</label></td>
+                        <td><input type="text" id="em" onclick="$(this).select()" readonly value="{{embed}}"></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        {%if owner%}
+        <div style="border-bottom-right-radius:4px;border-bottom-left-radius:4px;background:#e9ebff;margin-bottom:9px;border:1px solid #ccc;border-top:0;padding:7px;text-align:center">
+            <a href="/edit_video?v={{video.url}}"><button class="search_button" type="button" style="padding:2px 8px;margin:0 31px 0 0">Edit Video</button></a> <a href="/analytics?page=videos&video={{video.url}}"><button type="button" class="search_button" style="padding:2px 8px;margin:0 31px 0 0">Analytics</button></a> <a href="/ajax/df/delete?v={{video.url}}" onclick="return confirm('Are you sure you want to delete this video?')"><button type="button" class="search_button" style="padding:2px 8px">Delete Video</button></a>
+        </div>
+        {%endif%}
+
+        {%if admin or mod_only%}
+        <script>
+            function shadowban(user) {
+                $.ajax({
+                    type: "POST",
+                    url: "/ajax/shadowban",
+                    data: {user: user},
+                    success: function (output) {
+                        $("#shadowban").html(output == "d" ? "Shadowban Uploader" : "Undo Shadowban");
+                    }
+                });
+            }
+        </script>
+        <div style="border-radius:4px;background:#fffbbc;margin-bottom:5px;border:1px solid #ccc;padding:7px;text-align:center">
+            <button class="search_button" style="float:left;width:148px" onclick="feature_video('{{video.url}}')" id="feature_video">{{video.featured == 0 ? "Feature Video" : "Remove Feature"}}</button>
+            <button class="search_button" style="float:right;width:148px" id="shadowban" onclick="shadowban('{{video.uploaded_by|e('js')}}')">{{uploader.shadowbanned ? "Undo Shadowban" : "Shadowban Uploader"}}</button>
+            <div style="clear:both"></div>
+            <div style="overflow:hidden;margin-top:10px">
+                <a href="/admin/videos?v={{video.url}}"><button class="search_button" style="width:148px;float:left" type="button">Edit Video</button></a>
+                <a href="/analytics?page=videos&video={{video.url}}"><button class="search_button" style="width:148px;float:right" type="button">Analytics</button></a>
+            </div>
+        </div>
+        {%endif%}
+
+        {%if others|length > 0%}
+        <div class="u_sct" style="margin:0 0 10px">
+            <img src="/img/clp00.png">
+            <span class="u_sct_hd" style="font-size: 17px;position:relative;top:1px;left:5px">More From Author</span>
+        </div>
+        <div class="w_videos" style="display:none">
+            {{_self.video_list(others)}}
+        </div>
+        {%endif%}
+        {%if related|length > 0 and video.s_related == 1%}
+        <div class="u_sct">
+            <img src="/img/clp11.png">
+            <span class="u_sct_hd" style="font-size: 17px;position:relative;top:1px;left:5px">Related Videos</span>
+        </div>
+        <div class="w_videos" style="display:block">
+            {{_self.video_list(related)}}
+        </div>
+        {%endif%}
+    </div>
+    <div id="vtbl_actions">
+        {%if response_to%}
+        <div style="background: #ffc;border: 1px solid #fc3;font-weight: bold;padding: 5px; margin-top: 11px;">This video is a response to: <a href="/watch?v={{response_to.url}}">{{response_to.title}}</a></div>
+        {%endif%}
+        <div class="w_actions">
+            <div id="rateYo"></div>
+            <div id="ratings">{%if video.s_ratings != 0%}{{video.stars|number_format}} rating{%if video.stars != 1%}s{%endif%}{%else%}Disabled{%endif%}</div>
+            <div class="w_views"><strong>{{video.displayviews|number_format}}</strong> view{%if video.displayviews != 1%}s{%endif%}</div>
+            <script>
+                $(function () {
+                    {%if video.s_ratings != 0%}
+                    $("#rateYo").rateYo({
+                        ratedFill: "#{{video.featured == 0 ? "E74C3C" : "E3BF00"}}",
+                        normalFill: "#c7c7c7",
+                        fullStar: true,
+                        starWidth: "19px",
+                        rating: {{video.average}}{%if not signed_in or blocked.is or blocked.has%},
+                        readOnly: true{%else%},
+                        onChange: function (rating, rateYoInstance) {
+                            var labels = {1: "Terrible...", 2: "Bad..", 3: "OK.", 4: "Good!", 5: "Very Good!"};
+                            if (labels[rating]) $("#ratings").html(labels[rating]);
+                        }{%endif%}
+                    });
+                    {%if signed_in and (blocked.has or blocked.is)%}
+                    $("#rateYo").click(function() {
+                        alert("You cannot interact with {{video.uploaded_by|e('js')}}!");
+                    });
+                    {%endif%}
+                    {%if signed_in%}
+                    var rated = false;
+                    $("#rateYo").rateYo().on("rateyo.set", function (e, data) {
+                        rate_video("{{video.url}}", data.rating);
+                        rated = true;
+                    });
+                    $("#rateYo").mouseleave(function () {
+                        if (rated == false) {
+                            $("#ratings").html("{{video.stars|number_format}} rating{%if video.stars != 1%}s{%endif%}");
+                        }
+                    });
+                    {%else%}
+                    $("#rateYo").click(function() {
+                        alert("You must be logged in to rate videos!");
+                    });
+                    {%endif%}
+                    {%else%}
+                    $("#rateYo").rateYo({
+                        ratedFill: "#E74C3C",
+                        normalFill: "#c7c7c7",
+                        fullStar: true,
+                        starWidth: "19px",
+                        rating: 0,
+                        readOnly: true
+                    });
+                    {%endif%}
+                });
+            </script>
+            <div class="w_lnks">
+                <a href="javascript:void(0)" onmouseenter="wn('w_sh')" onmouseleave="wl('w_sh')" onclick="wc('w_sh')"><img src="/img/shhd1.png" id="w_sh"><span style="top:2px">Share</span></a><a href="javascript:void(0)" onmouseenter="wn('w_fv')" onmouseleave="wl('w_fv')" onclick="wc('w_fv')"><img src="/img/hehd0.png" id="w_fv"><span>Favorite</span></a><a href="javascript:void(0)" onmouseenter="wn('w_pl')" onmouseleave="wl('w_pl')" onclick="wc('w_pl')"><img src="/img/plhd0.png" id="w_pl"><span>Playlists</span></a><a href="javascript:void(0)" onmouseenter="wn('w_fl')" onmouseleave="wl('w_fl')" onclick="wc('w_fl')"><img src="/img/flhd0.png" id="w_fl"><span>Flag</span></a>
+            </div>
+            <div id="w_l_cnts">
+                <img src="/img/wse.png" id="w_sel" style="left:84px">
+                <div id="w_sh_cnt">
+                    <span><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//www.vidlii.com/watch?v={{video.url}}" target="_blank" onclick="playerInstance.pause(true)">Facebook</a></span>
+                    <span><a href="https://x.com/home?status=I%20just%20watched%20this%20awesome%20video%3A%20https%3A//www.vidlii.com/watch?v={{video.url}}" target="_blank" onclick="playerInstance.pause(true)">X (Twitter)</a></span>
+                    <span><a href="https://www.reddit.com/submit?url=/watch?v={{video.url}}&title={{title|url_encode}}" target="_blank" onclick="playerInstance.pause(true)">Reddit</a></span>
+                </div>
+                <div id="w_fv_cnt" class="hddn">
+                    {%if not signed_in%}
+                    <div class="you_wnt">
+                        <div>
+                            <strong>Want to add this video to your favorites?</strong><br>
+                            <strong><a href="/login">Sign in to VidLii now!</a></strong>
+                        </div>
+                    </div>
+                    {%else%}
+                    <div style="text-align:center" id="w_ff">
+                        Are you sure you want to <strong>{{favorited ? "remove" : "add"}}</strong> this video {{favorited ? "from" : "to"}} your favorites? <a href="javascript:void(0)" class="a_btn" onclick="add_video_favorite('{{video.url}}')">Yes!</a>
+                    </div>
+                    {%endif%}
+                </div>
+                <div id="w_pl_cnt" class="hddn">
+                    {%if not signed_in%}
+                    <div class="you_wnt">
+                        <div>
+                            <strong>Want to add this video to your playlists?</strong><br>
+                            <strong><a href="/login">Sign in to VidLii now!</a></strong>
+                        </div>
+                    </div>
+                    {%elseif playlists|length > 0%}
+                    <div style="text-align:center" id="wnn">
+                        <div style="font-weight:bold">Add To Your Playlist</div>
+                        <select style="width:230px;margin:4px 0 0 0" id="watch_playlist">
+                            {%for item in playlists%}
+                            <option value="{{item.purl}}">{{item.title}}</option>
+                            {%endfor%}
+                        </select>
+                        <button type="button" class="search_button" onclick="add_to_playlist('{{video.url}}')" style="height:24px;position:relative;bottom:0.5px">Add</button>
+                    </div>
+                    {%else%}
+                    <div style="text-align:center;line-height:17px">
+                        <div style="font-weight:bold">You don't seem to have any Playlists.</div>
+                        Do you want to <strong><a href="/my_playlists">create one</a>?</strong>
+                    </div>
+                    {%endif%}
+                </div>
+                <div id="w_fl_cnt" class="hddn">
+                    {%if not signed_in%}
+                    <div class="you_wnt">
+                        <div>
+                            <strong>Want to flag this video?</strong><br>
+                            <strong><a href="/login">Sign in to VidLii now!</a></strong>
+                        </div>
+                    </div>
+                    {%else%}
+                    <div style="text-align:center" id="w_flag">
+                        <div style="font-weight:bold">Flag this Video</div>
+                        <select style="width:230px;margin:4px 0 0 0" id="flag_select">
+                            <option value="1">Sexual Content</option>
+                            <option value="2">Spam or Misleading</option>
+                        </select>
+                        <button type="button" class="search_button" style="height:24px;position:relative;bottom:0.5px" onclick="flag_video('{{video.url}}')">Flag</button>
+                    </div>
+                    {%endif%}
+                    <script async>setTimeout(function(){$.ajax({type:"POST",url:"/ajax/aw",data:{u:'{{video.url}}',a:'{{(_server.HTTP_REFERER ?? "")|e('js')}}'}})},1750);</script>
+                </div>
+            </div>
+        </div>
+        <div class="w_btm">
+            <div style="display:table;width:100%">
+                <div class="w_big_btn big_sel" id="w_com">
+                    <a href="javascript:void(0)">Commentary</a>
+                </div>
+                <div class="w_big_btn" id="w_stats">
+                    <a href="javascript:void(0)">Statistics</a>
+                </div>
+            </div>
+            <div class="cl"></div>
+            <div id="w_com_sct">
+                <div class="u_sct">
+                    <img src="{{video.responses > 0 ? "/img/clp11.png" : "/img/clp00.png"}}">
+                    <span class="u_sct_hd">Video Responses <span>(<span>{{video.responses|number_format}}</span>)</span></span>
+                    {%if video.s_responses != 0%}
+                    {%if not signed_in%}<a href="/login" onclick="event.stopPropagation()">Sign in to make a video response</a>{%else%}<a href="/post_response?v={{video.url}}" onclick="event.stopPropagation();">Submit a video response</a>{%endif%}
+                    {%endif%}
+                </div>
+                <div style="{%if video.responses > 0%}display:block;margin-bottom:8px{%else%}display:none;margin-bottom:20px{%endif%}">
+                    {%if video.responses > 0%}
+                        {%for response in responses%}
+                        <div class="v_resp">
+                            <div class="th">
+                                <div class="th_t">{{response.length}}</div>
+                                <a href="/watch?v={{response.url_response}}"><img class="vid_th" loading="lazy" src="/vi/{{response.url_response}}/default.jpg" width="111" height="75"></a>
+                            </div>
+                            <a href="/watch?v={{response.url_response}}">{{response.title|length > 50 ? response.title|slice(0, 50) : response.title}}</a>
+                        </div>
+                        {%endfor%}
+                        <div class="cl"></div>
+                    {%else%}
+                        <div style="text-align:center;margin-top:22px">This video doesn't have any video responses!</div>
+                    {%endif%}
+                </div>
+                <div class="u_sct">
+                    <img src="/img/clp11.png">
+                    <span class="u_sct_hd">Text Comments <span>(<span id="cmt_num">{{video.comments|number_format}}</span>)</span></span>
+                    {%if not signed_in%}<a href="/login" onclick="event.stopPropagation()">Sign in to post a comment</a>{%else%}<a href="javascript:void(0)" onclick="$('#comment_textarea').focus();event.stopPropagation();">Write Comment</a>{%endif%}
+                </div>
+                <div style="display:block; word-wrap: break-word">
+                    {%if top_comments|length > 0%}
+                    <div id="top_comments">
+                        {%for c in top_comments%}
+                        {{_self.comment(c, "top", c.id, x)}}
+                        {%endfor%}
+                    </div>
+                    {%endif%}
+                    <div id="video_comments_section">
+                        {%if video.comments > 0%}
+                            {%for c in comments%}
+                            {{_self.comment(c, "main", c.id, x)}}
+                            {%if c.replies|length > 0%}
+                                {%if c.more > 2%}
+                                <a href="javascript:void(0)" class="show_more" onclick="show_all_replies({{c.id}})" id="sa_{{c.id}}">Show all {{c.more}} replies</a>
+                                {%endif%}
+                                {%for reply in c.replies%}
+                                {{_self.comment(reply, "reply", c.id, x)}}
+                                {%endfor%}
+                            {%endif%}
+                            {%if signed_in%}<div id="r_cmt_{{c.id}}"></div>{%endif%}
+                            {%endfor%}
+                        {%else%}
+                        <div id="no_video_comments">This video has no comments yet!</div>
+                        {%endif%}
+                    </div>
+                    {%if video.comments > 15%}
+                    <div class="w_pag">
+                        {{library.pager(pager)}}
+                    </div>
+                    {%endif%}
+                    {%if can_comment%}
+                        {%if pager.current == 1%}
+                        <div style="margin: 13px 0 5px">
+                            <div style="font-weight:bold;font-size:16px;margin:0 0 4px">Post a Comment:</div>
+                            <textarea id="comment_textarea" style="height:80px" onkeyup="textCounter(this,'counter',1000);" rows="5" maxlength="1000" placeholder="Your Comment..."></textarea>
+                            <div>
+                                <button type="button" class="search_button" id="video_button" onclick="post_video_comment('{{video.url}}',{{owner ? "true" : "false"}})">Post Comment</button><span class="tiny_text"> <span id="counter">0</span> / 1000</span>
+                            </div>
+                        </div>
+                        {%endif%}
+                    {%elseif not signed_in%}
+                        <div style="text-align:center;margin: 13px 0 5px">
+                            <a href="/register">Sign up</a> for a free account, or <a href="/login">sign in</a> to post a comment.
+                        </div>
+                    {%elseif not activated%}
+                        <div style="text-align:center;margin: 13px 0 5px">
+                            You must activate your account before you can post a comment.
+                        </div>
+                    {%elseif blocked.is or blocked.has%}
+                        <div style="text-align:center;margin: 13px 0 5px">
+                            You cannot interact with this user.
+                        </div>
+                    {%else%}
+                        <div style="text-align:center;margin: 13px 0 5px">
+                            {%if video.s_comments == 2%}You must be friends with the uploader to post a comment.{%else%}Comments under this video have been disabled.{%endif%}
+                        </div>
+                    {%endif%}
+                </div>
+            </div>
+            <div id="w_stats_sct" class="watch-tab-contents hddn">
+                <table id="watch-some-stats" cellpadding="5">
+                    <tr>
+                        <td>Added: <span class="watch-stat"><date>{{video.uploaded_date}}</date></span></td>
+                        <td>Views: <span class="watch-stat">{{video.displayviews|number_format}}</span></td>
+                        <td>Ratings: <span class="watch-stat">{{video.stars|number_format}}</span></td>
+                    </tr>
+                    <tr>
+                        <td>Responses: <span class="watch-stat">{{video.responses|number_format}}</span></td>
+                        <td>Comments: <span class="watch-stat">{{video.comments|number_format}}</span></td>
+                        <td>Favorited: <span class="watch-stat">{{video.favorites}} times</span></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div style="width:468px;margin:8px auto"></div>
+    </div>
+    {%endif%}
+</div>
+<script>
+    // main3.js (loaded in <head>) binds these before the page exists, so they are bound here again
+    $("#w_com, #w_stats, .u_sct, #show_more, .sub_button").off("click");
+    $(document).on("click", ".sub_button", function() {
+        var user = $(".sub_button").attr("user");
+        fetch("/api/user/subscribe?to=" + encodeURIComponent(user)).then(function(resp) { return resp.json() }).then(function(data) {
+            if (data.status == 1) {
+                $(".sub_button").text(data.message == "Unsubscribed successfully" ? "Subscribe" : "Unsubscribe");
+            } else alert(data.message);
+        });
+    });
+    $(document).on("click", "#w_com", function() {
+        $("#w_com_sct").removeClass("hddn");
+        $("#w_stats_sct").addClass("hddn");
+        $("#w_stats").removeClass("big_sel");
+        $("#w_com").addClass("big_sel");
+    });
+    $(document).on("click", "#w_stats", function() {
+        $("#w_stats_sct").removeClass("hddn");
+        $("#w_com_sct").addClass("hddn");
+        $("#w_com").removeClass("big_sel");
+        $("#w_stats").addClass("big_sel");
+    });
+    $(document).on("click", ".u_sct", function() {
+        var shown = $(this).next().css("display") == "block";
+        $(this).next().css("display", shown ? "none" : "block");
+        $(this).children("img").first().attr("src", shown ? "/img/clp00.png" : "/img/clp11.png");
+    });
+    $(document).on("click", "#show_more", function() {
+        $("#des_info").toggleClass("hddn");
+        var collapsed = $("#des_text").css("max-height") == "84px";
+        $(this).html(collapsed ? "less info" : "more info");
+        $("#des_text").css({"max-height": collapsed ? "none" : "84px", "-webkit-line-clamp": collapsed ? "unset" : "5"});
+    });
+</script>
+</main>
+{%endblock%}

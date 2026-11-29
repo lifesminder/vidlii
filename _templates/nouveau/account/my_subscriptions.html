@@ -1,0 +1,29 @@
+{%extends "nouveau/account/library_frame.html"%}
+{%import "nouveau/account/_library.html" as library%}
+
+{%block content%}
+<div style="background: #e2e2e2;padding: 22.5px;position:relative">
+    {%if selected%}<div style="position:absolute;right:0;top:13px"><a href="/user/{{selected.displayname}}" class="yel_btn">View channel</a></div>{%endif%}
+</div>
+<div style="border: 2px solid #e2e2e2; border-top: 0;padding: 10px;">
+    {%if videos%}
+    <div class="v_v_bx" id="big_subs">
+        {%for video in videos%}
+        <div>
+            <div class="th">
+                <div class="th_t">{{secondsToTime(video.length)}}</div>
+                <a href="/watch?v={{video.url}}"><img class="vid_th" src="/vi/{{video.url}}/sqdefault.jpg" width="160" height="100" alt="{{video.title}}"></a>
+            </div>
+            <a href="/watch?v={{video.url}}" class="ba">{{video.title}}</a>
+            <div class="vw s">{{ago(video.uploaded_on)}}</div>
+            <div class="vw s">{{video.views|number_format}} views</div>
+            <a href="/user/{{video.displayname}}" class="ch_l s">{{video.displayname}}</a>
+        </div>
+        {%endfor%}
+    </div>
+    <div style="padding-top: 5px">{{library.pager(pager)}}</div>
+    {%else%}
+    <center style="font-size: 20px;color:gray; padding: 109px 0">Your subscriptions haven't uploaded any videos yet!</center>
+    {%endif%}
+</div>
+{%endblock%}

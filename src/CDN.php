@@ -1,5 +1,5 @@
 <?php
-    namespace Vidlii\Vidlii;
+    namespace VidLii;
 
     class CDN extends API {
         function thumbnail($id, $params = []) {

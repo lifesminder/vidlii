@@ -1,0 +1,105 @@
+{%extends "base.html"%}
+{%import "nouveau/account/_library.html" as library%}
+
+{%block title%}Friends - {{config.title}}{%endblock%}
+
+{%block body%}
+<main class="bottom_wrapper">
+<h1 class="pg_hd">Friends</h1>
+<div class="h_l">
+    {%if not list%}
+        {%for item in items%}
+        <div class="friend_activity">
+            {%if item.type == "friend"%}
+                <div><a href="/user/{{item.name}}"><img src="/vi/ava/{{item.name}}.jpg" width="60" height="60" class="avt2" alt="{{item.name}}"></a></div>
+                <div style="float: left;line-height:20px;width:555px">
+                    <strong><a href="/user/{{item.name}}">{{item.name}}</a></strong> added <strong><a href="/user/{{item.other}}">{{item.other}}</a></strong> to his friends.<br>
+                    {{ago(item.date)}}
+                </div>
+            {%else%}
+                <div><a href="/user/{{item.name}}"><img src="/vi/ava/{{item.name}}.jpg" width="60" height="60" class="avt2" alt="{{item.name}}"></a></div>
+                <div style="float: left;line-height:20px;width:555px">
+                    {%if item.type == "bulletin"%}
+                        <strong><a href="/user/{{item.name}}">{{item.name}}</a></strong> posted a bulletin:<br>
+                        {{item.content}}<br>
+                    {%else%}
+                        <strong><a href="/user/{{item.name}}">{{item.name}}</a></strong> {{item.type == "comment" ? "commented on" : "favorited"}} a video.<br>
+                        {%if item.type == "comment"%}{{item.content}}<br>{%endif%}
+                        <div style="margin: 9px 0 0;overflow: hidden">
+                            <div style="float:left;margin-right:8px">
+                                <a href="/watch?v={{item.url}}"><img class="vid_th" loading="lazy" src="/vi/{{item.url}}/default.jpg" width="150" height="100" alt=""></a>
+                            </div>
+                            <div style="float:left;position:relative;bottom:4px;width:300px">
+                                <strong><a href="/watch?v={{item.url}}">{{item.title}}</a></strong><br>
+                                {{item.description}}
+                            </div>
+                        </div>
+                    {%endif%}
+                    {{ago(item.date)}}
+                </div>
+            {%endif%}
+        </div>
+        {%else%}
+        <div style="color:#373737;font-size:18px;text-align:center;padding:5px">
+            You need to add friends first before posts in your timeline show up!
+        </div>
+        {%endfor%}
+    {%else%}
+        {%for friend in friends%}
+        <div class="friend_sct">
+            <div style="float:left;margin-right:8px">
+                <a href="/user/{{friend.displayname}}"><img src="/vi/ava/{{friend.displayname}}.jpg" width="101" height="101" class="avt2" alt="{{friend.displayname}}"></a>
+            </div>
+            <div style="float: left;position: relative;bottom:3px;line-height:19px">
+                <strong><a href="/user/{{friend.displayname}}">{{friend.displayname}}</a></strong>
+                <div style="font-size:12px">
+                    Last Login: {{ago(friend.last_login)}}<br>
+                    Subscribers: {{friend.subscribers|number_format}}<br>
+                    Subscriptions: {{friend.subscriptions|number_format}}<br>
+                    Video Views: {{friend.video_views|number_format}}<br>
+                    Friends: {{friend.friends|number_format}}
+                </div>
+            </div>
+            <div class="f_btns">
+                <a href="/ajax/df/add_friend?u={{friend.displayname|url_encode}}"><button>Remove Friend</button></a>
+                <a href="/ajax/df/subscribe?u={{friend.displayname|url_encode}}"><button>{{friend.subscribed ? "Unsubscribe" : "Subscribe"}}</button></a>
+                <a href="/inbox?page=send_message&to={{friend.displayname|url_encode}}"><button>Send Message</button></a>
+            </div>
+        </div>
+        {%else%}
+        <div style="color:#373737;font-size:18px;text-align:center;padding:5px">
+            You need to add friends first before they show up in your friends list!
+        </div>
+        {%endfor%}
+        {%if pager is defined%}<div style="font-weight:bold;word-spacing:4px">{{library.pager(pager)}}</div>{%endif%}
+    {%endif%}
+</div>
+<div class="h_r">
+    <div style="margin-bottom:10px;overflow:hidden">
+        <div style="float:left;margin-right:8px;">
+            <a href="/user/{{me.name}}"><img src="/vi/ava/{{me.name}}.jpg" width="88" height="88" class="avt2 round_avt" alt="{{me.name}}"></a>
+        </div>
+        <div style="float: left">
+            <a href="/user/{{me.name}}" style="font-weight: bold;font-size:16px">{{me.name}}</a><br>
+            <div style="color:gray;line-height:20px;font-size:13px">
+                Friends: {{me.friends|number_format}}<br>
+                Channel Comments {{me.comments|number_format}}<br>
+                Channel Views {{me.views|number_format}}
+            </div>
+        </div>
+    </div>
+    {%if total > 0%}
+    <div style="margin-bottom:13px;padding:3px;border:1px solid #ccc;border-radius:8px;text-align: center">
+        {%if not list%}<a href="/friends?list=friends">Show All Friends</a>{%else%}<a href="/friends">Show Friends Time-Line</a>{%endif%}
+    </div>
+    {%endif%}
+    <div id="inbox_wdg">
+        <div><div><img src="/img/amsg{{inbox.messages ? 1 : 0}}.png" style="width:24px;bottom:3.5px"></div> <a href="/inbox?page=messages" style="bottom:1px;top:inherit">{{inbox.messages|number_format}} Personal Message{{inbox.messages == 1 ? "" : "s"}}</a></div>
+        <div><div><img src="/img/acmt{{inbox.comments ? 1 : 0}}.png" style="width:24px;height:18px;bottom:1px;left:0.5px"></div> <a href="/inbox?page=comments">{{inbox.comments|number_format}} Comment{{inbox.comments == 1 ? "" : "s"}}</a></div>
+        <div><div><img src="/img/brsp{{inbox.responses ? 1 : 0}}.png" style="width:24px;height:18px;bottom:1px;left:0.5px"></div> <a href="/inbox?page=responses">{{inbox.responses}} Video Response{{inbox.responses == 1 ? "" : "s"}}</a></div>
+        <div><div><img src="/img/lfr{{inbox.invites ? 1 : 0}}.png" style="width:24px;bottom:1.5px;left:0.5px;height:19px"></div> <a href="/inbox?page=invites">{{inbox.invites|number_format}} Friend Invite{{inbox.invites == 1 ? "" : "s"}}</a></div>
+        <div style="text-align:center;border:0"><a href="/inbox?page=send_message">Send Message</a></div>
+    </div>
+</div>
+</main>
+{%endblock%}

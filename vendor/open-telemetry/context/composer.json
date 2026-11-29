@@ -6,7 +6,7 @@
     "support": {
         "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
         "source": "https://github.com/open-telemetry/opentelemetry-php",
-        "docs": "https://opentelemetry.io/docs/php",
+        "docs": "https://opentelemetry.io/docs/languages/php",
         "chat": "https://app.slack.com/client/T08PSQ7BQ/C01NFPCV44V"
     },
     "license": "Apache-2.0",
@@ -17,8 +17,7 @@
         }
     ],
     "require": {
-        "php": "^8.1",
-        "symfony/polyfill-php82": "^1.26"
+        "php": "^8.2"
     },
     "autoload": {
         "psr-4": {
@@ -33,7 +32,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "1.0.x-dev"
+            "dev-main": "1.6.x-dev"
         }
     }
 }

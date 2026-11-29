@@ -74,6 +74,7 @@
                             </ul>
                         </div>
                         <form action="{{handle}}" id="edit-form" method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="cst" value="{{cst}}">
                             <div class="store-categories-drilldown-container featured-inner-editor-tab tab-active" data-tab-name="appearance">
                                 <div style="padding: 10px 20px; text-align: left;">
                                     <h2>Background</h2>
@@ -523,12 +524,13 @@
                                                             <input type="text" class="yt-uix-form-input-text" style="width: 188px" maxlength="64" style="padding: 7px;" placeholder="Channel Name" id="ft_channel_name">
                                                             <button onclick="cosmic_add_channel()" type="button" class="yt-uix-button yt-uix-button-default yt-uix-button-short" style="position:relative;bottom:0.9px">Add</button>
                                                         </div>
+                                                        <input type="hidden" id="featured_channels_small_input" value="{% for channel in featured_channels %}{{channel.displayname}},{% endfor %}">
                                                         <div id="featured_channels_small">
                                                             {% if profile.featured_channels != "" %}
                                                                 {% for channel in featured_channels %}
                                                                     <div id="fc_{{channel.displayname}}" style="overflow:hidden;background:white;border-radius:3px;padding:4px;margin-top:11px">
                                                                         <div style="float:left;color:black;font-weight:bold">{{channel.displayname}}</div>
-                                                                        <div style="float:right"><a href="javascript:void(0)" onclick="cosmic_remove_channel('{{channel.displayname}}')">Remove</a></div>
+                                                                        <div style="float:right"><a href="javascript:void(0)" onclick="cosmic_remove_ft('{{channel.displayname}}')">Remove</a></div>
                                                                     </div>
                                                                 {% endfor %}
                                                             {% endif %}
@@ -580,6 +582,34 @@
     </div>
 </div>
 <script src="/js/cosmicpanda.js"></script>
+<script>
+    (function() {
+        function submit(fields) {
+            var form = document.createElement("form");
+            form.method = "POST"; form.action = "{{handle}}";
+            fields.cst = "{{cst}}";
+            Object.keys(fields).forEach(function(key) {
+                var input = document.createElement("input");
+                input.type = "hidden"; input.name = key; input.value = fields[key];
+                form.appendChild(input);
+            });
+            document.body.appendChild(form);
+            form.submit();
+        }
+        function tab(name) {
+            $(".featured-inner-editor-tab").removeClass("tab-active").filter("[data-tab-name=" + name + "]").addClass("tab-active");
+        }
+        $(document).on("click", "#channel-editor-btn", function(e) { e.preventDefault(); tab("appearance"); $("#gbg").removeClass("hddn"); $(this).addClass("hddn"); });
+        $(document).on("click", "#channel-cancel", function(e) { e.preventDefault(); $("#gbg").addClass("hddn"); $("#channel-editor-btn").removeClass("hddn"); });
+        $(document).on("click", "#gbg [data-tab]", function(e) { e.preventDefault(); tab($(this).data("tab")); });
+        $(document).on("click", "#playlists-save", function(e) { e.preventDefault(); submit({save_playlists: 1, playlists: $("#playlists_small_input").val()}); });
+        $(document).on("click", "#channels-save", function(e) {
+            e.preventDefault();
+            var names = $("#featured_channels_small > div").map(function() { return this.id.replace(/^fc_/, ""); }).get();
+            submit({save_featured_channels: 1, featured_title: $("input[name=featured_title]").val(), featured_channels: names.join(",")});
+        });
+    })();
+</script>
 <script>
     let subscribe = document.getElementById("subscribe");
     if(subscribe != null) {

@@ -1,0 +1,13 @@
+#!/usr/bin/env php
+<?php
+    /**
+     * VidLii
+     * (c) LifesMinder
+     *
+     * Command-Line Interface
+     */
+
+    require dirname(__dir__) . "/vendor/autoload.php";
+
+    $cli = new \VidLii\CLI(dirname(__DIR__), $argv);
+?>

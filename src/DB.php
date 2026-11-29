@@ -1,5 +1,5 @@
 <?php
-    namespace Vidlii\Vidlii;
+    namespace VidLii;
 
     include_once $_SERVER["DOCUMENT_ROOT"]."/_includes/init.php";
 
@@ -8,7 +8,7 @@
         protected $Connection;
 
         function __construct(bool $Show_Errors = false) {
-            $this->api = new \Vidlii\Vidlii\API($_SERVER["DOCUMENT_ROOT"]);
+            $this->api = new \VidLii\API($_SERVER["DOCUMENT_ROOT"]);
             $this->$Show_Errors = $Show_Errors;
         }
 

@@ -18,8 +18,8 @@
 
         protected $api, $DB;
 
-        function __construct($ID = NULL, \Vidlii\Vidlii\DB $Database, $re = NULL) {
-			$this->api = new \Vidlii\Vidlii\API($_SERVER["DOCUMENT_ROOT"]);
+        function __construct($ID = NULL, \VidLii\DB $Database, $re = NULL) {
+			$this->api = new \VidLii\API($_SERVER["DOCUMENT_ROOT"]);
             $this->session = $this->api->session();
             $this->DB = $Database;
 

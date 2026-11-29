@@ -1,5 +1,5 @@
 <?php
-    namespace Vidlii\Vidlii;
+    namespace VidLii;
 
     class RSS extends API {
         function show(string $user) {
@@ -20,7 +20,7 @@
                 // avatar
                 echo "<logo>$actualLink/vi/ava/$user.jpg</logo>";
 
-                $videoApi = new \Vidlii\Vidlii\API\Video($_SERVER["DOCUMENT_ROOT"]);
+                $videoApi = new \VidLii\API\Video($_SERVER["DOCUMENT_ROOT"]);
                 $videosList = $this->db("SELECT url from videos where uploaded_by = :user and status >= 1", true, [
                     "user" => $userInfo["data"]["username"]
                 ]);
@@ -32,8 +32,8 @@
                         echo "<title>".$video["title"]."</title>";
                         echo "<link rel=\"alternate\">$actualLink/watch?v=".$video["url"]."</link>";
                         echo "<author><name>$user</name><uri>$actualLink/user/$user</uri></author>";
-                        echo "<published>".gmdate("Y-m-d\TH:i:s\Z", strtotime($video["uploaded_on"]))."</published>";
-                        echo "<updated>".gmdate("Y-m-d\TH:i:s\Z", strtotime($video["uploaded_on"]))."</updated>";
+                        echo "<published>".gmdate("Y-m-d\TH:i:s\Z", strtotime(\VidLii\VidLii::datetime($video["uploaded_on"])))."</published>";
+                        echo "<updated>".gmdate("Y-m-d\TH:i:s\Z", strtotime(\VidLii\VidLii::datetime($video["uploaded_on"])))."</updated>";
                         echo "<media:title>".$video["title"]."</media:title>";
                         echo "<media:content width=\"640\" height=\"360\"/>";
                         echo "<media:player url=\"$actualLink/watch?v=".$video["url"]."\" width=\"640\" height=\"360\"/>";

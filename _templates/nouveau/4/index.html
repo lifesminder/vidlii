@@ -23,7 +23,7 @@
                                 {{featured_video.displayviews}} views
                             </span>
                             <span class="content-item-time-created">
-                                {{featured_video.uploaded}}
+                                {{ago(featured_video.uploaded_on)}}
                             </span>
                         </div>
                         <div class="description yt-uix-expander yt-uix-expander-ellipsis yt-ui-ellipsis-10 yt-uix-expander-collapsed">
@@ -72,7 +72,7 @@
                                                             </span>
                                                         </a>
                                                         <span class="video-time" aria-hidden="true">
-                                                            <span aria-label="{{video.length}}">{{video.length}}</span>
+                                                            <span aria-label="{{secondsToTime(video.length)}}">{{secondsToTime(video.length)}}</span>
                                                         </span>
                                                         <span class="thumb-menu dark-overflow-action-menu video-actions"></span>
                                                             <button class="yt-uix-button yt-uix-button-size-small yt-uix-button-default yt-uix-button-empty yt-uix-button-has-icon no-icon-markup addto-button video-actions spf-nolink hide-until-delayloaded addto-watch-later-button-sign-in yt-uix-tooltip" type="button" onclick=";return false;" role="button" title="Watch later" data-button-menu-id="shared-addto-watch-later-login" data-video-ids="???">
@@ -86,7 +86,7 @@
                                                     </h3>
                                                     <div class="yt-lockup-meta">
                                                         <ul class="yt-lockup-meta-info">
-                                                            <li>{{video.uploaded_on}}</li>
+                                                            <li>{{ago(video.uploaded_on)}}</li>
                                                             <li>{{video.displayviews}} views</li>
                                                         </ul>
                                                     </div>

@@ -1,0 +1,250 @@
+{%extends "nouveau/account/frame.html"%}
+
+{%macro line(data, style)%}
+    <div id="chartdiv" style="{{style}}"></div>
+    <script>
+        var chart = AmCharts.makeChart("chartdiv", {
+            "type": "serial",
+            "theme": "light",
+            "marginRight": 10,
+            "marginLeft": 10,
+            "autoMarginOffset": 20,
+            "mouseWheelZoomEnabled": true,
+            "dataDateFormat": "YYYY-MM-DD",
+            "valueAxes": [{"id": "v1", "axisAlpha": 0, "position": "left", "ignoreAxisWidth": true}],
+            "balloon": {"borderThickness": 1, "shadowAlpha": 0},
+            "graphs": [{
+                "id": "g1",
+                "balloon": {"drop": true, "adjustBorderColor": false, "color": "#ffffff"},
+                "bullet": "round",
+                "bulletBorderAlpha": 1,
+                "bulletColor": "#FFFFFF",
+                "bulletSize": 5,
+                "hideBulletsCount": 50,
+                "lineThickness": 2,
+                "title": "red line",
+                "useLineColorForBulletBorder": true,
+                "valueField": "value",
+                "balloonText": "<span style='font-size:18px;'>[[value]]</span>"
+            }],
+            "chartScrollbar": {
+                "graph": "g1",
+                "oppositeAxis": false,
+                "offset": 30,
+                "scrollbarHeight": 80,
+                "backgroundAlpha": 0,
+                "selectedBackgroundAlpha": 0.1,
+                "selectedBackgroundColor": "#888888",
+                "graphFillAlpha": 0,
+                "graphLineAlpha": 0.5,
+                "selectedGraphFillAlpha": 0,
+                "selectedGraphLineAlpha": 1,
+                "autoGridCount": true,
+                "color": "#AAAAAA"
+            },
+            "chartCursor": {
+                "pan": true,
+                "valueLineEnabled": true,
+                "valueLineBalloonEnabled": true,
+                "cursorAlpha": 1,
+                "cursorColor": "#258cbb",
+                "limitToGraph": "g1",
+                "valueLineAlpha": 0.2,
+                "valueZoomable": true
+            },
+            "valueScrollbar": {"oppositeAxis": false, "offset": 50, "scrollbarHeight": 10},
+            "categoryField": "date",
+            "categoryAxis": {"parseDates": true, "dashLength": 1, "minorGridEnabled": true},
+            "export": {"enabled": false},
+            "dataProvider": {{data|json_encode|raw}}
+        });
+        function zoomChart() {
+            chart.zoomToIndexes(Math.max(0, chart.dataProvider.length - 40), chart.dataProvider.length - 1);
+        }
+        chart.addListener("rendered", zoomChart);
+        zoomChart();
+    </script>
+{%endmacro%}
+
+{%macro row(image, label, link, amount)%}
+    <div style="border-bottom: 1px solid #ccc; padding-bottom: 3px; margin-bottom: 3px; overflow: hidden">
+        {{image|raw}}
+        <div style="float:left; position: relative; top: 4px; width: 200px; height:16px; overflow: hidden">{%if link%}<a href="{{link}}">{{label}}</a>{%else%}{{label}}{%endif%}</div>
+        <div style="position: relative; top: 4px; border-left: 1px solid #ccc;float:right; padding:0 10px">{{amount|number_format}}</div>
+    </div>
+{%endmacro%}
+
+{%block content%}
+{%import _self as chart%}
+<style>
+    div [title="JavaScript charts"] {
+        display: none !important;
+    }
+    g[transform="translate(70,180)"] {
+        display: none !important;
+    }
+</style>
+{%if view == "default" and watchtime or view != "default"%}
+<script src="https://www.amcharts.com/lib/3/amcharts.js"></script>
+<script src="https://www.amcharts.com/lib/3/pie.js"></script>
+<script src="https://www.amcharts.com/lib/3/serial.js"></script>
+<script src="https://www.amcharts.com/lib/3/plugins/export/export.min.js"></script>
+<link rel="stylesheet" href="https://www.amcharts.com/lib/3/plugins/export/export.css" type="text/css" media="all" />
+<script src="https://www.amcharts.com/lib/3/themes/light.js"></script>
+{%endif%}
+<div style="margin-bottom:0px;overflow: hidden">
+    <div style="overflow: hidden; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #ccc">
+        <div style="float: left">
+            <select style="padding: 6px 14px; font-size: 15px; width: 250px" onchange="if (this.value != 0) { window.location = '/analytics?page=videos&time={{time}}&video=' + encodeURIComponent(this.value); }">
+                <option value="0">Select a Video</option>
+                {%for video in videos%}
+                <option value="{{video.url}}"{%if selected == video.url%} selected{%endif%}>{{video.title}}</option>
+                {%endfor%}
+            </select>
+        </div>
+        <div style="float: right">
+            <select style="padding: 6px 14px; font-size: 15px" onchange="window.location = '/analytics?{{keep}}{%if keep%}&{%endif%}time=' + this.value">
+                {%for value, name in times%}
+                <option value="{{value}}"{%if time == value%} selected{%endif%}>{{name}}</option>
+                {%endfor%}
+            </select>
+        </div>
+    </div>
+
+    {%if view == "default"%}
+    <div style="overflow: hidden">
+        <div style="float: left; width: 50%; box-sizing: border-box">
+            {%if popular%}
+            <div style="font-weight: bold; margin-bottom: 5px">Most Viewed Videos:</div>
+            {%for video in popular%}
+                {{chart.row('<img src="/vi/' ~ video.url|e("html_attr") ~ '/default.jpg" style="width: 33px; height: 24px; display: block; float: left; margin-right: 6px" alt="">', video.title, "/analytics?page=videos&time=" ~ time ~ "&video=" ~ video.url, video.amount)}}
+            {%endfor%}
+            <div style="text-align:center;margin-top:5px"><a href="/analytics?page=videos&time={{time}}">Show All</a></div>
+            {%else%}
+                <div style="text-align:center;padding: 25px 0">No Videos found</div>
+            {%endif%}
+        </div>
+        <div style="float:left; width: calc(50% - 10px); box-sizing: border-box; padding-left: 10px; margin-left: 10px; border-left: 1px solid #ccc">
+            {%if subscribers%}
+            <div style="font-weight: bold; margin-bottom: 5px">Your Subscribers:</div>
+            {%for subscriber in subscribers%}
+                {{chart.row(subscriber.country ? '<img src="https://flagsapi.com/' ~ subscriber.country|e("html_attr") ~ '/flat/64.png" style="width: 24px;display:block; float: left; margin-right: 6px" alt="">' : '', subscriber.name, subscriber.country ? "/analytics?page=subscribers&time=" ~ time ~ "&country=" ~ subscriber.country : "", subscriber.amount)}}
+            {%endfor%}
+            <div style="text-align:center;margin-top:5px"><a href="/analytics?page=subscribers&time={{time}}">Show All</a></div>
+            {%else%}
+                <div style="text-align:center;padding: 25px 0">No Subscribers found</div>
+            {%endif%}
+        </div>
+    </div>
+    {%if watchtime%}
+    <div style="overflow:hidden">
+        <div style="overflow:hidden;float:left;width:100%;margin:25px 0 10px 0;padding:10px 10px 10px 10px;height:202px;box-sizing:border-box;border:1px solid #ccc;border-radius: 4px">
+            <div style="float:left; width: 200px">
+                <div style="font-weight: bold;position:relative;top:6px">Watch Time</div>
+                <div style="font-size:23px;position:relative;top:121px">{{watchtime_total|number_format}} <span style="font-size:19px"> minutes</span></div>
+            </div>
+            <div style="float:left;width:42%">
+                {{chart.line(watchtime, "width: 175%; height: 280px")}}
+            </div>
+        </div>
+    </div>
+    {%endif%}
+    <div style="overflow:hidden;margin-top: 15px">
+        <div style="overflow:hidden;float:left;width:32%;margin-right:2%;box-sizing:border-box;border:1px solid #ccc;border-radius: 4px">
+            <div style="width:121px;padding:6px;border-right:1px solid #ccc;float:left;height:40px">
+                <div style="position:relative;top:7px;text-align:center;">Views per Day</div>
+            </div>
+            <div style="float:left;font-size:20px;position:relative;top:10px;left:6px;font-weight:bold;width:39%;text-align:center">{%if views_per_day%}~{{views_per_day}}{%else%}/{%endif%}</div>
+        </div>
+        <div style="overflow:hidden;margin-right:2%;float:left;width:32%;box-sizing:border-box;border:1px solid #ccc;border-radius: 4px">
+            <div style="width:121px;padding:6px;border-right:1px solid #ccc;float:left;height:40px">
+                <div style="position:relative;top:7px;text-align:center;">Average Rating</div>
+            </div>
+            <div style="float:left;font-size:20px;position:relative;top:10px;left:6px;font-weight:bold;width:39%;text-align:center">{%if rating%}{{rating}} stars{%else%}/{%endif%}</div>
+        </div>
+        <div style="overflow:hidden;float:left;width:32%;box-sizing:border-box;border:1px solid #ccc;border-radius: 4px">
+            <div style="width:121px;padding:6px;border-right:1px solid #ccc;float:left;height:40px">
+                <div style="position:relative;top:7px;text-align:center;">Subscriber Age</div>
+            </div>
+            <div style="float:left;font-size:20px;position:relative;top:10px;left:6px;width:39%;text-align:center;font-weight:bold">{%if age%}~{{age}} years{%else%}/{%endif%}</div>
+        </div>
+    </div>
+
+    {%elseif view == "subscribers"%}
+    <div style="overflow: hidden">
+        <div style="overflow:hidden;white-space: nowrap">
+            <a href="/analytics?page=subscribers&time={{time}}&type=0"><button style="float:left;box-sizing:border-box;border-bottom-right-radius: 0;border-top-right-radius: 0; width: 50%;">Subscribers per day</button></a>
+            <a href="/analytics?page=subscribers&time={{time}}&type=1"><button style="float: right;box-sizing:border-box;border-bottom-left-radius: 0;border-top-left-radius: 0; width: 50%;">Subscriber Sources</button></a>
+        </div>
+        <div style="overflow:hidden;margin-bottom: 15px">
+            {%if type == 0%}
+                {%if growth%}
+                    {{chart.line(growth, "width: 100%; height: 400px")}}
+                {%else%}
+                    <div style="text-align: center; font-size: 18px; padding: 50px 0">No Historic data was found</div>
+                {%endif%}
+            {%elseif subscribers%}
+                <div id="chartdiv" style="width: 100%; height: 400px"></div>
+                <script>
+                    var chart = AmCharts.makeChart("chartdiv", {
+                        "type": "pie",
+                        "theme": "light",
+                        "dataProvider": {{subscribers|map(s => {"Source": s.chart, "Amount": s.amount})|json_encode|raw}},
+                        "valueField": "Amount",
+                        "titleField": "Source",
+                        "balloon": {"fixedPosition": true},
+                        "export": {"enabled": true}
+                    });
+                </script>
+            {%else%}
+                <div style="text-align: center; font-size: 18px; padding: 50px 0">No Historic data was found</div>
+            {%endif%}
+        </div>
+        {%for subscriber in subscribers%}
+            <div style="border-bottom: 1px solid #ccc; padding-bottom: 3px; margin-bottom: 3px; overflow: hidden">
+                {%if type == 0%}
+                    {%if subscriber.country%}<img src="https://flagsapi.com/{{subscriber.country}}/flat/64.png" style="width: 24px;display:block; float: left; margin-right: 6px" alt="">{%endif%}
+                    <div style="float:left; position: relative; top: 4px; width: 200px; overflow: hidden">{%if subscriber.country%}<a href="/analytics?page=subscribers&country={{subscriber.country}}&time={{time}}">{{subscriber.name}}</a>{%else%}{{subscriber.name}}{%endif%}</div>
+                    <div style="position: relative; top: 4px; border-left: 1px solid #ccc;float:right; padding:0 10px">{{subscriber.amount|number_format}}</div>
+                {%else%}
+                    <div style="float: left">{%if subscriber.url%}<a href="/watch?v={{subscriber.url}}">{{subscriber.label}}</a>{%else%}{{subscriber.label}}{%endif%}</div>
+                    <div style="position: relative; top: 0px; border-left: 1px solid #ccc;float:right; padding:0 10px">{{subscriber.amount|number_format}}</div>
+                {%endif%}
+            </div>
+        {%endfor%}
+    </div>
+
+    {%else%}
+    <div style="overflow: hidden">
+        <div style="overflow:hidden;margin-bottom: 15px">
+            {%if growth%}
+                {{chart.line(growth, "width: 100%; height: 400px")}}
+            {%else%}
+                <div style="text-align: center; font-size: 18px; padding: 50px 0">No Historic data was found</div>
+            {%endif%}
+        </div>
+        {%if selected == ""%}
+            {%for video in popular%}
+                {{chart.row('<img src="/vi/' ~ video.url|e("html_attr") ~ '/default.jpg" style="width: 33px; height: 24px; display: block; float: left; margin-right: 6px" alt="">', video.title, "/analytics?page=videos&video=" ~ video.url ~ "&time=" ~ time, video.amount)}}
+            {%endfor%}
+        {%else%}
+            {%for source in sources%}
+                <div style="border-bottom: 1px solid #ccc; padding-bottom: 3px; margin-bottom: 3px; overflow: hidden">
+                    <div style="float: left">
+                        {%if source.kind == "related"%}Related Videos: {%if source.url%}<a href="/watch?v={{source.url}}" style="font-weight:bold">{{source.label}}</a>{%else%}{{source.label}}{%endif%}
+                        {%elseif source.kind == "search"%}Search Term: <strong>{{source.label}}</strong>
+                        {%elseif source.kind == "videos"%}Videos Page
+                        {%elseif source.kind == "community"%}Community Page
+                        {%elseif source.kind == "home"%}Homepage
+                        {%elseif source.kind == "channel"%}Channel: <a href="/user/{{source.label}}" style="font-weight: bold">{{source.label}}</a>
+                        {%elseif source.kind == "external"%}External: {%if source.link%}<a href="{{source.label}}" target="_blank" rel="nofollow noopener" style="font-weight: bold">{{source.label}}</a>{%else%}<strong>{{source.label}}</strong>{%endif%}
+                        {%else%}Unknown Source{%endif%}
+                    </div>
+                    <div style="position: relative; top: 0px; border-left: 1px solid #ccc;float:right; padding:0 10px">{{source.amount|number_format}}</div>
+                </div>
+            {%endfor%}
+        {%endif%}
+    </div>
+    {%endif%}
+</div>
+{%endblock%}

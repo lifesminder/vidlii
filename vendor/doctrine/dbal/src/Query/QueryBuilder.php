@@ -25,9 +25,11 @@ use function array_keys;
 use function array_merge;
 use function array_unshift;
 use function count;
+use function explode;
 use function implode;
 use function is_object;
 use function sprintf;
+use function str_replace;
 use function substr;
 
 /**
@@ -174,6 +176,13 @@ class QueryBuilder
      * The query cache profile used for caching results.
      */
     private ?QueryCacheProfile $resultCacheProfile = null;
+
+    /**
+     * The comments to be added to the SQL query.
+     *
+     * @var string[]
+     */
+    private array $comments = [];
 
     /**
      * Initializes a new <tt>QueryBuilder</tt>.
@@ -358,13 +367,13 @@ class QueryBuilder
      */
     public function getSQL(): string
     {
-        return $this->sql ??= match ($this->type) {
+        return $this->sql ??= $this->addCommentsToSQL(match ($this->type) {
             QueryType::INSERT => $this->getSQLForInsert(),
             QueryType::DELETE => $this->getSQLForDelete(),
             QueryType::UPDATE => $this->getSQLForUpdate(),
             QueryType::SELECT => $this->getSQLForSelect(),
             QueryType::UNION  => $this->getSQLForUnion(),
-        };
+        });
     }
 
     /**
@@ -801,10 +810,10 @@ class QueryBuilder
      *         ->join('u', 'phonenumbers', 'p', 'p.is_primary = 1');
      * </code>
      *
-     * @param string $fromAlias The alias that points to a from clause.
-     * @param string $join      The table name to join.
-     * @param string $alias     The alias of the join table.
-     * @param string $condition The condition for the join.
+     * @param string      $fromAlias The alias that points to a from clause.
+     * @param string      $join      The table name to join.
+     * @param string      $alias     The alias of the join table.
+     * @param string|null $condition The condition for the join.
      *
      * @return $this This QueryBuilder instance.
      */
@@ -823,10 +832,10 @@ class QueryBuilder
      *         ->innerJoin('u', 'phonenumbers', 'p', 'p.is_primary = 1');
      * </code>
      *
-     * @param string $fromAlias The alias that points to a from clause.
-     * @param string $join      The table name to join.
-     * @param string $alias     The alias of the join table.
-     * @param string $condition The condition for the join.
+     * @param string      $fromAlias The alias that points to a from clause.
+     * @param string      $join      The table name to join.
+     * @param string      $alias     The alias of the join table.
+     * @param string|null $condition The condition for the join.
      *
      * @return $this This QueryBuilder instance.
      */
@@ -849,10 +858,10 @@ class QueryBuilder
      *         ->leftJoin('u', 'phonenumbers', 'p', 'p.is_primary = 1');
      * </code>
      *
-     * @param string $fromAlias The alias that points to a from clause.
-     * @param string $join      The table name to join.
-     * @param string $alias     The alias of the join table.
-     * @param string $condition The condition for the join.
+     * @param string      $fromAlias The alias that points to a from clause.
+     * @param string      $join      The table name to join.
+     * @param string      $alias     The alias of the join table.
+     * @param string|null $condition The condition for the join.
      *
      * @return $this This QueryBuilder instance.
      */
@@ -875,16 +884,42 @@ class QueryBuilder
      *         ->rightJoin('u', 'phonenumbers', 'p', 'p.is_primary = 1');
      * </code>
      *
-     * @param string $fromAlias The alias that points to a from clause.
-     * @param string $join      The table name to join.
-     * @param string $alias     The alias of the join table.
-     * @param string $condition The condition for the join.
+     * @param string      $fromAlias The alias that points to a from clause.
+     * @param string      $join      The table name to join.
+     * @param string      $alias     The alias of the join table.
+     * @param string|null $condition The condition for the join.
      *
      * @return $this This QueryBuilder instance.
      */
     public function rightJoin(string $fromAlias, string $join, string $alias, ?string $condition = null): self
     {
         $this->join[$fromAlias][] = Join::right($join, $alias, $condition);
+
+        $this->sql = null;
+
+        return $this;
+    }
+
+    /**
+     * Creates and adds a full join to the query.
+     *
+     * <code>
+     *     $qb = $conn->createQueryBuilder()
+     *         ->select('u.name')
+     *         ->from('users', 'u')
+     *         ->fullJoin('u', 'phonenumbers', 'p', 'p.is_primary = 1');
+     * </code>
+     *
+     * @param string      $fromAlias The alias that points to a from clause.
+     * @param string      $join      The table name to join.
+     * @param string      $alias     The alias of the join table.
+     * @param string|null $condition The condition for the join.
+     *
+     * @return $this This QueryBuilder instance.
+     */
+    public function fullJoin(string $fromAlias, string $join, string $alias, ?string $condition = null): self
+    {
+        $this->join[$fromAlias][] = Join::full($join, $alias, $condition);
 
         $this->sql = null;
 
@@ -1219,8 +1254,8 @@ class QueryBuilder
      * Specifies an ordering for the query results.
      * Replaces any previously specified orderings, if any.
      *
-     * @param string $sort  The ordering expression.
-     * @param string $order The ordering direction.
+     * @param string      $sort  The ordering expression.
+     * @param string|null $order The ordering direction.
      *
      * @return $this This QueryBuilder instance.
      */
@@ -1242,8 +1277,8 @@ class QueryBuilder
     /**
      * Adds an ordering to the query results.
      *
-     * @param string $sort  The ordering expression.
-     * @param string $order The ordering direction.
+     * @param string      $sort  The ordering expression.
+     * @param string|null $order The ordering direction.
      *
      * @return $this This QueryBuilder instance.
      */
@@ -1445,7 +1480,15 @@ class QueryBuilder
             );
         }
 
-        return $this->connection->getDatabasePlatform()
+        $databasePlatform = $this->connection->getDatabasePlatform();
+        $unionParts       = [];
+        if (count($this->commonTableExpressions) > 0) {
+            $unionParts[] = $databasePlatform
+                ->createWithSQLBuilder()
+                ->buildSQL(...$this->commonTableExpressions);
+        }
+
+        $unionParts[] = $databasePlatform
             ->createUnionSQLBuilder()
             ->buildSQL(
                 new UnionQuery(
@@ -1454,6 +1497,8 @@ class QueryBuilder
                     new Limit($this->maxResults, $this->firstResult),
                 ),
             );
+
+        return implode(' ', $unionParts);
     }
 
     /**
@@ -1593,11 +1638,9 @@ class QueryBuilder
         }
 
         foreach ($this->params as $name => $param) {
-            if (! is_object($param)) {
-                continue;
+            if (is_object($param)) {
+                $this->params[$name] = clone $param;
             }
-
-            $this->params[$name] = clone $param;
         }
     }
 
@@ -1624,5 +1667,74 @@ class QueryBuilder
         $this->resultCacheProfile = null;
 
         return $this;
+    }
+
+    /**
+     * Adds a comment to the SQL query.
+     *
+     * This method adds a SQL comment that will be prepended to the generated SQL query.
+     * Multiple comments can be added and will appear in the order they were added.
+     *
+     * <code>
+     *     $qb = $conn->createQueryBuilder()
+     *         ->select('u.id', 'u.name')
+     *         ->from('users', 'u')
+     *         ->addComment('This is a custom comment')
+     *         ->addComment('Another comment');
+     * </code>
+     *
+     * Comments are rendered above the query, using the double-hyphen syntax. A comment may span
+     * multiple lines: the delimiter is repeated on each of them, which is also what keeps the
+     * comment from escaping into the query as SQL.
+     *
+     * @param string $comment The comment to add to the query.
+     *
+     * @return $this This QueryBuilder instance.
+     */
+    public function addComment(string $comment): self
+    {
+        $this->comments[] = $comment;
+
+        $this->sql = null;
+
+        return $this;
+    }
+
+    /**
+     * Adds comments to the SQL query.
+     *
+     * @param string $sql The SQL query to add comments to.
+     *
+     * @return string The SQL query with comments prepended.
+     */
+    private function addCommentsToSQL(string $sql): string
+    {
+        if (count($this->comments) === 0) {
+            return $sql;
+        }
+
+        $commentLines = [];
+        foreach ($this->comments as $comment) {
+            foreach ($this->splitCommentIntoLines($comment) as $line) {
+                $commentLines[] = '-- ' . $line;
+            }
+        }
+
+        return implode("\n", $commentLines) . "\n\n" . $sql;
+    }
+
+    /**
+     * Splits a comment into the lines it is rendered on.
+     *
+     * A double-hyphen comment terminates at the end of the line, so every line terminator has to
+     * start a new comment line. Line terminators are normalized to "\n" first, otherwise a lone
+     * carriage return would end the comment on the platforms that treat it as one while leaving
+     * the rest of the line uncommented.
+     *
+     * @return non-empty-list<string>
+     */
+    private function splitCommentIntoLines(string $comment): array
+    {
+        return explode("\n", str_replace(["\r\n", "\r"], "\n", $comment));
     }
 }

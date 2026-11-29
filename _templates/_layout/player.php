@@ -157,25 +157,6 @@
 				}
 			</style>
 		<? endif ?>
-	<? } else { ?>
-		<!-- Flash Player -->
-		<div id="vlplayer">
-			<a href="https://www.adobe.com/go/getflashplayer"><img src="https://www.adobe.com/images/shared/download_buttons/get_flash_player.gif" alt="Get Adobe Flash player" /></a>
-		</div>
-		
-		<script>
-			adjustHeight(25);
-			
-			var flashvars = {};
-			var params = {};
-			var attributes = {};
-			flashvars.video_id = videoInfo.url;
-			flashvars.autoplay = videoInfo.autoplay ? "1" : "0";
-			flashvars.thumbnailurl = "/"+videoInfo.img;
-			params.allowfullscreen = "true";
-			attributes.id = "vlplayer";
-			swfobject.embedSWF("/player/as.swf", "vlplayer", "100%", "100%", "9.0.0", false, flashvars, params, attributes);
-		</script>
 	<? } ?>
 <? else : ?>
 <? if ($Status != 1) : ?>

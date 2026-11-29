@@ -108,17 +108,17 @@
                                         </span>
                                     </a>
                                     <span class="video-time" aria-hidden="true">
-                                        <span aria-label="{{video.length}}">{{video.length}}</span>
+                                        <span aria-label="{{secondsToTime(video.length)}}">{{secondsToTime(video.length)}}</span>
                                     </span>
                                 </span>
                             </div>
                             <div class="yt-lockup-content">
                                 <h3 class="yt-lockup-title">
                                     <a class="yt-uix-sessionlink yt-uix-tile-link spf-link yt-ui-ellipsis yt-ui-ellipsis-2" dir="ltr" title="{{video.title}}" href="/watch?v={{video.url}}" rel="nofollow">{{video.title}}</a>
-                                    <span class="accessible-description"> - Duration: {{video.length}}.</span>
+                                    <span class="accessible-description"> - Duration: {{secondsToTime(video.length)}}.</span>
                                 </h3>
                                 <div class="yt-lockup-meta">
-                                    <ul class="yt-lockup-meta-info"><li>{{video.displayviews}} views</li><li>{{video.uploaded_on}}</li></ul>
+                                    <ul class="yt-lockup-meta-info"><li>{{video.displayviews}} views</li><li>{{ago(video.uploaded_on)}}</li></ul>
                                 </div>
                                 <div class="yt-lockup-badges"></div>
                             </div>
@@ -147,7 +147,7 @@
                                                     </span>
                                                 </span>
                                             </a>
-                                            <span class="video-time" aria-hidden="true"><span aria-label="{{video.length}}">{{video.length}}</span></span>
+                                            <span class="video-time" aria-hidden="true"><span aria-label="{{secondsToTime(video.length)}}">{{secondsToTime(video.length)}}</span></span>
                                                 <span class="thumb-menu dark-overflow-action-menu video-actions">
                                             </span>
                                             <button class="yt-uix-button yt-uix-button-size-small yt-uix-button-default yt-uix-button-empty yt-uix-button-has-icon no-icon-markup addto-button video-actions spf-nolink hide-until-delayloaded addto-watch-later-button-sign-in yt-uix-tooltip" type="button" onclick=";return false;" role="button" title="Watch later" data-button-menu-id="shared-addto-watch-later-login" data-video-ids="{{video.url}}"><span class="yt-uix-button-arrow yt-sprite"></span></button>
@@ -156,11 +156,11 @@
                                     <div class="yt-lockup-content">
                                         <h3 class="yt-lockup-title">
                                             <a class="yt-uix-sessionlink yt-uix-tile-link spf-link yt-ui-ellipsis yt-ui-ellipsis-2" dir="ltr" title="{{video.title}}" aria-describedby="description-id-436828" href="/watch?v={{video.url}}" rel="nofollow">{{video.title}}</a>
-                                            <span class="accessible-description" id="description-id-436828"> - Duration: {{video.length}}.</span>
+                                            <span class="accessible-description" id="description-id-436828"> - Duration: {{secondsToTime(video.length)}}.</span>
                                         </h3>
                                         <div class="yt-lockup-meta">
                                             <ul class="yt-lockup-meta-info">
-                                                <li>{{video.uploaded_on}}</li>
+                                                <li>{{ago(video.uploaded_on)}}</li>
                                                 <li>{{video.displayviews}} views</li>
                                             </ul>
                                         </div>

@@ -87,20 +87,20 @@
 {% block checkbox_radio_label -%}
     {# Do not display the label if widget is not defined in order to prevent double label rendering #}
     {%- if widget is defined -%}
-        {%- if required -%}
+        {%- if label_required ?? required -%}
             {%- set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' required')|trim}) -%}
         {%- endif -%}
         {%- if parent_label_class is defined -%}
             {% set embed_label_classes = parent_label_class|split(' ')|filter(class => class in ['checkbox-inline', 'radio-inline']) %}
             {%- set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' ' ~ embed_label_classes|join(' '))|trim}) -%}
         {% endif %}
-        {%- if label is not same as(false) and not label -%}
+        {%- if label is null or label is same as('') -%}
             {%- if label_format is not empty -%}
                 {%- set label = label_format|replace({
                     '%name%': name,
                     '%id%': id,
                 }) -%}
-            {%- else -%}
+            {%- elseif label is not same as(false) -%}
                 {% set label = name|humanize %}
             {%- endif -%}
         {%- endif -%}

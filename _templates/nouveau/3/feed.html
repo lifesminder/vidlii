@@ -31,6 +31,7 @@
                 {%if filter == 2%}
                     {% if owner %}
                     <form action="{{handle}}/feed?filter=2" method="POST" style="display: flex; margin: 8px 0 8px 0;">
+                        <input type="hidden" name="cst" value="{{cst}}">
                         <textarea name="activity" id="activity" placeholder="Write your thoughts"></textarea>
                         <button type="submit" name="activity_post" class="yt-uix-button yt-uix-button-default yt-uix-button-short">Post!</button>
                     </form>
@@ -57,7 +58,7 @@
                                             </span>
                                         </div>
                                         <div class="feed-item-time">
-                                            {{bulletin.date}}
+                                            {{ago(bulletin.date)}}
                                             {%if owner%}
                                             · <a href="{{handle}}/feed?remove_post={{bulletin.id}}">Delete</a>
                                             {%endif%}
@@ -89,6 +90,7 @@
                 {%elseif filter == 1%}
                     {% if owner or (authorized and profile.c_comments == 1 and session.session != -1) %}
                     <form action="{{handle}}/feed?filter=1" method="POST" style="display: flex; margin: 8px 0 8px 0;">
+                        <input type="hidden" name="cst" value="{{cst}}">
                         <textarea name="comment" id="comment" placeholder="Write your comment"></textarea>
                         <button type="submit" name="channel_comment" class="yt-uix-button yt-uix-button-default yt-uix-button-short">Publish</button>
                     </form>
@@ -115,7 +117,7 @@
                                                 <a href="/user/{{comment.by_user}}" class="yt-user-name" dir="ltr">{{comment.by_user}}</a>
                                                 posted a comment
                                             </div>
-                                            <span class="post-item-timestamp">{{comment.date}}</span>
+                                            <span class="post-item-timestamp">{{ago(comment.date)}}</span>
                                         </div>
                                         <div class="post-item-actions">
                                             <button class="report-spam" title="Report Spam">

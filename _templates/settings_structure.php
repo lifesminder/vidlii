@@ -29,21 +29,21 @@
             }
         ?>
         <main class="bottom_wrapper" id="st">
-        <div class="crumb-header">
-            <div class="account_dropdown">
-                <a href="/my_account" class="dropbtn">My Account <span style="font-size: 9px;">▼</span></a>
-                <div class="inner">
-                    <div class="first"><a href="/inbox">Inbox</a></div>
-                    <div><a href="/my_videos">Videos, Favorites & Playlists</a></div>
-                    <div><a href="/my_subscriptions">Subscriptions</a></div>
-                    <div><a href="/channel_setup">My Channel</a></div>
-                    <div><a href="/my_account">Account Settings</a></div>
-                    <div><a href="/analytics">Insight: Statistics and Data</a></div>
+            <div class="crumb-header">
+                <div class="account_dropdown">
+                    <a href="/my_account" class="dropbtn">My Account <span style="font-size: 9px;">▼</span></a>
+                    <div class="inner">
+                        <div class="first"><a href="/inbox">Inbox</a></div>
+                        <div><a href="/my_videos">Videos, Favorites & Playlists</a></div>
+                        <div><a href="/my_subscriptions">Subscriptions</a></div>
+                        <div><a href="/channel_setup">My Channel</a></div>
+                        <div><a href="/my_account">Account Settings</a></div>
+                        <div><a href="/analytics">Insight: Statistics and Data</a></div>
+                    </div>
                 </div>
+                <span style="word-spacing:10px; margin: 0 10.56px 0 10.56px;">/</span>
+                <?= $Account_Title ?>
             </div>
-            <span style="word-spacing:10px; margin: 0 10.56px 0 10.56px;">/</span>
-            <?= $Account_Title ?>
-        </div>
             <div class="settings_menu">
                 <a href="/my_account" <? if ($_PAGE->Page == "my_account") : ?>id="nav_sel"<? endif ?>>Overview</a>
                 <a href="/channel_setup" <? if ($_PAGE->Page == "Main") : ?>id="nav_sel"<? endif ?>>Channel Setup</a>

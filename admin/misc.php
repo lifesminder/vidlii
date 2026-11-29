@@ -1,6 +1,6 @@
 <?php
     require_once $_SERVER['DOCUMENT_ROOT']."/_includes/init.php";
-    $api = new \Vidlii\Vidlii\API($_SERVER["DOCUMENT_ROOT"]);
+    $api = new \Vidlii\API($_SERVER["DOCUMENT_ROOT"]);
 
     if ($_USER->logged_in && ($_USER->Is_Admin || $_USER->Is_Mod)) {
         $Page_Title = "Misc";

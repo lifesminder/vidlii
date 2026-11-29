@@ -4,14 +4,14 @@
         This class is DEPRECATED in favor of DB class, which can work with multiple DBs as well as PDO, only better.
     */
 
-    namespace Vidlii\Vidlii;
+    namespace VidLii;
 
     class Database {
         protected $api, $Connection;
         public $lastID, $RowNum, $active = false;
 
         function __construct(bool $Show_Errors = false) {
-            $this->api = new \Vidlii\Vidlii\API($_SERVER["DOCUMENT_ROOT"]);
+            $this->api = new \VidLii\API($_SERVER["DOCUMENT_ROOT"]);
             $this->$Show_Errors = $Show_Errors;
         }
 

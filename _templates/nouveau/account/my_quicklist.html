@@ -1,69 +1,20 @@
-{%extends "base.html"%}
+{%extends "nouveau/account/library_frame.html"%}
+{%import "nouveau/account/_library.html" as library%}
 
-{%block title%}Quicklist - VidLii{%endblock%}
-
-{%block body%}
-    <main class="bottom_wrapper" id="st">
-        <div style="font-size:20px;padding-bottom:9px">
-            <div class="account_dropdown">
-                <a href="/my_account" class="dropbtn">My Account <span style="font-size: 9px;">▼</span></a>
-                <div class="inner">
-                    <div class="first"><a href="/inbox">Inbox</a></div>
-                    <div><a href="/my_videos">Videos, Favorites &amp; Playlists</a></div>
-                    <div><a href="/my_subscriptions">Subscriptions</a></div>
-                    <div><a href="/channel_setup">My Channel</a></div>
-                    <div><a href="/my_account">Account Settings</a></div>
-                    <div><a href="/analytics">Insight: Statistics and Data</a></div>
-                </div>
-            </div>
-            <span style="word-spacing:10px; margin: 0 10.56px 0 10.56px;">/</span>
-            Quicklist
+{%block content%}
+<form action="/my_quicklist" method="POST">
+    <div style="background: #e2e2e2;padding: 12px">{%if videos%}<input type="submit" name="clear" value="Clear Quicklist" onclick="return confirm('Remove every video from your Quicklist?')">{%else%}&nbsp;{%endif%}</div>
+    <div style="border: 2px solid #e2e2e2; border-top: 0;padding: 10px;">
+        {%if videos%}
+        {%for video in videos%}
+        <div class="mv_div">
+            {{library.row(video, "")}}
+            <button type="submit" name="remove" value="{{video.url}}">Remove from Quicklist</button>
         </div>
-        <div style="border-bottom:1px solid #ccc"></div>
-        <div class="settings_menu">
-            <a href="/my_videos">My Videos</a>
-            <a href="/my_favorites">My Favorites</a>
-            <a href="/my_playlists">My Playlists</a>
-            <a href="/my_subscriptions">My Subscriptions</a>
-            <a href="/my_quicklist" id="nav_sel">Quicklist</a>
-        </div>
-        <div style="float:left; width:800px;-moz-box-sizing: border-box;-ms-box-sizing: border-box;-webkit-box-sizing: border-box;padding-right: 9px;padding-left: 11px;border-left: 1px solid #ccc;border: 1px solid #ccc;border-right:1px solid #ccc;border-top: 0;background: #e2e2e2;">
-            <div style="padding: 12px;">
-                <button>Add To</button>
-                <button>Play Quicklist</button>
-                <button>Clear Quicklist</button>
-            </div>
-            <div style="background-color: #fff; padding: 10px;">
-                {%if videos.count > 0%}
-                {%for video in videos.data%}
-                {%set v = video.video%}
-                <div class="mv_div">
-                    <table class="mv_sct">
-                        <tbody>
-                            <tr>
-                                <td width="5%" align="center" valign="top"><input type="checkbox"></td>
-                                <td width="20%" valign="top" align="center">
-                                    <div class="th">
-                                        <div class="th_t">{{secondsToTime(v.length)}}</div>
-                                        <a href="/watch?v={{v.url}}"><img class="vid_th" src="/vi/{{v.url}}/default.jpg" alt="{{v.title}}" title="{{v.title}}" width="190" height="131"></a>
-                                    </div>
-                                </td>
-                                <td width="70%" valign="top" class="mv_info">
-                                    <strong><a href="/watch?v={{v.url}}">{{v.title}}</a></strong><br>
-                                    <div class="mv_descr">{{v.description}}</div>
-                                    <span>Added:</span> {{video.added|date("M d, Y")}} at {{video.added|date("h:m:s A")}}<br>
-                                    <span>Comments:</span> {{v.comments}} | <span>Views:</span> {{v.displayviews}}<br>
-                                    <a href="#"><button type="button">Remove from Quicklist</button></a>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                {%endfor%}
-                {%else%}
-                <p style="font-size: 16px; color: #333; font-weight: bold; text-align: center;">There are no videos in your quicklist.</p>
-                {%endif%}
-            </div>
-        </div>
-    </main>
+        {%endfor%}
+        {%else%}
+        <center style="font-size: 20px;color:gray">Your Quicklist is empty!<br><span style="font-size:16px">Add videos to it while you <a href="/videos">watch</a> them.</span></center>
+        {%endif%}
+    </div>
+</form>
 {%endblock%}

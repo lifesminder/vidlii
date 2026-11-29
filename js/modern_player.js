@@ -3,9 +3,13 @@ var pageUrl = location.href;
 // Create element used to copy text
 var copyInput = document.createElement('input');
 copyInput.type = 'text';
-copyInput.style.visibility = 'invisible';
+copyInput.style.opacity = '0';
+copyInput.style.pointerEvents = 'none';
 copyInput.style.zIndex = '0';
 copyInput.style.position = 'fixed';
+copyInput.style.top = '-100px';
+copyInput.setAttribute('aria-hidden', 'true');
+copyInput.tabIndex = -1;
 $(document).ready(function() {
     document.body.appendChild(copyInput);
 });

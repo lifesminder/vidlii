@@ -1,4 +1,177 @@
-<h1>Channel 1</h1>
-<p>
-    Simplicity at it's glance
-</p>
+{%import "nouveau/1/_macros.html" as m%}
+<style>
+{{style|raw}}
+</style>
+
+<div class="wrapper">
+    {{m.header(_context)}}
+    <div>
+        <main class="bottom_wrapper" id="prfle">
+            <div class="pr_l">
+                <section>
+                    <div style="display:none" id="ch_user">{{profile.username}}</div>
+                    <div style="display:none" id="ch_displayname">{{profile.displayname}}</div>
+                    <div class="prbx_hd hl_hd">
+                        <div>{%if profile.channel_title != ""%}{{profile.channel_title}}{%else%}{{profile.displayname}}'s Channel{%endif%}</div>
+                        <div>
+                            <div class="valign">
+                                {%if owner%}<a href="/my_account" class="yel_btn">Edit Channel</a>
+                                {%elseif is_blocked or has_blocked%}<a href="javascript:void(0)" class="yel_btn" onclick="alert('You cannot interact with this user!')">Subscribe</a>
+                                {%else%}<a href="javascript:void(0)" class="yel_btn sub_button" user="{{profile.username}}" id="sub">{%if subscribed%}Unsubscribe{%else%}Subscribe{%endif%}</a>{%endif%}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="prbx_in hl_in">
+                        <div class="hl_in_top">
+                            <div>
+                                <div><div><a href="/user/{{profile.displayname}}"><img onerror="this.src = '/img/no.png'" src="/vi/ava/{{profile.displayname}}.jpg" width="99" height="99" class="avt2 avt" alt="{{profile.displayname}}"></a></div></div>
+                                {%if channel_type%}<div class="badge">{{channel_type}}</div>{%endif%}
+                            </div>
+                            <div>
+                                <strong>
+                                    {{profile.displayname}}
+                                    <a href="/feed/{{profile.displayname}}.xml" title="Videos RSS Feed"><img src="/img/feed.svg" alt="feed icon" width="15" height="15"></a>
+                                </strong>
+                                {%if profile.a_reg == 1%}<span>Joined: <strong>{{profile.reg_date|date("M d, Y")}}</strong></span>{%endif%}
+                                {%if profile.a_last%}<span>Last Sign In: <strong>{{ago(profile.last_login)}}</strong></span>{%endif%}
+                                <span>Subscribers: <strong>{{profile.subscribers|number_format}}</strong></span>
+                                {%if profile.videos > 0%}<span>Video Views: <strong>{{profile.video_views|number_format}}</strong></span>{%endif%}
+                                <span>Channel Views: <strong>{{profile.channel_views|number_format}}</strong></span>
+                            </div>
+                        </div>
+                        <div class="cl"></div>
+                        {%if profile.a_age != 0 and profile.age is not null%}<div class="hl_st">Age: <strong>{{profile.age}}</strong></div>{%else%}<div style="height:4px"></div>{%endif%}
+                        {%if profile.channel_description_visible%}<div class="hl_d">{{profile.channel_description_visible|raw}}</div>{%endif%}
+                        {%for label, field in {"Occupation": "i_occupation", "Schools": "i_schools", "Interests": "i_interests", "Movies": "i_movies", "Music": "i_music", "Books": "i_books"}%}
+                        {%if attribute(profile, field)%}<div class="hl_st">{{label}}: <strong>{{attribute(profile, field)}}</strong></div>{%endif%}
+                        {%endfor%}
+                        {%if honors%}
+                        <div class="awards">
+                            <div><img src="/img/awards.png" alt="Awards" title="{{profile.displayname}}'s Awards"></div>
+                            <div>
+                                {%for honor in honors%}
+                                {%if loop.index == 5 and honors|length > 5%}<a href="javascript:void(0)" id="show_more_link" onclick="$('#show_more_awards').toggleClass('hddn');$(this).toggleClass('hddn');">(Show More)</a><div id="show_more_awards" class="hddn">{%endif%}
+                                <a href="/channels">#{{honor.rank}} - {{honor.text}}</a>
+                                {%if loop.last and honors|length > 5%}<a href="javascript:void(0)" onclick="$('#show_more_link').toggleClass('hddn');$('#show_more_awards').toggleClass('hddn')">(Show Less)</a></div>{%endif%}
+                                {%endfor%}
+                            </div>
+                        </div>
+                        {%endif%}
+                        {%if profile.i_name%}<div style="margin-bottom: 5px"><span>Name: <strong>{{profile.i_name}}</strong></span></div>{%endif%}
+                        {%if profile.a_country and profile.country%}<div style="margin-bottom: 5px"><span>Country: <strong>{{profile.country}}</strong></span></div>{%endif%}
+                        {%if website%}<div class="hl_st">Website: <strong><a href="{{website}}" target="_blank" rel="nofollow">{{website|replace({"https://": "", "http://": ""})}}</a></strong></div>{%endif%}
+                        {%if profile.avatar%}<div class="flagging_text" id="report_pfp"><a href="javascript:void(0);" onclick="report(this, '{{profile.displayname}}', 'pfp')">Report</a> profile image violation</div>{%endif%}
+                    </div>
+                </section>
+                <section>
+                    <div class="prbx_hd nm_hd">{%if profile.connect%}{{profile.connect}}{%else%}Connect with {{profile.channel_title ?: profile.displayname}}{%endif%}</div>
+                    <div class="prbx_in nm_in">
+                        <table class="connect" width="100%">
+                            <tbody><tr>
+                                <td width="39%" align="right" valign="middle"><a href="/user/{{profile.displayname}}"><img onerror="this.src = '/img/no.png'" src="/vi/ava/{{profile.displayname}}.jpg" width="64" height="64" class="avt2 pr_avt" alt="{{profile.displayname}}"></a></td>
+                                <td class="connectl">
+                                    {%if authorized%}<a href="/inbox?page=send_message&to={{profile.displayname}}" onmouseenter="$('#c_sm').attr('src','/img/mail1.png')" onmouseleave="$('#c_sm').attr('src','/img/mail0.png')"><img class="c_l" id="c_sm" src="/img/mail0.png" alt="">Send Message</a><br>
+                                    {%else%}<a href="javascript:void(0)" onclick="alert('Please log in to message {{profile.displayname|e("js")}}!')"><img class="c_l" src="/img/mail0.png" alt="">Send Message</a><br>{%endif%}
+                                    {%if authorized%}<a href="javascript:void(0)" onmouseenter="$('#c_ac').attr('src','/img/comm1.png')" onclick="$('#comment_content, #comment_content2').filter(':visible').first().focus()" onmouseleave="$('#c_ac').attr('src','/img/comm0.png')"><img class="c_l" id="c_ac" src="/img/comm0.png" alt="">Add Comment</a><br>
+                                    {%else%}<a href="javascript:void(0)" onclick="alert('Please log in to comment on {{profile.displayname|e("js")}}s channel!')"><img class="c_l" src="/img/comm0.png" alt="">Add Comment</a><br>{%endif%}
+                                    {%if authorized%}<a href="javascript:void(0)" onmouseenter="$('#c_sc').attr('src','/img/share1.png')" onmouseleave="$('#c_sc').attr('src','/img/share0.png')" onclick="copyToClipboard('#chn_url');alert('Channel link copied to your clipboard!')"><img class="c_l" id="c_sc" src="/img/share0.png" alt="">Share Channel</a><br>
+                                    {%else%}<a href="javascript:void(0)" onclick="alert('Please log in to share {{profile.displayname|e("js")}}s channel!')"><img class="c_l" src="/img/share0.png" alt="">Share Channel</a><br>{%endif%}
+                                    {%if not authorized%}<a href="/login?next={{handle}}#block" id="block"><img class="c_l" id="c_bu" src="/img/block0.png" alt="">Block User</a><br>
+                                    {%elseif not owner and is_blocked%}<a href="javascript:void(0)" id="block" onclick="alert('You have been blocked by {{profile.displayname|e("js")}}!')"><img class="c_l" id="c_bu" src="/img/block0.png" alt="">You're Blocked</a><br>
+                                    {%elseif not owner%}<a href="javascript:void(0)" onclick="block_user('{{profile.username}}')" onmouseenter="$('#c_bu').attr('src','/img/block1.png')" onmouseleave="$('#c_bu').attr('src','/img/block0.png')"><img class="c_l" id="c_bu" src="/img/block0.png" alt=""><span id="bu">{{has_blocked ? "Unblock User" : "Block User"}}</span></a><br>{%endif%}
+                                    {%if not authorized%}<a href="javascript:void(0)" onclick="alert('Please log in to add {{profile.displayname|e("js")}} to friends!')"><img class="c_l" id="c_af" src="/img/friend0.png" alt="">Add as Friend</a>
+                                    {%elseif owner%}<a href="javascript:void(0)" onclick="alert('You cannot add yourself as a friend!')"><img class="c_l" id="c_af" src="/img/friend0.png" alt="">Add as Friend</a>
+                                    {%elseif is_blocked or has_blocked%}<a href="javascript:void(0)" onclick="alert('You cannot interact with this user!')"><img class="c_l" id="c_af" src="/img/friend0.png" alt="">Add as Friend</a>
+                                    {%else%}<a href="javascript:void(0)" onmouseenter="$('#c_af').attr('src','/img/friend1.png')" onmouseleave="$('#c_af').attr('src','/img/friend0.png')"><img class="c_l" id="c_af" src="/img/friend0.png" alt=""><span id="aaf">{{["Add as Friend", "Unfriend", "Cancel Invite", "Accept Invite"][friend_status]}}</span></a>{%endif%}
+                                </td>
+                            </tr></tbody>
+                        </table>
+                        <div class="connect_lnk" style="display: flex; justify-content: center"><a href="{{channel_url}}" id="chn_url">{{channel_url}}</a></div>
+                    </div>
+                </section>
+                {{m.column(0, _context)}}
+            </div>
+            <div class="pr_r">
+                {%if featured_video%}
+                <div style="width:640px; height:480px;">
+                    {%set player_video = featured_video%}
+                    {%include "nouveau/player.html"%}
+                </div>
+                <div class="ft_video_info">
+                    <a href="/watch?v={{featured_video.url}}">{{featured_video.title}}</a>
+                    From: <a href="/user/{{featured_video.displayname}}">{{featured_video.displayname}}</a><br>
+                    Views: {{featured_video.views|number_format}}<br>
+                    Comments: {{featured_video.comments|number_format}}
+                </div>
+                {%endif%}
+                {%if profile.videos > 0 and profile.c_videos%}
+                <section>
+                    <div class="prbx_hd nm_hd">Videos (<a href="{{handle}}/videos">{{profile.videos|number_format}}</a>)</div>
+                    {{m.videos(videos, false)}}
+                </section>
+                {%elseif owner and profile.c_videos%}
+                <section>
+                    <div class="prbx_hd nm_hd">Videos</div>
+                    <div class="prbx_in nm_in" style="background-image: url('/img/demo2.png'); background-position: top right; background-repeat: no-repeat; padding:50px 269px 55px 15px">
+                        <div style="color: #{{profile.h_in_fnt}}; font-weight: bold; font-size: 19px;">You haven't uploaded any videos.</div>
+                        <div style="color: #{{profile.h_in_fnt}};margin-left: 25px">On VidLii.com you can easily <strong><a href="/upload">upload</a></strong> videos and share<br> them with either the entire world or just friends and family.</div>
+                    </div>
+                </section>
+                {%endif%}
+                {%if profile.favorites > 0 and profile.c_favorites%}
+                <section>
+                    <div class="prbx_hd nm_hd">Favorites (<a href="{{handle}}/favorites">{{profile.favorites|number_format}}</a>)</div>
+                    {{m.videos(favorites, false)}}
+                </section>
+                {%elseif owner and profile.c_favorites%}
+                <section>
+                    <div class="prbx_hd nm_hd">Favorites</div>
+                    <div class="prbx_in nm_in" style="background-image: url('/img/demo1.png'); background-position: top right; background-repeat: no-repeat; padding:50px 269px 55px 15px">
+                        <div style="color: #{{profile.h_in_fnt}}; font-weight: bold; font-size: 19px;">You haven't chosen any favorites.</div>
+                        <div style="color: #{{profile.h_in_fnt}};margin-left: 25px">You can easily add any video you have watched to your favorites by clicking the "Favorite" link under the video.</div>
+                    </div>
+                </section>
+                {%endif%}
+                {%if profile.c_playlists and (owner or playlists.count > 0)%}
+                <section>
+                    <div class="prbx_hd nm_hd">
+                        Playlists
+                        {%if owner%}<div style="float:right"><a href="javascript:void(0)" onclick="$('#edit_pl').toggleClass('hddn')">Add Playlist</a></div>{%endif%}
+                    </div>
+                    <div class="prbx_in nm_in" id="pl_box"{%if playlists.count > 0%} style="padding-bottom: 1px"{%endif%}>
+                        <div id="edit_pl" class="hddn" style="text-align:center;margin: 8px 0 11px">
+                            <select id="pl_sel">
+                                {%for playlist in all_playlists.data%}<option value="{{playlist.purl}}">{{playlist.title}}</option>{%else%}<option>No Playlists...</option>{%endfor%}
+                            </select>
+                            {%if all_playlists.count > 0%}<button class="search_button" onclick="add_playlist()">Add</button>{%endif%}
+                        </div>
+                        {%for playlist in playlists.data%}
+                        <div class="pl_row" id="pl_{{playlist.purl}}">
+                            <div class="playlist"><a href="/playlist?p={{playlist.purl}}"><img src="{{playlist.thumbnail_url}}" alt=""></a></div>
+                            <div class="pl_info">
+                                <a href="/playlist?p={{playlist.purl}}">{{playlist.title}}</a>
+                                {%if playlist.description%}<em>{{playlist.description|slice(0, 120)}}</em>{%else%}<em>No Description...</em>{%endif%}
+                            </div>
+                            <div><a href="/playlist?p={{playlist.purl}}">Play All</a><br><a href="javascript:void(0)" onclick="copyToClipboard('#pls_{{playlist.purl}}');alert('Link copied to your clipboard!')">Share</a>{%if owner%}<br><a href="javascript:void(0)" onclick="remove_pl('{{playlist.purl}}')">Remove</a>{%endif%}
+                                <div id="pls_{{playlist.purl}}" style="display:none">/playlist?p={{playlist.purl}}</div>
+                            </div>
+                        </div>
+                        {%else%}
+                        <div id="pl_text" style="text-align: center;font-size: 14px">You have not added any playlists yet!</div>
+                        {%endfor%}
+                    </div>
+                </section>
+                {%endif%}
+                {{m.column(1, _context)}}
+            </div>
+        </main>
+        {%if background%}
+        <div style="float: left; width: 100%; text-align: center; font-size: 12px; display: block; padding: 10px 0;" id="report_bgd"><a href="javascript:void(0);" onclick="report(this, '{{profile.displayname}}', 'bgd')">Report</a> background graphic.</div>
+        {%endif%}
+        <script src="/js/profile.js"></script>
+        {%if owner%}<script>
+            vertical_r = '{{profile.modules_vertical_r|e("js")}}';
+            vertical_l = '{{profile.modules_vertical_l|e("js")}}';
+        </script>{%endif%}
+    </div>
+</div>

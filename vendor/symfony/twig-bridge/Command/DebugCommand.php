@@ -89,17 +89,11 @@ class DebugCommand extends Command
         $name = $input->getArgument('name');
         $filter = $input->getOption('filter');
 
-        if (null !== $name && [] === $this->getFilesystemLoaders()) {
+        if (null !== $name && !$this->getFilesystemLoaders()) {
             throw new InvalidArgumentException(\sprintf('Argument "name" not supported, it requires the Twig loader "%s".', FilesystemLoader::class));
         }
 
-        $format = $input->getOption('format');
-        if ('text' === $format) {
-            trigger_deprecation('symfony/twig-bridge', '7.2', 'The "text" format is deprecated, use "txt" instead.');
-
-            $format = 'txt';
-        }
-        match ($format) {
+        match ($input->getOption('format')) {
             'txt' => $name ? $this->displayPathsText($io, $name) : $this->displayGeneralText($io, $filter),
             'json' => $name ? $this->displayPathsJson($io, $name) : $this->displayGeneralJson($io, $filter),
             default => throw new InvalidArgumentException(\sprintf('Supported formats are "%s".', implode('", "', $this->getAvailableFormatOptions()))),
@@ -137,9 +131,9 @@ class DebugCommand extends Command
                 $io->section('Overridden Files');
                 do {
                     if ($fileLink = $this->getFileLink($file->key())) {
-                        $io->text(\sprintf('* <href=%s>%s</>', $fileLink, $file->current()));
+                        $io->text(\sprintf('* <href=%s>%s</>', $fileLink, OutputFormatter::escape($file->current())));
                     } else {
-                        $io->text(\sprintf('* %s', $file->current()));
+                        $io->text(\sprintf('* %s', OutputFormatter::escape($file->current())));
                     }
                     $file->next();
                 } while ($file->valid());
@@ -160,7 +154,7 @@ class DebugCommand extends Command
                 [$namespace, $shortname] = $this->parseTemplateName($name);
                 $alternatives = $this->findAlternatives($shortname, $shortnames);
                 if (FilesystemLoader::MAIN_NAMESPACE !== $namespace) {
-                    $alternatives = array_map(fn ($shortname) => '@'.$namespace.'/'.$shortname, $alternatives);
+                    $alternatives = array_map(static fn ($shortname) => '@'.$namespace.'/'.$shortname, $alternatives);
                 }
             }
 
@@ -209,18 +203,17 @@ class DebugCommand extends Command
         }
         $data['loader_paths'] = $paths;
 
-        $io->writeln(json_encode($data));
+        $io->writeln(json_encode($data, \JSON_INVALID_UTF8_SUBSTITUTE), OutputInterface::OUTPUT_RAW);
     }
 
     private function displayGeneralText(SymfonyStyle $io, ?string $filter = null): void
     {
-        $decorated = $io->isDecorated();
         $types = ['functions', 'filters', 'tests', 'globals'];
         foreach ($types as $index => $type) {
             $items = [];
             foreach ($this->twig->{'get'.ucfirst($type)}() as $name => $entity) {
                 if (!$filter || str_contains($name, $filter)) {
-                    $items[$name] = $name.$this->getPrettyMetadata($type, $entity, $decorated);
+                    $items[$name] = $name.$this->getPrettyMetadata($type, $entity);
                 }
             }
 
@@ -248,7 +241,6 @@ class DebugCommand extends Command
 
     private function displayGeneralJson(SymfonyStyle $io, ?string $filter): void
     {
-        $decorated = $io->isDecorated();
         $types = ['functions', 'filters', 'tests', 'globals'];
         $data = [];
         foreach ($types as $type) {
@@ -270,8 +262,7 @@ class DebugCommand extends Command
             $data['warnings'] = $this->buildWarningMessages($wrongBundles);
         }
 
-        $data = json_encode($data, \JSON_PRETTY_PRINT);
-        $io->writeln($decorated ? OutputFormatter::escape($data) : $data);
+        $io->writeln(json_encode($data, \JSON_PRETTY_PRINT | \JSON_INVALID_UTF8_SUBSTITUTE), OutputInterface::OUTPUT_RAW);
     }
 
     private function getLoaderPaths(?string $name = null): array
@@ -344,7 +335,7 @@ class DebugCommand extends Command
             }
 
             // format args
-            return array_map(function (\ReflectionParameter $param) {
+            return array_map(static function (\ReflectionParameter $param) {
                 if ($param->isDefaultValueAvailable()) {
                     return $param->getName().' = '.json_encode($param->getDefaultValue());
                 }
@@ -356,7 +347,7 @@ class DebugCommand extends Command
         return null;
     }
 
-    private function getPrettyMetadata(string $type, mixed $entity, bool $decorated): ?string
+    private function getPrettyMetadata(string $type, mixed $entity): ?string
     {
         if ('tests' === $type) {
             return '';
@@ -368,7 +359,7 @@ class DebugCommand extends Command
                 return '(unknown?)';
             }
         } catch (\UnexpectedValueException $e) {
-            return \sprintf(' <error>%s</error>', $decorated ? OutputFormatter::escape($e->getMessage()) : $e->getMessage());
+            return \sprintf(' <error>%s</error>', OutputFormatter::escape($e->getMessage()));
         }
 
         if ('globals' === $type) {
@@ -378,15 +369,15 @@ class DebugCommand extends Command
 
             $description = substr(@json_encode($meta), 0, 50);
 
-            return \sprintf(' = %s', $decorated ? OutputFormatter::escape($description) : $description);
+            return \sprintf(' = %s', OutputFormatter::escape($description));
         }
 
         if ('functions' === $type) {
-            return '('.implode(', ', $meta).')';
+            return '('.OutputFormatter::escape(implode(', ', $meta)).')';
         }
 
         if ('filters' === $type) {
-            return $meta ? '('.implode(', ', $meta).')' : '';
+            return $meta ? '('.OutputFormatter::escape(implode(', ', $meta)).')' : '';
         }
 
         return null;
@@ -508,7 +499,7 @@ class DebugCommand extends Command
             }
             $firstNamespace = false;
             foreach ($paths as $path) {
-                $rows[] = [$namespace, $path.\DIRECTORY_SEPARATOR];
+                $rows[] = [OutputFormatter::escape($namespace), OutputFormatter::escape($path.\DIRECTORY_SEPARATOR)];
                 $namespace = '';
             }
             if (\count($paths) > 1) {
@@ -536,7 +527,7 @@ class DebugCommand extends Command
         }
 
         $threshold = 1e3;
-        $alternatives = array_filter($alternatives, fn ($lev) => $lev < 2 * $threshold);
+        $alternatives = array_filter($alternatives, static fn ($lev) => $lev < 2 * $threshold);
         ksort($alternatives, \SORT_NATURAL | \SORT_FLAG_CASE);
 
         return array_keys($alternatives);

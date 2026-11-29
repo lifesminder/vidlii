@@ -1,7 +1,7 @@
 <?php
-    namespace Vidlii\Vidlii\API;
+    namespace VidLii\API;
 
-    class Report extends \Vidlii\Vidlii\API {
+    class Report extends \VidLii\API {
 		function index($args, $files = null) {
 			$data = [];
             if($this->session()["session"] != -1) {

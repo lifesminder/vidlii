@@ -92,11 +92,11 @@
                         <span>Channel Statistics</span>
                     </div>
                     <div id="inbox_wdg" style="padding-bottom:1px">
-                        <div><div><img src="/img/sme.png" style="width:24px;bottom:1.5px;left:0.5px;height:18px"></div> <span>{{stats.subscribers ?? 0}} subscribers</span></div>
-                        <div><div><img src="/img/sme.png" style="width:24px;bottom:1.5px;left:0.5px;height:18px"></div> <span>{{stats.subscriptions ?? 0}} subscriptions</span></div>
-                        <div><div><img src="/img/sme.png" style="width:24px;bottom:1.5px;left:0.5px;height:18px"></div> <span>{{stats.friends ?? 0}} friends</span></div>
-                        <div><div><img src="/img/brsp0.png" style="width:24px;height:18px;bottom:1px;left:0.5px"></div> <span style="top:2px">{{stats.video_views ?? 0}} video views</span> </div>
-                        <div style="border:0"><div><img src="/img/bchn.png" style="width:24px;height:18px;bottom:1px;left:0.5px"></div> <span style="top:2px">{{channel.views ?? 0}} channel views</span> </div>
+                        <div><div><img src="/img/sme.png" style="width:24px;bottom:1.5px;left:0.5px;height:18px"></div> <span>{{stats.channel.subscribers ?? 0}} subscribers</span></div>
+                        <div><div><img src="/img/sme.png" style="width:24px;bottom:1.5px;left:0.5px;height:18px"></div> <span>{{stats.channel.subscriptions ?? 0}} subscriptions</span></div>
+                        <div><div><img src="/img/sme.png" style="width:24px;bottom:1.5px;left:0.5px;height:18px"></div> <span>{{stats.channel.friends ?? 0}} friends</span></div>
+                        <div><div><img src="/img/brsp0.png" style="width:24px;height:18px;bottom:1px;left:0.5px"></div> <span style="top:2px">{{stats.channel.video_views ?? 0}} video views</span> </div>
+                        <div style="border:0"><div><img src="/img/bchn.png" style="width:24px;height:18px;bottom:1px;left:0.5px"></div> <span style="top:2px">{{stats.channel.channel_views ?? 0}} channel views</span> </div>
                     </div>
                 </div>
                 {%endif%}

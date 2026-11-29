@@ -34,6 +34,13 @@
                     </div>
                 </div>
             </div>
+            {%if pagesNum > 1%}
+            <div class="inner-box" style="font-size: 11px; padding: 8px; margin-top: 6px; text-align: center;">
+                {%if pageNum > 1%}<a href="{{handle}}/subscriptions?p={{pageNum - 1}}">&laquo; previous</a>{%endif%}
+                &nbsp;Page {{pageNum}} of {{pagesNum}}&nbsp;
+                {%if pageNum < pagesNum%}<a href="{{handle}}/subscriptions?p={{pageNum + 1}}">next &raquo;</a>{%endif%}
+            </div>
+            {%endif%}
         </div>
     </div>
 </div>

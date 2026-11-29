@@ -1,0 +1,20 @@
+{%import "nouveau/1/_macros.html" as m%}
+<style>
+{{style|raw}}
+</style>
+
+<div class="wrapper">
+    {{m.header(_context)}}
+    <div>
+        <main class="bottom_wrapper" id="prfle">
+            <section>
+                <div class="nm_box">
+                    <div class="prbx_hd nm_hd">Subscriptions ({{profile.subscriptions|number_format}})</div>
+                    {{m.people(subscriptions, "subscription")}}
+                    {{m.pager(pager)}}
+                </div>
+            </section>
+        </main>
+        <script src="/js/profile.js"></script>
+    </div>
+</div>

@@ -141,7 +141,7 @@
 	}
 
 	function get_time_ago($time) {
-		$time = time() - strtotime($time);
+		$time = time() - strtotime(\VidLii\VidLii::datetime($time));
 		$time = ($time < 1)? 1 : $time;
 		$tokens = array (
 			31536000 => 'year',
@@ -365,7 +365,7 @@
 
 	function get_time($time) {
 		if (!is_numeric($time)) {
-			return date("h:i:s A", strtotime($time));
+			return date("h:i:s A", strtotime(\VidLii\VidLii::datetime($time)));
 		} else {
 			return date("h:i:s A", $time);
 		}
@@ -394,7 +394,7 @@
 
 	function get_date($date) {
 		if (!is_numeric($date)) {
-			return date("M d, Y", strtotime($date));
+			return date("M d, Y", strtotime(\VidLii\VidLii::datetime($date)));
 		} else {
 			return date("M d, Y", $date);
 		}
@@ -428,12 +428,12 @@
 
 		function get_age($Date) {
 			$today = new DateTime();
-			$diff = $today->diff(new DateTime($Date));
+			$diff = $today->diff(new DateTime(\VidLii\VidLii::datetime($Date)));
 			return $diff->y;
 		}
 
 		function time_ago($time) {
-			$time = time() - strtotime($time);
+			$time = time() - strtotime(\VidLii\VidLii::datetime($time));
 			$time = ($time < 1)? 1 : $time;
 			$tokens = array (
 				31536000 => 'year',
@@ -502,7 +502,7 @@
 		}
 
 		function subscribe_button2($For, $Blocked = false) {
-			$api = new \Vidlii\Vidlii\API($_SERVER["DOCUMENT_ROOT"]);
+			$api = new \VidLii\API($_SERVER["DOCUMENT_ROOT"]);
 			$session = $api->session($_COOKIE["session"]);
 			$is_subscribed = $api->db("SELECT count(*) from subscriptions where subscriber = '".$session["user"]["username"]."' and subscription = '$For'")["data"]["count(*)"];
 			if($session["session"] != -1) {

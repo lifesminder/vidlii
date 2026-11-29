@@ -1,7 +1,7 @@
 <?php
-	namespace Vidlii\Vidlii\API;
+	namespace VidLii\API;
 	
-	class Feed extends \Vidlii\Vidlii\API {
+	class Feed extends \VidLii\API {
 		function index($args = [], $files = null) {
 			$data = [];
 			$session = $this->session();

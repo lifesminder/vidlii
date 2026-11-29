@@ -18,8 +18,10 @@
     "license": "mit",
     "autoload": {
         "psr-4": {
-            "Vidlii\\Vidlii\\": "src/",
-            "Vidlii\\Vidlii\\API\\": "src/api/"
+            "VidLii\\": "src/",
+            "VidLii\\CLI\\": "src/cli/",
+            "VidLii\\API\\": "src/api/",
+            "VidLii\\Modules\\": "src/modules/"
         }
     },
     "config": {

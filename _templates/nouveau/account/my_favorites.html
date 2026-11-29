@@ -1,0 +1,14 @@
+{%extends "nouveau/account/library_frame.html"%}
+{%import "nouveau/account/_library.html" as library%}
+
+{%block content%}
+<div style="background: #e2e2e2;padding: 22.5px"></div>
+<div style="border: 2px solid #e2e2e2; border-top: 0;padding: 10px;">
+    {%if videos%}
+    {%for video in videos%}{{library.row(video, "favorite")}}{%endfor%}
+    {{library.pager(pager)}}
+    {%else%}
+    <center style="font-size: 20px;color:gray">You don't have any favorites!<br><span style="font-size:16px"><a href="/videos">Watch</a> some more awesome videos! :)</span></center>
+    {%endif%}
+</div>
+{%endblock%}

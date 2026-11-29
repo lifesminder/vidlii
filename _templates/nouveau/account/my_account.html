@@ -1,0 +1,50 @@
+{%extends "nouveau/account/frame.html"%}
+
+{%block content%}
+        <div style="margin-bottom:16px;overflow: hidden;position:relative">
+            <div style="float:left;width:106px;margin-right:10px">
+                <img src="/vi/ava/{{profile.displayname}}.jpg" width="100" height="100" class="avt" alt="{{profile.displayname}}"><br>
+                <center><a href="/channel_setup">Change</a></center>
+            </div>
+            <a href="/user/{{profile.displayname}}" style="font-size: 16px;font-weight: bold">{{profile.displayname}}</a>
+            <span class="sm_stat">Videos Uploaded: <span>{{profile.videos|number_format}}</span></span>
+            <span class="sm_stat">Subscriptions: <span>{{profile.subscriptions|number_format}}</span></span>
+            <span class="sm_stat">Friends: <span>{{profile.friends|number_format}}</span></span>
+            <span class="sm_stat">Favorites: <span>{{profile.favorites|number_format}}</span></span>
+            <div style="position:absolute;top:18px;left:291px">
+                <span class="sm_stat">Channel Type: <span>{{types[profile.channel_type] ?? "Default"}}</span></span>
+                <span class="sm_stat">Channel Views: <span>{{profile.channel_views|number_format}}</span></span>
+                <span class="sm_stat">Video Views: <span>{{profile.video_views|number_format}}</span></span>
+                <span class="sm_stat">Subscribers: <span>{{profile.subscribers|number_format}}</span></span>
+            </div>
+            <div style="position:absolute;top:18px;left:490px">
+                <span class="sm_stat">Videos Watched: <span>{{profile.videos_watched|number_format}}</span></span>
+                <span class="sm_stat">Videos Rated: <span>{{rated|number_format}}</span></span>
+                <span class="sm_stat">Comments Written: <span>{{written|number_format}}</span></span>
+            </div>
+        </div>
+
+        <div class="bluebox">
+            <div>
+                <h3>My Videos</h3>
+                <a href="/my_videos">Uploaded Videos</a><br>
+                <a href="/my_favorites">Favorites</a><br>
+                <a href="/my_playlists">Playlists</a><br>
+                <a href="/my_subscriptions">Subscriptions</a>
+            </div>
+            <div>
+                <h3>My Network</h3>
+                <a href="/inbox">Inbox</a><br>
+                <a href="/inbox?page=comments">Comments</a><br>
+                <a href="/inbox?page=invites">Friend Invites</a><br>
+                <a href="/inbox?page=responses">Video Responses</a><br>
+            </div>
+            <div>
+                <h3>More</h3>
+                <a href="/user/{{profile.displayname}}">Your Channel</a><br>
+                <a href="/friends">Your Friends</a><br>
+                <a href="/channel_setup">Change Avatar</a><br>
+                <a href="{{profile.channel_version == 1 ? "/channel_theme" : "/user/" ~ profile.displayname}}">Channel Design</a><br>
+            </div>
+        </div>
+{%endblock%}

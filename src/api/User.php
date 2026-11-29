@@ -1,7 +1,7 @@
 <?php
-	namespace Vidlii\Vidlii\API;
+	namespace VidLii\API;
 	
-	class User extends \Vidlii\Vidlii\API {
+	class User extends \VidLii\API {
 		function index(array $args, array $files = []) {
 			$data = []; $session = $this->session($_COOKIE["session"]);
 			if(isset($args["u"]) && $args["u"] != "") {

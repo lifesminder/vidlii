@@ -29,10 +29,6 @@
 ?>
     <link rel="stylesheet" href="/css/r/font.css">
     <script src="/js/one/angular.min-vflsDVE7V.js"></script>
-    <script src="/js/one/remote.js"></script>
-    <script src="/js/one/annotations_module.js"></script>
-    <script src="/js/one/endscreen.js"></script>
-    <script src="/js/one/captions.js"></script>
     <script>
         (function(){var b={a:"content-snap-width-1",b:"content-snap-width-2",c:"content-snap-width-3"};function f(){var a=[],c;for(c in b)a.push(b[c]);return a}
         function h(a){var c=f().concat(["guide-pinned","show-guide"]),e=c.length,g=[];a.replace(/\S+/g,function(a){for(var d=0;d<e;d++)if(a==c[d])return;g.push(a)});
@@ -49,7 +45,6 @@
     <link rel="stylesheet" href="/css/one/www-guide.css" name="www-guide" class="css-httpswwwyoutubecomytscssbinwwwguidevflY8baDXcss">
     <link rel="stylesheet" href="/css/one/www-home.css" name="www-home-c4" class="css-httpswwwyoutubecomytscssbinwwwhomec4vflALMTNcss">
     <style>.exp-invert-logo .hats-logo {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/logo_mini_gray-vflfanGkh.png);width: 65px;height: 15px;}.exp-invert-logo #header:before,.exp-invert-logo .ypc-join-family-header .logo,.exp-invert-logo #footer-logo .footer-logo-icon,.exp-invert-logo #yt-masthead #logo-container .logo,.exp-invert-logo #masthead #logo-container,.exp-invert-logo .admin-masthead-logo a,.exp-invert-logo #yt-sidebar-styleguide-logo #logo {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/logo_small-vflHpzGZm.png);width: 100px;height: 30px;}.exp-invert-logo.inverted-hdpi #header:before,.exp-invert-logo.inverted-hdpi .ypc-join-family-header .logo,.exp-invert-logo.inverted-hdpi #footer-logo .footer-logo-icon,.exp-invert-logo.inverted-hdpi #yt-masthead #logo-container .logo,.exp-invert-logo.inverted-hdpi #masthead #logo-container,.exp-invert-logo.inverted-hdpi .admin-masthead-logo a,.exp-invert-logo.inverted-hdpi #yt-sidebar-styleguide-logo #logo {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/logo_small_2x-vfl4_cFqn.png);background-size: 100px 30px;width: 100px;height: 30px;}.exp-invert-logo.exp-fusion-nav-redesign .masthead-logo-renderer-logo {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/yt_play_logo-vflLfk4yD.png);width: 40px;height: 28px;}.exp-invert-logo.inverted-hdpi.exp-fusion-nav-redesign .masthead-logo-renderer-logo {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/yt_play_logo_2x-vflXx5Pg3.png);width: 40px;height: 28px;}@media screen and (max-width: 656px) {.exp-invert-logo #yt-masthead #logo-container .logo {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/yt_play_logo-vflLfk4yD.png);width: 40px;height: 28px;}.exp-invert-logo.inverted-hdpi #yt-masthead #logo-container .logo {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/yt_play_logo_2x-vflXx5Pg3.png);background-size: 40px 28px;width: 40px;height: 28px;}}@media only screen and (min-width: 0px) and (max-width: 498px),only screen and (min-width: 499px) and (max-width: 704px) {.exp-invert-logo.exp-responsive #yt-masthead #logo-container {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/yt_play_logo-vflLfk4yD.png);width: 40px;height: 28px;}.exp-invert-logo.inverted-hdpi.exp-responsive #yt-masthead #logo-container {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/yt_play_logo_2x-vflXx5Pg3.png);background-size: 40px 28px;width: 40px;height: 28px;}}.exp-invert-logo #yt-masthead #logo-container .logo-red {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/logo_youtube_red-vflZxcSR1.png);width: 132px;height: 30px;}.exp-invert-logo.inverted-hdpi #yt-masthead #logo-container .logo-red {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/logo_youtube_red_2x-vflOSHA_n.png);background-size: 132px 30px;width: 132px;height: 30px;}.exp-invert-logo .guide-item .guide-video-youtube-red-icon {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/video_youtube_red-vflovGTdz.png);width: 20px;height: 20px;}.exp-invert-logo.inverted-hdpi .guide-item .guide-video-youtube-red-icon {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/video_youtube_red_2x-vflqMdgEM.png);background-size: 20px 20px;width: 20px;height: 20px;}.exp-invert-logo .guide-item:hover .guide-video-youtube-red-icon,.exp-invert-logo .guide-item.guide-item-selected .guide-video-youtube-red-icon {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/video_youtube_red_hover-vflgV4Gv0.png);width: 20px;height: 20px;}.exp-invert-logo.inverted-hdpi .guide-item:hover .guide-video-youtube-red-icon,.exp-invert-logo.inverted-hdpi .guide-item.guide-item-selected .guide-video-youtube-red-icon {background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/video_youtube_red_hover_2x-vflYjZHvf.png);background-size: 20px 20px;width: 20px;height: 20px;}.exp-invert-logo li.guide-section h3,.exp-invert-logo li.guide-section h3 a {color: #f00;}.exp-invert-logo a.yt-uix-button-epic-nav-item:hover,.exp-invert-logo a.yt-uix-button-epic-nav-item.selected,.exp-invert-logo a.yt-uix-button-epic-nav-item.yt-uix-button-toggled,.exp-invert-logo a.yt-uix-button-epic-nav-item.partially-selected,.exp-invert-logo a.yt-uix-button-epic-nav-item.partially-selected:hover,.exp-invert-logo button.yt-uix-button-epic-nav-item:hover,.exp-invert-logo button.yt-uix-button-epic-nav-item.selected,.exp-invert-logo button.yt-uix-button-epic-nav-item.yt-uix-button-toggled,.exp-invert-logo .epic-nav-item:hover,.exp-invert-logo .epic-nav-item.selected,.exp-invert-logo .epic-nav-item.yt-uix-button-toggled,.exp-invert-logo .epic-nav-item-heading,.exp-invert-logo .yt-gb-shelf-item-thumbtab.yt-gb-selected-shelf-tab::before {border-color: #f00;}.exp-invert-logo .resume-playback-progress-bar,.exp-invert-logo .yt-uix-button-subscribe-branded,.exp-invert-logo .yt-uix-button-subscribe-branded[disabled],.exp-invert-logo .yt-uix-button-subscribe-branded[disabled]:hover,.exp-invert-logo .yt-uix-button-subscribe-branded[disabled]:active,.exp-invert-logo .yt-uix-button-subscribe-branded[disabled]:focus,.exp-invert-logo .sb-notif-on .yt-uix-button-content,.exp-invert-logo .guide-item.guide-item-selected,.exp-invert-logo .guide-item.guide-item-selected:hover,.exp-invert-logo .guide-item.guide-item-selected .yt-deemphasized-text,.exp-invert-logo .guide-item.guide-item-selected:hover .yt-deemphasized-text {background-color: #f00;}.exp-invert-logo .yt-uix-button-subscribe-branded:hover {background-color: #d90a17;}.exp-invert-logo .yt-uix-button-subscribe-branded.yt-is-buffered,.exp-invert-logo .yt-uix-button-subscribe-branded:active,.exp-invert-logo .yt-uix-button-subscribe-branded.yt-uix-button-toggled,.exp-invert-logo .yt-uix-button-subscribe-branded.yt-uix-button-active,.exp-invert-logo .yt-uix-button-subscribed-branded.external,.exp-invert-logo .yt-uix-button-subscribed-branded.external[disabled],.exp-invert-logo .yt-uix-button-subscribed-branded.external:active,.exp-invert-logo .yt-uix-button-subscribed-branded.external.yt-uix-button-toggled,.exp-invert-logo .yt-uix-button-subscribed-branded.external.yt-uix-button-active {background-color: #a60812;}</style><style>.exp-invert-logo #header:before, .exp-invert-logo .ypc-join-family-header .logo, .exp-invert-logo #footer-logo .footer-logo-icon, .exp-invert-logo #yt-masthead #logo-container .logo, .exp-invert-logo #masthead #logo-container, .exp-invert-logo .admin-masthead-logo a, .exp-invert-logo #yt-sidebar-styleguide-logo #logo { background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/logo_small_2x-vfl4_cFqn.png); background-size: 100px 30px; } .exp-invert-logo #yt-masthead #logo-container .logo-red { background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/logo_youtube_red_2x-vflOSHA_n.png); background-size: 132px 30px; } @media only screen and (min-width: 0px) and (max-width: 498px), only screen and (min-width: 499px) and (max-width: 704px) { .exp-invert-logo.exp-responsive #yt-masthead #logo-container { background: no-repeat url(https://www.youtube.com/yts/img/ringo/hitchhiker/yt_play_logo_2x-vflXx5Pg3.png); background-size: 40px 28px; } } .guide-sort-container {display: none}</style>
-    <link rel="manifest" href="/css/manifest.json">
     <link class="css-httpswwwyoutubecomytscssbinwwwpageframedelayloadedvflNXOrSacss" rel="stylesheet" href="/css/one/www-pageframedelayloaded.css" name="www-pageframedelayloaded">
     <style>
         .n_head, .n_head input, .n_head select {
@@ -118,332 +113,10 @@
     ?>
     <div style="background: transparent; background-color: transparent;">
         <?php
+            // The data of the page is made by the User module
             $args["handle"] = $handle;
-
-            switch($Profile["channel_version"]) {
-                case 3: {
-                    $twoColumns = true;
-                    $renderablePage = (file_exists($_SERVER["DOCUMENT_ROOT"]."/_templates/nouveau/3/$page.html")) ? "nouveau/3/$page.html" : "nouveau/3/index.html";
-
-                    $args["two_columns"] = $twoColumns;
-                    $args["video_count"] = $api->db("SELECT count(*) from videos where uploaded_by = '".$Profile["displayname"]."' and status >= 1")["data"]["count(*)"];
-                    $args["playlist_count"] = $api->db("SELECT count(*) from playlists where created_by = '".$Profile["displayname"]."'")["data"]["count(*)"];
-                    $args["bg_color"] = ($Profile["bg"] == "f9f9f9") ? "transparent" : "#".$Profile["bg"];
-                    $args["bg_cover"] = (strlen($Profile["cover"]) > 0) ? "/vi/cover/".$Profile["displayname"].".jpg" : null;
-
-                    // If there is a notification, pass it
-                    if(isset($_COOKIE["notification"])) {
-                        $notificationParts = explode(";", $_COOKIE["notification"]);
-                        $args["notification"] = $notificationParts[0];
-                        $args["notification_type"] = $notificationParts[1];
-                        setcookie("notification", "", time() - 3600);
-                        unset($_COOKIE["notification"]);
-                    }
-
-                    if(strtolower($page) == "featured" || strtolower($page) == "index" || strtolower($page) == "") {
-                        $args["page"] = "index";
-                        if($args["videos"]["count"] > 0) {
-                            for($i = 0; $i < $args["videos"]["count"]; $i++) {
-                                $args["videos"]["data"][$i]["length"] = seconds_to_time($args["videos"]["data"][$i]["length"]);
-                                $args["videos"]["data"][$i]["uploaded_on"] = get_time_ago($args["videos"]["data"][$i]["uploaded_on"]);
-                            }
-                        }
-                        $engine->template("nouveau/3/index.html", $args);
-                    } else {
-                        if(!file_exists($_SERVER["DOCUMENT_ROOT"]."/_templates/nouveau/3/".$page.".html"))
-                            $page = "index";
-                        else {
-                            switch(strtolower($page)) {
-                                case "videos": {
-                                    if($args["video_count"] > 0 || $args["playlist_count"] > 0) {
-                                        $args["two_columns"] = false;
-                                        $view = (isset($_GET["view"]) && (int)$_GET["view"] >= 0) ? (int)$_GET["view"] : 0;
-                                        $args["view"] = $view;
-
-                                        $args["sort"] = (isset($_GET["sort"]) && $_GET["sort"] != "") ? strtolower($_GET["sort"]) : "dd";
-                                        if($args["sort"] == "da") $sort = "order by uploaded_on asc";
-                                        else if($args["sort"] == "p" && $view == 0) $sort = "order by displayviews desc";
-                                        else $sort = "order by uploaded_on desc";
-
-                                        if($view == 0) {
-                                            // search
-                                            $searchQuery = (isset($_GET["query"]) && trim($_GET["query"]) != "") ? "and (title like \"%".trim($_GET["query"])."%\" or description like \"%".trim($_GET["query"])."%\")" : "";
-                                            $args["search"] = (isset($_GET["query"]) && trim($_GET["query"]) != "") ? true : false;
-                                            $args["search_query"] = (isset($_GET["query"]) && trim($_GET["query"]) != "") ? trim($_GET["query"]) : "";
-
-                                            // pagination
-                                            $perPage = 30;
-                                            $pageNum = (isset($_GET["p"]) && (int)$_GET["p"] > 0) ? (int)$_GET["p"] : 1;
-                                            $pagesNum = (ceil($args["video_count"] / $perPage) > 1) ? ceil($args["video_count"] / $perPage) : 1;
-                                            if($pageNum > $pagesNum) $pageNum = 1;
-                                            $startAt = $perPage * ($pageNum - 1);
-                                            $args["pageNum"] = $pageNum; $args["pagesNum"] = $pagesNum;
-
-                                            $args["videos"] = $api->db("SELECT url, title, description, uploaded_on, length, displayviews from videos where status > 1 and uploaded_by = '".$Profile["displayname"]."' $searchQuery $sort limit $startAt, $perPage", true);
-                                            if($args["videos"]["count"] > 0) {
-                                                for($i = 0; $i < $args["videos"]["count"]; $i++) {
-                                                    $args["videos"]["data"][$i]["length"] = seconds_to_time($args["videos"]["data"][$i]["length"]);
-                                                    $args["videos"]["data"][$i]["uploaded_on"] = get_time_ago($args["videos"]["data"][$i]["uploaded_on"]);
-                                                }
-                                            } else if($args["playlist_count"] > 0) {
-                                                header("Location: /user/".$Profile["displayname"]."/videos?view=1");
-                                            }
-                                        } else if($view == 1) {
-                                            $sort = (isset($_GET["sort"]) && $_GET["sort"] == "da") ? "asc" : "desc";
-                                            $args["playlists"] = $api->db("SELECT * from playlists where created_by = '".$Profile["displayname"]."' order by created_on $sort", true);
-                                            if($args["playlists"]["count"] > 0) {
-                                                $playlists = [];
-                                                foreach($args["playlists"]["data"] as $playlist) {
-                                                    if(!empty($playlist)) {
-                                                        $purl = $playlist["purl"];
-                                                        $playlist["videos"] = $api->db("SELECT url, position from playlists_videos where purl = \"$purl\" order by position asc", true);
-                                                        if(empty($playlist["videos"])) $playlist["videos"]["count"] = 0;
-                                                        array_push($playlists, $playlist);
-                                                    }
-                                                }
-                                                $args["playlists"] = $playlists;
-                                            }
-                                        }
-                                    } else {
-                                        $args["page"] = "index";
-                                        $page = "index";
-                                    }
-                                    break;
-                                }
-                                case "feed": {
-                                    $args["filter"] = (isset($_GET["filter"]) && (int)$_GET["filter"] >= 1) ? (int)$_GET["filter"] : 2;
-                                    if($args["filter"] == 1) {
-                                        $args["comments"] = $api->db("SELECT * from channel_comments where on_channel = '".$Profile["displayname"]."' order by id desc", true);
-                                        if($args["comments"]["count"] > 0) {
-                                            for($i = 0; $i < count($args["comments"]["data"]); $i++) {
-                                                $args["comments"]["data"][$i]["date"] = get_time_ago($args["comments"]["data"][$i]["date"]);
-                                            }
-                                        }
-                                    } else {
-                                        $args["bulletins"] = $api->db("SELECT * from bulletins where by_user = '".$Profile["displayname"]."' order by id desc", true);
-                                        if($args["bulletins"]["count"] > 0) {
-                                            for($i = 0; $i < count($args["bulletins"]["data"]); $i++) {
-                                                $args["bulletins"]["data"][$i]["date"] = get_time_ago($args["bulletins"]["data"][$i]["date"]);
-                                            }
-                                        }
-                                    }
-
-                                    // Remove bulletins. Available only for owner.
-                                    if($args["owner"] && isset($_GET["remove_post"]) && (int)$_GET["remove_post"] > 0) {
-                                        $remove_post = (int)$_GET["remove_post"];
-                                        $exists = (bool)$api->db("SELECT count(*) from bulletins where id = $remove_post")["data"]["count(*)"];
-                                        if($exists) {
-                                            $remove_post = $api->db("DELETE from bulletins where id = $remove_post");
-                                            if($remove_post["status"] == 1) {
-                                                notification("Post removed successfully", "/user/".$Profile["displayname"], "success");
-                                            } else {
-                                                notification($remove_post["message"], "/user/".$Profile["displayname"], "error");
-                                            }
-                                        }
-                                    } else if(isset($_GET["remove_comment"]) && (int)$_GET["remove_comment"] > 0) {
-                                        $remove_comment = (int)$_GET["remove_post"];
-                                        // If it isn't owner, then there is a huge need to check relativity to the comment owner,
-                                        // otherwise allow in all cases
-                                        if($args["owner"])
-                                            $exists = (bool)$api->db("SELECT count(*) from channel_comments where id = $remove_post")["data"]["count(*)"];
-                                        else
-                                            $exists = (bool)$api->db("SELECT count(*) from channel_comments where id = $remove_post and by_user = ".$_USER->username)["data"]["count(*)"];
-                                        
-                                        if($exists) {
-                                            $remove_comment = $api->db("DELETE from channel_comments where id = $remove_post");
-                                            if($remove_comment["status"] == 1) {
-                                                notification("Comment removed successfully", "/user/".$Profile["displayname"], "success");
-                                            } else {
-                                                notification($remove_comment["message"], "/user/".$Profile["displayname"], "error");
-                                            }
-                                        }
-                                    }
-                                    break;
-                                }
-                            }
-                        }
-                        
-                        $engine->template("nouveau/3/$page.html", $args);
-                    }
-                    break;
-                }
-                case 4: {
-                    $args["bg_cover"] = (strlen($Profile["cover"]) > 0) ? "/vi/cover/".$Profile["displayname"].".jpg" : null;
-                    $page = ($page != "" && file_exists($_SERVER["DOCUMENT_ROOT"]."/_templates/nouveau/4/$page.html")) ? strtolower($page) : "index";
-
-                    // Grid or sort show
-                    $args["flow"] = (isset($_GET["flow"]) && $_GET["flow"] == "list") ? "list" : "grid";
-                    $args["sort"] = (isset($_GET["sort"]) && $_GET["sort"] != "") ? strtolower($_GET["sort"]) : "dd";
-
-                    // Sorting
-                    if($args["sort"] == "da") $sort = "order by uploaded_on asc";
-                    else if($args["sort"] == "p" && $view == 0) $sort = "order by displayviews desc";
-                    else $sort = "order by uploaded_on desc";
-
-                    // Featured channels block existence
-                    $args["featuredblock"] = "true";
-
-                    // Understand the page
-                    switch($page) {
-                        case "index": {
-                            $args["videos"] = $api->db("SELECT url, title, description, uploaded_on, length, displayviews from videos where status > 1 and title like \"%$query%\" and uploaded_by = '".$Profile["displayname"]."' order by uploaded_on desc limit 5", true);
-                            if($args["videos"]["count"] > 0) {
-                                // Get featured video
-                                $args["featured_video"] = $args["videos"]["data"][0];
-                                $args["featured_video"]["autoplay"] = 1;
-                                $args["featured_video"]["uploaded"] = get_time_ago($args["featured_video"]["uploaded_on"]);
-                                // Go through other videos
-                                for($i = 0; $i < $args["videos"]["count"]; $i++) {
-                                    $args["videos"]["data"][$i]["length"] = seconds_to_time($args["videos"]["data"][$i]["length"]);
-                                    $args["videos"]["data"][$i]["uploaded_on"] = get_time_ago($args["videos"]["data"][$i]["uploaded_on"]);
-                                }
-                            }
-                            break;
-                        }
-                        case "videos": {
-                            $args["featuredblock"] = "false";
-                            $args["favorites_count"] = $api->db("SELECT count(*) from video_favorites where favorite_by = \"".$Profile["displayname"]."\"")["data"]["count(*)"];
-
-                            // Parse view type
-                            if(isset($_GET["view"]) && (int)$_GET["view"] > 0) {
-                                $view = (int)$_GET["view"];
-                                switch($view) {
-                                    case 2: {
-                                        // Favorite videos
-                                        $args["videos"] = [];
-                                        $args["view"] = "favorite";
-                                        $args["viewn"] = $view;
-                                        $favorites = $api->db("SELECT * from video_favorites where favorite_by = \"".$Profile["displayname"]."\"", true);
-                                        if($favorites["count"] > 0) {
-                                            $i = 0;
-                                            $args["videos"]["count"] = $favorites["count"];
-                                            foreach($favorites["data"] as $favorite) {
-                                                $url = $favorite["url"];
-                                                $args["videos"]["data"][$i] = $api->db("SELECT url, title, description, uploaded_on, length, displayviews from videos where status > 1 and url = \"$url\" $sort", true);
-                                                if($args["videos"]["data"][$i]["count"] == 1) {
-                                                    $args["videos"]["data"][$i] = $args["videos"]["data"][$i]["data"][0];
-                                                    $args["videos"]["data"][$i]["length"] = seconds_to_time($args["videos"]["data"][$i]["length"]);
-                                                    $args["videos"]["data"][$i]["uploaded_on"] = get_time_ago($args["videos"]["data"][$i]["uploaded_on"]);
-                                                }
-                                                $i++;
-                                            }
-                                        } else {
-                                            header("Location: /user/".$Profile["displayname"]."/videos");
-                                        }
-                                        break;
-                                    }
-                                    case 57: {
-                                        $args["view"] = "all";
-                                        // All shields, including both uploads and favorites
-                                        $favorites = $api->db("SELECT * from video_favorites where favorite_by = \"".$Profile["displayname"]."\"", true);
-                                        if($favorites["count"] > 0) {
-                                            $i = 0;
-                                            $args["favorites"]["count"] = $favorites["count"];
-                                            foreach($favorites["data"] as $favorite) {
-                                                $url = $favorite["url"];
-                                                $args["favorites"]["data"][$i] = $api->db("SELECT url, title, description, uploaded_on, length, displayviews from videos where status > 1 and url = \"$url\" $sort", true);
-                                                if($args["favorites"]["data"][$i]["count"] == 1) {
-                                                    $args["favorites"]["data"][$i] = $args["videos"]["data"][$i]["data"][0];
-                                                    $args["favorites"]["data"][$i]["length"] = seconds_to_time($args["favorites"]["data"][$i]["length"]);
-                                                    $args["favorites"]["data"][$i]["uploaded_on"] = get_time_ago($args["favorites"]["data"][$i]["uploaded_on"]);
-                                                }
-                                                $i++;
-                                            }
-                                        }
-                                        $args["videos"] = $api->db("SELECT url, title, description, uploaded_on, length, displayviews from videos where status > 1 and uploaded_by = '".$Profile["displayname"]."' $sort", true);
-                                        if($args["videos"]["count"] > 0) {
-                                            for($i = 0; $i < $args["videos"]["count"]; $i++) {
-                                                $args["videos"]["data"][$i]["length"] = seconds_to_time($args["videos"]["data"][$i]["length"]);
-                                                $args["videos"]["data"][$i]["uploaded_on"] = get_time_ago($args["videos"]["data"][$i]["uploaded_on"]);
-                                            }
-                                        }
-                                        break;
-                                    }
-                                    default: {
-                                        $args["view"] = "uploads";
-                                        $args["videos"] = $api->db("SELECT url, title, description, uploaded_on, length, displayviews from videos where status > 1 and uploaded_by = '".$Profile["displayname"]."' $sort", true);
-                                        if($args["videos"]["count"] > 0) {
-                                            for($i = 0; $i < $args["videos"]["count"]; $i++) {
-                                                $args["videos"]["data"][$i]["length"] = seconds_to_time($args["videos"]["data"][$i]["length"]);
-                                                $args["videos"]["data"][$i]["uploaded_on"] = get_time_ago($args["videos"]["data"][$i]["uploaded_on"]);
-                                            }
-                                        }
-                                        break;
-                                    }
-                                }
-                            } else {
-                                $args["view"] = "uploads";
-                                $args["videos"] = $api->db("SELECT url, title, description, uploaded_on, length, displayviews from videos where status > 1 and uploaded_by = '".$Profile["displayname"]."' $sort", true);
-                                if($args["videos"]["count"] > 0) {
-                                    for($i = 0; $i < $args["videos"]["count"]; $i++) {
-                                        $args["videos"]["data"][$i]["length"] = seconds_to_time($args["videos"]["data"][$i]["length"]);
-                                        $args["videos"]["data"][$i]["uploaded_on"] = get_time_ago($args["videos"]["data"][$i]["uploaded_on"]);
-                                    }
-                                }
-                            }
-                            
-                            break;
-                        }
-                        case "playlists": {
-                            $args["featuredblock"] = "false";
-                            $args["playlists"] = $api->db("SELECT * FROM playlists WHERE created_by = '".$Profile["displayname"]."'", true);
-                            if($args["playlists"]["count"] > 0) {
-                                for($i = 0; $i < $args["playlists"]["count"]; $i++) {
-                                    $args["playlists"]["data"][$i]["count"] = $api->db("SELECT count(*) as count from playlists_videos where purl = '".$args["playlists"]["data"][$i]["purl"]."'")["data"]["count"];
-                                    $args["playlists"]["data"][$i]["videos"] = $api->db("SELECT * from playlists_videos where purl = '".$args["playlists"]["data"][$i]["purl"]."' order by position asc limit 1");
-                                    if($args["playlists"]["data"][$i]["videos"]["count"] > 0)
-                                        $args["playlists"]["data"][$i]["videos"] = $args["playlists"]["data"][$i]["videos"]["data"];
-                                }
-                            }
-                            break;
-                        }
-                        case "community": {
-                            $args["featuredblock"] = "false";
-                            break;
-                        }
-                        case "channels": {
-                            $args["featuredblock"] = "false";
-                            $args["multiple"] = true;
-                            $args["view"] = (isset($_GET["view"]) && (int)$_GET["view"] != 60) ? (int)$_GET["view"] : 60;
-                            $channels = [];
-
-                            if(strlen($Profile["featured_channels"]) > 0) {
-                                $args["featured_channels"] = explode(",", $Profile["featured_channels"]);
-                                foreach($args["featured_channels"] as $channel) {
-                                    $channel = $api->db("SELECT displayname, channel_title, channel_description, (select count(*) from subscriptions where subscription = '$channel') as subscribers, partner, is_admin, is_mod from users where username = '$channel'");
-                                    if($channel["count"] == 1) {
-                                        $channel = $channel["data"];
-                                        $channel["videos"] = $api->db("SELECT count(*) from videos where uploaded_by = \"".$channel["displayname"]."\" and status > 0")["data"]["count(*)"];
-                                    }
-                                    array_push($channels, $channel);
-                                }
-                            } else {
-                                $args["view"] = 23; $args["multiple"] = false;
-                                $subscriptions = $api->db("SELECT * from subscriptions where subscriber = \"".$Profile["displayname"]."\"", true);
-                                if($subscriptions["count"] > 0) {
-                                    foreach($subscriptions["data"] as $channel) {
-                                        $channel = $api->db("SELECT displayname, channel_title, channel_description, (select count(*) from subscriptions where subscription = '$channel') as subscribers, partner, is_admin, is_mod from users where username = '".$channel["subscription"]."'");
-                                        if($channel["count"] == 1) {
-                                            $channel = $channel["data"];
-                                            $channel["videos"] = $api->db("SELECT count(*) from videos where uploaded_by = \"".$channel["displayname"]."\" and status > 0")["data"]["count(*)"];
-                                        }
-                                        array_push($channels, $channel);
-                                    }
-                                }
-                            }
-
-                            $args["channels"] = $channels;
-                            break;
-                        }
-                    }
-                    $engine->template("nouveau/4/$page.html", $args);
-                    break;
-                }
-                default: {
-                    $engine->template("nouveau/notification.html");
-                    break;
-                }
-            }
+            [$template, $args] = (new \VidLii\Modules\User($Profile["username"]))->channel($args, $page, $_GET);
+            $engine->template($template, $args);
         ?>
         <? if($Profile["channel_version"] <= 2): ?>
         <? require_once $_SERVER['DOCUMENT_ROOT']."/_templates/_layout/footer.php" ?>
@@ -511,10 +184,11 @@
         });
     </script>
     <script>
-        document.getElementsByClassName("show-search")[0].addEventListener("click", function(e) {
+        var showSearch = document.getElementsByClassName("show-search")[0];
+        if (showSearch) showSearch.addEventListener("click", function(e) {
             e.preventDefault();
             let cSearch = document.getElementById("channel-search");
-            if(!cSearch.hasAttribute("class")) {
+            if(cSearch && !cSearch.hasAttribute("class")) {
                 cSearch.setAttribute("class", "expanded");  
             }
         });

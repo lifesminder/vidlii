@@ -6,7 +6,9 @@
     #}
     <div id="masthead-positioner"></div>
     <div id="page-container">
+        {%if config.theme == "nouveau"%}
         <div id="page" class="not-fixed-width-tab-widescreen clearfix">
+        {%endif%}
             <div id="content" class="content-alignment" role="main">
                 <div class="branded-page-v2-container branded-page-base-bold-titles branded-page-v2-container-flex-width branded-page-v2-has-top-row">
                     <div class="branded-page-v2-top-row">
@@ -245,6 +247,8 @@
                     </div>
                 </div>
             </div>
+        {%if config.theme == "nouveau"%}
         </div>
+        {%endif%}
     </div>
 </div>

@@ -1,7 +1,7 @@
 <?php
-	namespace Vidlii\Vidlii\API;
+	namespace VidLii\API;
 	
-	class Playlist extends \Vidlii\Vidlii\API {
+	class Playlist extends \VidLii\API {
 		function index($args, $files = []) {
 			$data = [];
 			if(isset($args["id"]) && $args["id"] != "") {
@@ -12,7 +12,7 @@
                     $playlist_videos = $this->db("SELECT url from playlists_videos WHERE purl = '$id' order by position asc", true);
 
                     if($playlist_videos["count"] > 0) {
-                        $apivideo = new \Vidlii\Vidlii\API\Video($_SERVER["DOCUMENT_ROOT"]);
+                        $apivideo = new \VidLii\API\Video($_SERVER["DOCUMENT_ROOT"]);
                         for($i = 0; $i < $playlist_videos["count"]; $i++) {
                             $playlist_videos["data"][$i] = $apivideo->index(["id" => $playlist_videos["data"][$i]["url"]], []);
                             if($playlist_videos["data"][$i]["status"] == 1)

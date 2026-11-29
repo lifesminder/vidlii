@@ -1,0 +1,30 @@
+{%extends "nouveau/account/library_frame.html"%}
+{%import "nouveau/account/_library.html" as library%}
+
+{%block content%}
+<div style="background: #e2e2e2;padding: 12px"><a href="/upload"><button type="button">Upload Video</button></a></div>
+<div style="border: 2px solid #e2e2e2; border-top: 0;padding: 10px;">
+    {%if videos%}
+    {%for video in videos%}<div class="mv_div">{{library.row(video, "delete")}}</div>{%endfor%}
+    {{library.pager(pager)}}
+    {%else%}
+    <center style="font-size: 20px;color:gray">You don't have any videos!<br><span style="font-size:16px"><a href="/upload">Upload</a> some! :)</span></center>
+    {%endif%}
+</div>
+<script>
+    $(".delvidbtn").click(function() {
+        if (!confirm('Are you sure you want to delete this video?')) return;
+        var button = $(this), container = button.parents(".mv_div");
+        button.prop("disabled", true);
+        $.ajax({
+            url: '/ajax/df/delete', type: 'post', data: {v: button.attr("data-id")},
+            success: function(r) {
+                if (r == "1") { container.css("overflow", "hidden").animate({height: 0}, 500, function() { container.remove(); }); return; }
+                alert("Something went wrong, please try again later!");
+                button.prop("disabled", false);
+            },
+            error: function() { alert("Something went wrong, please try again later!"); button.prop("disabled", false); }
+        });
+    });
+</script>
+{%endblock%}

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace OpenTelemetry\API\Configuration\Config;
 
-use function class_alias;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\NodeDefinition;
 
 /**
  * A registry of component providers.
+ *
+ * Implemented by open-telemetry/sdk-configuration, which requires the symfony/config types these
+ * methods return.
  */
 interface ComponentProviderRegistry
 {
@@ -86,6 +88,3 @@ interface ComponentProviderRegistry
      */
     public function componentNames(string $name, string $type): ArrayNodeDefinition;
 }
-
-/** @phpstan-ignore-next-line @phan-suppress-next-line PhanUndeclaredClassReference */
-class_alias(ComponentProviderRegistry::class, \OpenTelemetry\Config\SDK\Configuration\ComponentProviderRegistry::class);

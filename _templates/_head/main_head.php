@@ -19,7 +19,7 @@
     <? $_THEMES->load_themes() ?>
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
     <? if (($_PAGE->Current_Page == "watch")) : ?>
-        <meta property="datePublished" content="<?= date("Y-m-d",strtotime($_VIDEO->Info["uploaded_on"])) ?>">
+        <meta property="datePublished" content="<?= date("Y-m-d",strtotime(\VidLii\VidLii::datetime($_VIDEO->Info["uploaded_on"]))) ?>">
 
         <meta property="og:type" content="video">
         <meta property="og:video:url" content="/embed?v=<?= $URL ?>&a=0">
@@ -46,7 +46,6 @@
             <script src="/js/modern_player.js?<?=$VLPVERSION?>"></script>
         <? else : ?>
             <script src="/vlPlayer/main19.js?<?=$VLPVERSION?>"></script>
-            <script>swfobject.registerObject("flPlayer", "9.0.0");</script>
             <script>window.vlpv = <?=$VLPVERSION?>;</script>
         <? endif ?>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.4/jquery.rateyo.min.css">

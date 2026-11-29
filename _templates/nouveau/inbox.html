@@ -1,0 +1,371 @@
+{%extends "base.html"%}
+{%import "nouveau/account/_library.html" as library%}
+
+{%macro avatar(name)%}<a href="/user/{{name}}"><img src="/vi/ava/{{name}}.jpg" width="66" height="66" class="avt2" alt="{{name}}"></a>{%endmacro%}
+
+{%macro video(url, length, title, description)%}
+<div style="margin-top:13px;overflow:hidden">
+    <div style="float:left;margin:0 5px 0 0">
+        <div class="th">
+            <div class="th_t">{{secondsToTime(length)}}</div>
+            <a href="/watch?v={{url}}"><img class="vid_th" loading="lazy" src="/vi/{{url}}/default.jpg" width="99" height="69" alt=""></a>
+        </div>
+    </div>
+    <a href="/watch?v={{url}}" style="font-weight:bold">{{title}}</a>
+    <div style="width:328px;font-size:12px">{{description}}</div>
+</div>
+{%endmacro%}
+
+{%macro head(first)%}
+<tr class="inbox_seperation">
+    <td style="width:22px"><input style="position:relative;left:1px" type="checkbox" id="selectAllPM"></td>
+    <td style="width:18%">{{first}}</td>
+    <td width="66.3%">Subject</td>
+    <td style="width:12%">Date</td>
+</tr>
+{%endmacro%}
+
+{%macro empty(text)%}
+<tr>
+    <td colspan="4" align="center" style="font-size:19px;padding:55px">{{text}}</td>
+</tr>
+{%endmacro%}
+
+{%block title%}{{title}} - VidLii{%endblock%}
+
+{%block body%}
+{%import _self as inbox%}
+<main class="bottom_wrapper" id="st">
+    <div style="font-size:20px;padding-bottom:9px;border-bottom:1px solid #ccc">
+        <div class="account_dropdown">
+            <a href="/my_account" class="dropbtn">My Account <span style="font-size: 9px;">▼</span></a>
+            <div class="inner">
+                <div class="first"><a href="/inbox">Inbox</a></div>
+                <div><a href="/my_videos">Videos, Favorites & Playlists</a></div>
+                <div><a href="/my_subscriptions">Subscriptions</a></div>
+                <div><a href="/channel_setup">My Channel</a></div>
+                <div><a href="/my_account">Account Settings</a></div>
+                <div><a href="/analytics">Insight: Statistics and Data</a></div>
+            </div>
+        </div>
+        <span style="word-spacing:10px; margin: 0 10.56px 0 10.56px;">/</span>
+        {{title}}
+    </div>
+    <div class="settings_menu">
+        <a href="/inbox?page=messages"{%if page == "messages" or page == "send"%} id="nav_sel"{%endif%}>Personal Messages{%if counts.messages > 0%}<div style="float:right">({{counts.messages}})</div>{%endif%}</a>
+        <a href="/inbox?page=comments"{%if page == "comments"%} id="nav_sel"{%endif%}>Comments{%if counts.comments > 0%}<div style="float:right">({{counts.comments}})</div>{%endif%}</a>
+        <a href="/inbox?page=invites"{%if page == "invites"%} id="nav_sel"{%endif%}>Invites{%if counts.invites > 0%}<div style="float:right">({{counts.invites}})</div>{%endif%}</a>
+        <a href="/inbox?page=responses"{%if page == "responses"%} id="nav_sel"{%endif%}>Video Responses{%if counts.responses > 0%}<div style="float:right">({{counts.responses}})</div>{%endif%}</a>
+        <a href="/inbox?page=sent"{%if page == "sent"%} id="nav_sel"{%endif%}>Sent Messages</a>
+        <div>
+            <a href="/inbox?page=send_message" style="padding:0;width:150px;margin:0 auto;position:relative;top:5px"><button{%if page == "send"%} disabled{%endif%} class="search_button" style="border-radius:0;margin-top:4px;padding:5px 10px;margin-bottom:1px;width:100%">Send Message</button></a>
+        </div>
+    </div>
+    <div style="float:left;width:800px;box-sizing:border-box;padding-right: 11px;padding-left: 11px;border-left: 1px solid #ccc;border: 1px solid #ccc;border-right:1px solid #ccc;border-top: 0;background: #e2e2e2;">
+        <div style="background:white;border-left:1px solid #e2e2e2;">
+            <style>
+                .in_sct { height: 31px; text-decoration: none; transition: background-color 50ms }
+                .in_sct:hover { background-color: #f6f6f6 !important; transition: background-color 50ms }
+                .in_message { transition: background-color 50ms }
+                .in_sct:hover + .in_message { background-color: #f6f6f6 !important; transition: background-color 50ms }
+                .in_sct > td:nth-of-type(3) > a { text-decoration: none !important }
+                .in_message td:nth-of-type(2) { cursor: auto !important }
+                .inbox_bulk_actions .search_button, #inblk_form .search_button { border-radius: 0; padding: 3px 10px !important }
+                textarea { overflow: hidden; border: 1px solid #d5d5d5; padding: 3px 4px; outline: 0; font-family: Arial; font-size: 13px; resize: vertical; border-radius: 0; width: 95.5%; min-height: 32px }
+                textarea:hover { border: 1px solid #ababab }
+                textarea:focus { border: 1px solid #9d9efd }
+            </style>
+
+            {%if page == "send"%}
+            <style>
+                label { font-weight: bold; display: block; height: 23px; margin-top: 3px }
+            </style>
+            <form action="/inbox?page=send_message" method="POST">
+                <input type="hidden" name="cst" value="{{cst}}">
+                <div style="line-height:25px;padding:0 0 5px 25px">
+                    <label style="margin:0" for="to_user">To User:</label>
+                    <input required type="text" name="to_user" id="to_user" size="30" placeholder="Message Recipient..." tabindex="1" value="{{form.to}}" {%if form.locked%}readonly{%else%} autofocus{%endif%} maxlength="21" style="border-radius:0;width:512px">
+                    <select style="border-radius:0;height:23px;vertical-align:bottom;width:200px" id="select_friend" onchange="if (this.value != '!') { document.getElementById('to_user').value = this.value; }">
+                        <option value="!">Select a Friend</option>
+                        {%for friend in friends%}
+                        <option value="{{friend}}">{{friend}}</option>
+                        {%endfor%}
+                    </select>
+                    <br>
+                    <label for="subject">Subject:</label>
+                    <input required type="text" id="subject" name="subject" tabindex="2" placeholder="Message Subject..." style="width:95.5%;border-radius:0" value="{{form.subject}}" maxlength="256"><br>
+                    <label for="message">Message:</label>
+                    <textarea required maxlength="5000" name="message" tabindex="3" placeholder="Write your Message..." rows="13" id="message">{{form.text}}</textarea><br>
+                    <input type="submit" value="Send Message" tabindex="4" class="search_button" name="send_message" style="padding:4px 15px;border-radius:0;margin-bottom:3px"> <button type="button" class="search_button" tabindex="5" style="margin:0 0 0 5px;padding:4px 10px;border-radius:0" onclick="if (confirm('Are you sure?')) { $('#message').val('');$('#to_user').val('');$('#subject').val('');$('#to_user').select() }">Clear</button>
+                </div>
+            </form>
+
+            {%elseif page == "messages"%}
+            <div class="inbox_bulk_actions">
+                <img src="/img/inbox_arrow.png"><button id="inblk_del" class="in_bulk search_button" disabled>Delete</button><button id="inblk_read" class="in_bulk search_button" disabled>Mark Read</button><button id="inblk_unread" class="in_bulk search_button" disabled>Mark Unread</button>
+                <div class="inbox_search">
+                    <form action="/inbox?page=messages" method="POST">
+                        <input type="hidden" name="cst" value="{{cst}}">
+                        <input type="text" maxlength="64" name="search_input" required value="{{search}}" placeholder="Search Messages"{%if not items and not search%} disabled{%endif%}><button name="search_inbox" class="search_button" type="submit"{%if not items and not search%} disabled{%endif%}>Search</button>
+                    </form>
+                </div>
+            </div>
+            <form id="inblk_form" method="post" action="/ajax/inbox_actions">
+                <table cellpadding="5px" cellspacing="0" border="0" style="width:100%" id="inbox_in">
+                    {{inbox.head("From")}}
+                    {%for item in items%}
+                    <tr class="in_sct{%if item.seen == 0%} in_not{%endif%}" inbox="{{item.id}}" seen="{{item.seen}}" type="m"{%if loop.index is odd%} style="background:#ededed"{%endif%}>
+                        <td><input type="checkbox" style="position:relative;left:1px" name="selectedPM[]" value="{{item.id}}"></td>
+                        <td><a href="/user/{{item.name}}" onclick="event.stopPropagation()">{{item.name}}</a></td>
+                        <td><a href="javascript:void(0)" class="in_sub">{%if item.title_html is not null%}{{item.title_html|raw}}{%else%}{{item.title}}{%endif%}</a></td>
+                        <td align="left"><span>{{item.date}}</span></td>
+                    </tr>
+                    <tr class="in_message hddn" id="i_{{item.id}}"{%if loop.index is odd%} style="background:#ededed"{%endif%}>
+                        <td colspan="2" align="middle" valign="middle">{{inbox.avatar(item.name)}}</td>
+                        <td colspan="2" valign="top">
+                            {%if item.message_html is not null%}{{item.message_html|raw}}{%else%}{{item.message|nl2br}}{%endif%}
+                            <div class="inbox_reply_section">
+                                <textarea maxlength="5000" rows="11" placeholder="Reply to this message..."></textarea>
+                                <input type="hidden" class="irs_user" value="{{item.name}}">
+                                <input type="hidden" class="irs_subject" value="RE: {{item.subject}}">
+                                <div class="irs_buttons">
+                                    <a class="irs_reply" href="/inbox?page=send_message&to={{item.name|url_encode}}&s={{("RE: " ~ item.subject)|url_encode}}"><button type="button" class="search_button" style="padding:2.5px 9px !important;">Reply</button></a>
+                                    <button type="button" class="irs_delete search_button" style="padding:2.5px 9px !important;">Delete</button>
+                                    <button type="button" class="irs_cancel search_button" style="padding:2.5px 9px !important;">Cancel</button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {%else%}
+                    {{inbox.empty("You don't seem to have any new messages.")}}
+                    {%endfor%}
+                </table>
+                <input type="hidden" id="inblk_action" name="action" value="">
+                <input type="hidden" name="page" id="inbox_page" value="{{current}}">
+            </form>
+            {%if items%}<div style="background:#e2e2e2;padding:5px;font-size:13px;word-spacing:4px;font-weight:bold">{{library.pager(pager)}}</div>{%endif%}
+
+            {%elseif page == "sent"%}
+            <table cellpadding="0" cellspacing="0" border="0" style="width:100%" id="inbox_in">
+                {{inbox.head("To")}}
+                {%for item in items%}
+                <tr class="in_sct{%if item.seen == 0%} in_not{%endif%}" inbox="{{item.id}}" seen="{{item.seen}}" type="nt"{%if loop.index is odd%} style="background:#ededed"{%endif%}>
+                    <td><input type="checkbox" style="position:relative;left:1px" onclick="event.stopPropagation()"></td>
+                    <td><a href="/user/{{item.name}}" onclick="event.stopPropagation()">{{item.name}}</a></td>
+                    <td><a href="javascript:void(0)" class="in_sub">{{item.title}}</a></td>
+                    <td align="left"><span>{{item.date}}</span></td>
+                </tr>
+                <tr class="in_message hddn" id="i_{{item.id}}"{%if loop.index is odd%} style="background:#ededed"{%endif%}>
+                    <td colspan="2" align="middle" valign="middle">{{inbox.avatar(item.name)}}</td>
+                    <td colspan="2" valign="top">{{item.message|nl2br}}</td>
+                </tr>
+                {%else%}
+                {{inbox.empty("You haven't sent any private messages.")}}
+                {%endfor%}
+            </table>
+            {%if items%}<div style="background:#e2e2e2;padding:5px;font-size:13px;word-spacing:4px;font-weight:bold">{{library.pager(pager)}}</div>{%endif%}
+
+            {%elseif page == "comments"%}
+            <div class="inbox_bulk_actions">
+                <img src="/img/inbox_arrow.png"><button id="inblkc_del" class="in_bulk search_button" disabled>Delete</button><button id="inblkc_read" class="in_bulk search_button" disabled>Mark Read</button><button id="inblkc_unread" class="in_bulk search_button" disabled>Mark Unread</button>
+                <div class="inbox_search">
+                    <select onchange="change_comment_inbox()" id="comment_filter" style="border-radius:0;padding:3px;margin-right:5px">
+                        <option value="all"{%if filter == 0%} selected{%endif%}>All</option>
+                        <option value="video"{%if filter == 2%} selected{%endif%}>Video Comments</option>
+                        <option value="channel"{%if filter == 3%} selected{%endif%}>Channel Comments</option>
+                        <option value="mention"{%if filter == 4%} selected{%endif%}>Mentions</option>
+                        <option value="reply"{%if filter == 5%} selected{%endif%}>Replies</option>
+                    </select>
+                </div>
+            </div>
+            <form id="inblk_form" method="post" action="/ajax/inbox_actions">
+                <table cellpadding="0" cellspacing="0" border="0" style="width:100%" id="inbox_in">
+                    {{inbox.head("From")}}
+                    {%for item in items%}
+                    <tr class="in_sct{%if item.seen == 0%} in_not{%endif%}" inbox="{{item.id}}" seen="{{item.seen}}" type="{{item.code}}"{%if loop.index is odd%} style="background:#ededed"{%endif%}>
+                        <td><input type="checkbox" style="position:relative;left:1px" value="{{item.code}}_{{item.id}}" name="selectedPM[]"></td>
+                        <td><a href="/user/{{item.name}}" onclick="event.stopPropagation()">{{item.name}}</a></td>
+                        <td><a href="javascript:void(0)" class="in_sub">
+                            {%if item.kind == "comment"%}{{item.name}} has commented on: {{item.short_title}}
+                            {%elseif item.kind == "mention_video"%}{{item.name}} has mentioned you on a video
+                            {%elseif item.kind == "mention_channel"%}{{item.name}} has mentioned you on {{item.own ? "your channel" : "a channel"}}
+                            {%elseif item.kind == "reply"%}{{item.name}} has replied to your comment
+                            {%else%}{{item.name}} has commented on your channel{%endif%}
+                        </a></td>
+                        <td align="left"><span>{{item.date}}</span></td>
+                    </tr>
+                    <tr class="in_message hddn" id="i_{{item.id}}"{%if loop.index is odd%} style="background:#ededed"{%endif%}>
+                        <td colspan="2" align="middle" valign="middle">{{inbox.avatar(item.name)}}</td>
+                        <td colspan="2" valign="top">
+                            {{item.comment|nl2br}}
+                            {%if item.kind == "mention_channel"%}
+                            <div style="margin-top:13px;overflow:hidden">On <a href="/user/{{item.title}}" style="font-weight:bold">{{item.title}}</a></div>
+                            {%elseif item.kind == "channel"%}
+                            <div style="margin-top:13px;overflow:hidden"><a href="/user/{{profile.displayname}}" style="font-weight:bold">Go to your channel</a></div>
+                            {%else%}
+                            {{inbox.video(item.url, item.length, item.title, item.description)}}
+                            {%endif%}
+                        </td>
+                    </tr>
+                    {%else%}
+                    {{inbox.empty("You don't seem to have any new comments on your videos.")}}
+                    {%endfor%}
+                </table>
+                <input type="hidden" id="inblk_action" name="action" value="">
+                <input type="hidden" name="page" id="inbox_page" value="{{current}}">
+                <input type="hidden" name="type" id="inbox_type" value="{{filter ?: 1}}">
+            </form>
+            {%if items%}<div style="background:#e2e2e2;padding:5px;font-size:13px;word-spacing:4px;font-weight:bold">{{library.pager(pager)}}</div>{%endif%}
+
+            {%elseif page == "invites"%}
+            <div class="inbox_bulk_actions">
+                <img src="/img/inbox_arrow.png"><button id="inblki_accept" class="in_bulk search_button" disabled>Accept</button><button id="inblki_decline" class="in_bulk search_button" disabled>Decline</button><button id="inblki_read" class="in_bulk search_button" disabled>Mark Read</button><button id="inblki_unread" class="in_bulk search_button" disabled>Mark Unread</button>
+            </div>
+            <form id="inblk_form" method="post" action="/ajax/inbox_actions">
+                <table cellpadding="0" cellspacing="0" border="0" style="width:100%" id="inbox_in">
+                    {{inbox.head("From")}}
+                    {%for item in items%}
+                    <tr class="in_sct{%if item.seen == 0%} in_not{%endif%}" id="invite_{{item.username}}" type="se" inbox="{{item.id}}" seen="{{item.seen}}"{%if loop.index is odd%} style="background:#ededed"{%endif%}>
+                        <td><input type="checkbox" style="position:relative;left:1px" value="{{item.id}}" name="selectedPM[]"></td>
+                        <td><a href="/user/{{item.name}}" onclick="event.stopPropagation()">{{item.name}}</a></td>
+                        <td><a href="javascript:void(0)" class="in_sub">{{item.name}} sent you a friend invite</a></td>
+                        <td align="left"><span>{{item.date}}</span></td>
+                    </tr>
+                    <tr class="in_message hddn" id="i_{{item.id}}"{%if loop.index is odd%} style="background:#ededed"{%endif%}>
+                        <td colspan="2" align="middle" valign="middle">{{inbox.avatar(item.name)}}</td>
+                        <td colspan="2" valign="top">
+                            I sent you a friend invite and I would like you to accept it.<br><br><br>
+                            <button type="button" class="invite_accept" data-user="{{item.username}}" data-id="{{item.id}}">Accept Invite</button> <button type="button" class="invite_decline" data-user="{{item.username}}" data-id="{{item.id}}">Decline Invite</button>
+                        </td>
+                    </tr>
+                    {%else%}
+                    {{inbox.empty("You don't seem to have any friend requests.")}}
+                    {%endfor%}
+                </table>
+                <input type="hidden" id="inblk_action" name="action" value="">
+                <input type="hidden" name="page" id="inbox_page" value="{{current}}">
+            </form>
+            {%if items%}<div style="background:#e2e2e2;padding:5px;font-size:13px;word-spacing:4px;font-weight:bold" id="in_pag">{{library.pager(pager)}}</div>{%endif%}
+
+            {%elseif page == "responses"%}
+            <div class="inbox_bulk_actions">
+                <img src="/img/inbox_arrow.png"><button id="inblkr_accept" class="in_bulk search_button" disabled>Accept</button><button id="inblkr_decline" class="in_bulk search_button" disabled>Decline</button><button id="inblkr_read" class="in_bulk search_button" disabled>Mark Read</button><button id="inblkr_unread" class="in_bulk search_button" disabled>Mark Unread</button>
+            </div>
+            <form id="inblk_form" method="post" action="/ajax/inbox_actions">
+                <table cellpadding="0" cellspacing="0" border="0" style="width:100%" id="inbox_in">
+                    {{inbox.head("From")}}
+                    {%for item in items%}
+                    <tr class="in_sct{%if item.seen == 0%} in_not{%endif%}" id="rsp_{{item.id}}" inbox="{{item.id}}" type="rsp" seen="{{item.seen}}"{%if loop.index is odd%} style="background:#ededed"{%endif%}>
+                        <td><input type="checkbox" style="position:relative;left:1px" value="{{item.id}}" name="selectedPM[]"></td>
+                        <td><a href="/user/{{item.name}}" onclick="event.stopPropagation()">{{item.name}}</a></td>
+                        <td><a href="javascript:void(0)" class="in_sub">{{item.name}} submitted a video response</a></td>
+                        <td align="left"><span>{{item.date}}</span></td>
+                    </tr>
+                    <tr class="in_message hddn" id="i_{{item.id}}"{%if loop.index is odd%} style="background:#ededed"{%endif%}>
+                        <td colspan="2" align="middle" valign="middle">{{inbox.avatar(item.name)}}</td>
+                        <td colspan="2" valign="top">
+                            Please accept my video response to your video: <a href="{{item.target_url ? "/watch?v=" ~ item.target_url : "/videos"}}">{{item.target_title}}</a>.<br>
+                            {{inbox.video(item.url, item.length, item.title, item.description)}}<br>
+                            <button type="button" class="response_accept" data-id="{{item.id}}">Accept Response</button> <button type="button" class="response_decline" data-id="{{item.id}}">Decline Response</button>
+                        </td>
+                    </tr>
+                    {%else%}
+                    {{inbox.empty("No one has submitted any responses to your videos.")}}
+                    {%endfor%}
+                </table>
+                <input type="hidden" id="inblk_action" name="action" value="">
+                <input type="hidden" name="page" id="inbox_page" value="{{current}}">
+            </form>
+            {%endif%}
+        </div>
+    </div>
+    <div class="cl"></div>
+    <script>
+        /* main3.js binds the inbox controls in <head>, before this page exists, so they are bound here (once, on the document) */
+        $(".in_sct, .irs_cancel, .irs_delete, a.irs_reply, .in_bulk, #selectAllPM, input[name='selectedPM[]']").off("click");
+        $(document).on("click", ".in_sct", function() {
+            var id = $(this).attr("inbox");
+            $("#i_" + id).toggleClass("hddn");
+            if ($(this).attr("seen") == 0 && $(this).attr("type") != "nt") {
+                $(this).toggleClass("in_not");
+                $(this).attr("seen", "1");
+                if ($(this).attr("type") == "m") {
+                    $.ajax({url: "/ajax/inbox_actions", type: "post", data: {action: "inblk_read", selectedPM: [id], ajax: !0}});
+                } else {
+                    var formdata = new FormData();
+                    formdata.append("id", $(this).attr("type") + "_" + id);
+                    var ajax = new XMLHttpRequest();
+                    ajax.open("POST", "/ajax/view_inbox");
+                    ajax.send(formdata);
+                }
+            }
+        });
+        $(document).on("click", "input[name='selectedPM[]']", function(e) {
+            showBulk();
+            e.stopPropagation();
+        });
+        $(document).on("click", "#selectAllPM", function() {
+            $("input[name='selectedPM[]']").prop("checked", $(this).prop("checked"));
+            showBulk();
+        });
+        $(document).on("click", ".irs_cancel", function() {
+            var irs = $(this).parents(".inbox_reply_section");
+            irs.removeClass("open");
+            irs.find("textarea").val("");
+        });
+        $(document).on("click", ".irs_delete", function() {
+            if (confirm("Are you sure you want to delete this message?")) {
+                var bt = $(this), page = $("#inbox_page").val();
+                bt.prop("disabled", !0);
+                $.ajax({
+                    url: "/ajax/inbox_actions", type: "post",
+                    data: {selectedPM: [bt.parents(".in_message").attr("id").substr(2)], action: "inblk_del", ajax: !0, page: page},
+                    success: function(r) { if (r == 0) alert("An error has occurred while processing your request."); else location.href = r; },
+                    error: function() { alert("An error has occurred while processing your request."); },
+                    complete: function() { bt.prop("disabled", !1); }
+                });
+            }
+        });
+        $(document).on("click", "a.irs_reply", function() {
+            var bt = $(this).children("button");
+            if (bt.prop("disabled")) return !1;
+            var irs = $(this).parents(".inbox_reply_section");
+            if (!irs.hasClass("open")) {
+                irs.addClass("open");
+                irs.find("textarea").focus();
+            } else {
+                var txt = irs.find("textarea").val();
+                if (txt == "") { alert("Please, fill out the message body before sending a message."); return !1; }
+                bt.prop("disabled", !0);
+                $.ajax({
+                    url: "/ajax/inbox_actions", type: "post",
+                    data: {to_user: irs.find(".irs_user").val(), subject: irs.find(".irs_subject").val(), message: txt, action: "send", page: $("#inbox_page").val()},
+                    success: function(r) { if (r == 0) alert("An error has occurred while processing your request."); else location.href = r; },
+                    error: function() { alert("An error has occurred while processing your request."); },
+                    complete: function() { bt.prop("disabled", !1); }
+                });
+            }
+            return !1;
+        });
+        $(document).on("click", ".in_bulk", function() {
+            var id = $(this).attr("id"), asks = {
+                inblk_del: "Are you sure you want to delete all these messages?", inblkc_del: "Are you sure you want to delete all these comments from your inbox?",
+                inblkr_accept: "Are you sure you want to accept all these video responses?", inblkr_decline: "Are you sure you want to decline all these video responses?",
+                inblki_accept: "Are you sure you want to accept all these invitations?", inblki_decline: "Are you sure you want to decline all these invitations?"
+            };
+            if (asks[id] && !confirm(asks[id])) return;
+            $(".in_bulk").prop("disabled", !0);
+            $("#inblk_action").val(id);
+            $("#inblk_form")[0].submit();
+        });
+        $(document).on("click", ".invite_accept", function() { add_friend_in($(this).data("user"), $(this).data("id")); });
+        $(document).on("click", ".invite_decline", function() {
+            if (confirm("Are you sure you want to deny this friend request?")) deny_friend_in($(this).data("user"), $(this).data("id"));
+        });
+        $(document).on("click", ".response_accept", function() { accept_response($(this).data("id")); });
+        $(document).on("click", ".response_decline", function() {
+            if (confirm("Are you sure you want to deny this video response?")) deny_response($(this).data("id"));
+        });
+    </script>
+</main>
+{%endblock%}

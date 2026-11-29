@@ -86,7 +86,6 @@
 
 <? if ($Player !== 2) : ?>
 <script src="/vlPlayer/main15.js?<?=$VLPVERSION?>"></script>
-<script>swfobject.registerObject("flPlayer", "9.0.0");</script>
 <script>window.vlpv = <?=$VLPVERSION?>;</script>
 <? endif ?>
 

@@ -72,5 +72,4 @@
 		<script src="/js/modern_player.js?<?=$VLPVERSION?>"></script>
 	<? else : ?>
 		<script src="/vlPlayer/main19.js?<?=$VLPVERSION?>"></script>
-		<script>swfobject.registerObject("flPlayer", "9.0.0");</script>
 	<? endif ?>

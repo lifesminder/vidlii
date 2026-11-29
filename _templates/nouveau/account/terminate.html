@@ -1,0 +1,18 @@
+{%extends "nouveau/account/frame.html"%}
+
+{%block content%}
+<form method="post" action="/terminate" autocomplete="off">
+    <input type="hidden" name="cst" value="{{cst}}">
+    <input type="hidden" name="vl_code" value="{{code}}">
+    <h4>Account Termination</h4>
+    Your termination code is valid. This is the last step: once you click the button below, your account will be terminated and you will be logged out. <strong>This action cannot be undone!</strong><br>
+    <br>
+    <h4>Enter your password:</h4>
+    <input type="password" name="vl_password1"><br>
+    <br>
+    <h4>Re-enter your password:</h4>
+    <input type="password" name="vl_password2"><br>
+    <br>
+    <button name="terminate_submit">Terminate my account!</button>
+</form>
+{%endblock%}

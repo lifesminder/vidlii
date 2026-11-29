@@ -1,0 +1,29 @@
+{%import "nouveau/1/_macros.html" as m%}
+<style>
+{{style|raw}}
+</style>
+
+<div class="wrapper">
+    {{m.header(_context)}}
+    <div>
+        <main class="bottom_wrapper" id="prfle">
+            <section>
+                <div class="nm_box">
+                    <div class="prbx_hd nm_hd">
+                        Favorites ({{profile.favorites|number_format}})
+                        <div style="float:right">
+                            <a{%if search%} class="hddn"{%endif%} href="javascript:void(0)" onclick="$(this).toggleClass('hddn');$('#searcher').toggleClass('hddn');$('#search_input').focus()">Search Favorites</a>
+                            <form action="{{handle}}/favorites" method="GET"{%if not search%} class="hddn"{%endif%} style="position:relative;bottom:1px" id="searcher">
+                                <input type="text" name="q" maxlength="64" value="{{search}}" placeholder="Enter Search Term..." id="search_input" style="width:200px;border-radius:0;padding:1px"> <input type="submit" value="Search" class="search_button" style="border-radius:0;">
+                            </form>
+                        </div>
+                    </div>
+                    {%if videos.count == 0%}<div class="prbx_in nm_in" style="text-align:center;font-size:14px;padding:12px">No favorites found.</div>{%endif%}
+                    {{m.videos(videos, true)}}
+                    {{m.pager(pager)}}
+                </div>
+            </section>
+        </main>
+        <script src="/js/profile.js"></script>
+    </div>
+</div>

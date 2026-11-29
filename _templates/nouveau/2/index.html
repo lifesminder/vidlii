@@ -685,7 +685,7 @@
                                                             </div>
                                                             <div class="playnav-video-info">
                                                                 <a
-                                                                    href="/watch?v={{video.title}}"
+                                                                    href="/watch?v={{video.url}}"
                                                                     class="playnav-item-title ellipsis"
                                                                     onclick="playnav.playVideo('uploads-all', '{{i}}', '{{video.url}}');return false;"
                                                                     id="playnav-video-title-play-uploads-all-{{i}}-{{video.url}}"
@@ -736,7 +736,7 @@
                                                             </div>
                                                             <div class="playnav-video-info">
                                                                 <a
-                                                                    href="/watch?v={{video.title}}"
+                                                                    href="/watch?v={{video.url}}"
                                                                     class="playnav-item-title ellipsis"
                                                                     onclick="playnav.playVideo('uploads-all', '{{i}}', '{{video.url}}');return false;"
                                                                     id="playnav-video-title-play-uploads-all-{{i}}-{{video.url}}"
@@ -847,13 +847,14 @@
                                 <div class="cb"></div>
                             </div>
                             <div style="padding: 4px">
-                                {%if session.username == -1%}
+                                {%if not authorized%}
                                 <span class="nowrap"><a href="/login?next=user/{{profile.displayname}}">Add as Friend</a>&nbsp;|&nbsp;</span>
                                 {%else%}
-                                <span id="aProfileAddFriend" class="nowrap"><a href="#" onclick="add_friend('{{profile.displayname}}'); return false;">Add as Friend</a>&nbsp;|&nbsp;</span>
-                                <span id="aProfileRemoveFriend" class="nowrap" style="display: none;"><a href="#" onclick="remove_friend('{{profile.displayname}}'); return false;">Remove Friend</a>&nbsp;|&nbsp;</span>
-                                <span id="aProfileInvitedFriend" class="nowrap" style="display: none;"><a href="#" onclick="add_friend('{{profile.displayname}}'); return false;">Accept Invite</a>&nbsp;|&nbsp;</span>
-                                <span id="aProfileRemoveFriend" class="nowrap" style="display: none;"><a href="#" onclick="remove_friend('{{profile.displayname}}'); return false;">Cancel Invite</a>&nbsp;|&nbsp;</span>
+                                {%if friend_status == 0%}<span id="aProfileAddFriend" class="nowrap"><a href="#" onclick="add_friend('{{profile.displayname}}'); return false;">Add as Friend</a>&nbsp;|&nbsp;</span>
+{%endif%}
+                                {%if friend_status == 1%}<span id="aProfileRemoveFriend" class="nowrap"><a href="#" onclick="remove_friend('{{profile.displayname}}'); return false;">Remove Friend</a>&nbsp;|&nbsp;</span>{%endif%}
+                                {%if friend_status == 3%}<span id="aProfileInvitedFriend" class="nowrap"><a href="#" onclick="add_friend('{{profile.displayname}}'); return false;">Accept Invite</a>&nbsp;|&nbsp;</span>{%endif%}
+                                {%if friend_status == 2%}<span id="aProfileCancelFriend" class="nowrap"><a href="#" onclick="remove_friend('{{profile.displayname}}'); return false;">Cancel Invite</a>&nbsp;|&nbsp;</span>{%endif%}
                                 {%endif%}
                                 <span class="nowrap"><a id="aProfileBlockUser" href="#" onclick="yt.www.watch.user.blockUserLink('{{featured_video.url ?? ''}}', '{{handle}}');return false;">Block User</a>&nbsp;|&nbsp;</span>
                                 <span class="nowrap">
@@ -940,18 +941,18 @@
                                 <div style="float: right" id="profile_show_subscriber_count">{{profile.subscribers}}</div>
                                 <div class="cb"></div>
                             </div>
-                            {%if profile.website != ""%}
+                            {%if website%}
                             <div class="show_info outer-box-bg-as-border">
                                 <div style="float: left; font-weight: bold">Website:</div>
                                 <div style="float: right">
-                                    <a href="{{profile.website}}" target="_blank">{{profile.website}}</a>
+                                    <a href="{{website}}" target="_blank" rel="nofollow">{{website}}</a>
                                 </div>
                                 <div class="cb"></div>
                             </div>
                             {%endif%}
                             {%if profile.channel_description != ""%}
                             <div class="show_info outer-box-bg-as-border" style="border-bottom-width: 1px; margin-bottom: 4px; line-height: 140%">
-                                {{profile.channel_description}}
+                                {{profile.channel_description_visible|raw}}
                             </div>
                             {%endif%}
                             <div class="show_info outer-box-bg-as-border">
@@ -959,6 +960,14 @@
                                 <div style="float: right" id="profile_show_country">{{profile.country}}</div>
                                 <div class="cb"></div>
                             </div>
+                            {%if honors%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="font-weight: bold">Channel Honors:</div>
+                                {%for honor in honors%}
+                                <div>#{{honor.rank}} {{honor.text}}</div>
+                                {%endfor%}
+                            </div>
+                            {%endif%}
                             {%if session.user.username != -1 and profile.avatar|length > 0%}
                             <div class="show_info outer-box-bg-as-border">
                                 <div style="float: left;"><a href="javascript:void(0);" onclick="report(this, '{{profile.displayname}}', 'pfp')">Report</a> profile image violation</div>
@@ -1007,7 +1016,7 @@
                             <div style="clear:both;font-height:1px"></div>
                             {%endif%}
                         </div>
-                        {%if subscriptions.count > 8%}
+                        {%if profile.subscriptions > 8%}
                         <div>
                             <div style="font-size: 12px; text-align: right; margin-top: 7px;">
                                 <b><a name="channel-box-see-all" href="{{handle}}/subscriptions">see all</a></b>
@@ -1046,7 +1055,7 @@
                             <div style="clear:both;font-height:1px"></div>
                             {%endif%}
                         </div>
-                        {%if subscribers.count > 14%}
+                        {%if profile.subscribers > 14%}
                         <div>
                             <div style="font-size: 12px; text-align: right; margin-top: 7px;">
                                 <b><a name="channel-box-see-all" href="{{handle}}/subscribers">see all</a></b>

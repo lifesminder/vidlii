@@ -1,0 +1,33 @@
+{%extends "nouveau/account/library_frame.html"%}
+{%import "nouveau/account/_library.html" as library%}
+
+{%block content%}
+<form action="/my_playlists?pl={{playlist.purl}}" method="POST">
+    <div style="background: #e2e2e2;padding: 12px"><strong>{{playlist.title}}</strong></div>
+    <div style="border: 2px solid #e2e2e2; border-top: 0;padding: 10px;">
+        <div style="border-bottom: 1px dashed #ccc;padding-bottom: 9px;margin-bottom: 10px">
+            <table style="margin:0;width:100%">
+                <tr>
+                    <td align="left">
+                        <input type="text" placeholder="Change Playlist Name" value="{{playlist.title}}" name="playlist_name" maxlength="128"> <input type="submit" name="update_playlist" value="Update"><br><br>
+                        <input type="text" placeholder="Add Video (/watch?v=...)" name="video" maxlength="128"> <input type="submit" name="add_video" value="Add">
+                    </td>
+                    <td align="right">
+                        <table style="margin:0" cellspacing="5">
+                            <tr><td align="right">Created On:</td><td>{{playlist.created_on|date("M d, Y")}}</td></tr>
+                            <tr><td align="right">Created By:</td><td>{{displayname}}</td></tr>
+                            <tr><td align="right">Videos:</td><td>{{total}}</td></tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        {%if videos%}
+        {%for video in videos%}{{library.row(video, "playlist")}}{%endfor%}
+        {{library.pager(pager)}}
+        {%else%}
+        <center style="font-size: 20px;color:gray">This Playlist doesn't have any videos!</center>
+        {%endif%}
+    </div>
+</form>
+{%endblock%}

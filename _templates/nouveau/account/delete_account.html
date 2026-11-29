@@ -1,0 +1,33 @@
+{%extends "nouveau/account/frame.html"%}
+
+{%block content%}
+<form method="post" action="/delete_account" autocomplete="off">
+    <input type="hidden" name="cst" value="{{cst}}">
+    <h4>WARNING!</h4>
+    By deleting your account, you will not be able to log in again, you will not be able to use the same e-mail address twice, all of your videos will be permanently deleted, and you will take full responsibility over the implications of voluntarily terminating your account. <strong>This action cannot be undone! You will lose your videos and your account forever!</strong><br>
+    <br>
+    From this point on, you will be required to enter your password, and re-enter your password. Before you proceed, please take some time to reflect on your decision and make yourself sure you are entirely settled on the voluntary termination of your account.<br>
+    <br>
+    We are sad to see you go, but at the same time, we want to make sure that you don't come back and blame us for your decision, and your decision alone.
+    {%if phase == 0%}
+    If you are one hundred percent sure of what you're about to do, click the button below, it should be clickable about some time after you have finished reading this message:<br>
+    <br>
+    <button name="delete_agree" disabled>I have read the statement above and take full responsibility over my account's termination!</button>
+    <script>
+        setTimeout(function() {
+            $("button[name='delete_agree']").prop("disabled", false);
+        }, 50000);
+    </script>
+    {%else%}
+    If you are one hundred percent sure of what you're about to do, fill out the information below:<br>
+    <br>
+    <h4>Enter your password:</h4>
+    <input type="password" name="vl_password1"><br>
+    <br>
+    <h4>Re-enter your password:</h4>
+    <input type="password" name="vl_password2"><br>
+    <br>
+    <button name="delete_submit">Delete my account!</button>
+    {%endif%}
+</form>
+{%endblock%}
