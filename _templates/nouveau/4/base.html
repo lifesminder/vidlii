@@ -65,6 +65,9 @@
                                         </ul>
                                     </div>
                                     {% endif %}
+                                    {% if owner %}
+                                    <a href="/channel_theme" class="c4-editor-edit c4-visible-on-hover c4-banner-edit" title="Edit the channel art and appearance"></a>
+                                    {% endif %}
                                     <a class="channel-header-profile-image-container spf-link" href="{{handle}}">
                                         <img class="channel-header-profile-image" src="/vi/ava/{{profile.displayname}}.jpg" title="{{profile.displayname}}" alt="{{profile.displayname}}">
                                     </a>
@@ -95,6 +98,12 @@
                                         </div>
                                         <div class="primary-header-upper-section-block">
                                             <div class="primary-header-actions">
+                                                {% if owner %}
+                                                <a href="/my_videos" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default"><span class="yt-uix-button-content">Video Manager</span></a>
+                                                <a href="/channel_theme" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default yt-uix-button-empty yt-uix-button-has-icon channel-settings-link" title="Channel settings" aria-label="Channel settings">
+                                                    <span class="yt-uix-button-icon-wrapper"><span class="yt-uix-button-icon yt-uix-button-icon-settings yt-sprite"></span></span>
+                                                </a>
+                                                {% else %}
                                                 <span class="channel-header-subscription-button-container yt-uix-button-subscription-container with-preferences">
                                                     <button class="yt-uix-button yt-uix-button-size-default yt-uix-button-subscribe-branded yt-uix-button-has-icon no-icon-markup yt-uix-subscription-button yt-can-buffer" id="subscribe" type="button" onclick=";return false;" aria-live="polite" aria-busy="false" aria-role="button" data-style-type="branded" data-href="#">
                                                         <span class="yt-uix-button-content">
@@ -112,6 +121,7 @@
                                                     <span class="yt-subscription-button-subscriber-count-branded-horizontal subscribed yt-uix-tooltip" style="height: 24px; margin-left: -4px;" title="{{profile.subscribers}}" tabindex="0" aria-label="{{profile.subscribers}} subscribers">{{profile.subscribers}}</span>
                                                     {% endif %}
                                                 </span>
+                                                {% endif %}
                                             </div>
                                         </div>
                                     </div>
@@ -146,6 +156,7 @@
                                         </a>
                                         {% endif %}
                                     </li>
+                                    {% if profile.c_recent == 1 or owner %}
                                     <li>
                                         {% if page == "community" %}
                                         <h2 class="epic-nav-item-heading" aria-label="Community tab" aria-selected="true" tabindex="3">Community</h2>
@@ -155,6 +166,7 @@
                                         </a>
                                         {% endif %}
                                     </li>
+                                    {% endif %}
                                     <li>
                                         {% if page == "channels" %}
                                         <h2 class="epic-nav-item-heading" aria-label="Channels tab" aria-selected="true" tabindex="4">Channels</h2>
@@ -164,6 +176,17 @@
                                         </a>
                                         {% endif %}
                                     </li>
+                                    {% if profile.c_comments == 1 or owner %}
+                                    <li>
+                                        {% if page == "discussion" %}
+                                        <h2 class="epic-nav-item-heading" aria-label="Discussion tab" aria-selected="true" tabindex="5">Discussion</h2>
+                                        {% else %}
+                                        <a href="{{handle}}/discussion" class="yt-uix-button spf-link yt-uix-sessionlink yt-uix-button-epic-nav-item yt-uix-button-size-default">
+                                            <span class="yt-uix-button-content">Discussion</span>
+                                        </a>
+                                        {% endif %}
+                                    </li>
+                                    {% endif %}
                                     <li>
                                         {% if page == "about" %}
                                         <h2 class="epic-nav-item-heading" aria-label="About tab" aria-selected="true" tabindex="5">About</h2>
@@ -198,10 +221,10 @@
                                     </div>
                                 </div>
                             </div>
-                            {% if profile.featured_channels|length > 0 and featuredblock == "true" %}
+                            {% if ((profile.featured_channels|length > 0 and profile.c_featured_channels == 1) or owner) and featuredblock == "true" %}
                             <div class="branded-page-v2-secondary-col">
-                                <div class="branded-page-related-channels branded-page-box yt-card">
-                                    <h2 class="branded-page-module-title">{% if profile.featured_title != "" %}{{profile.featured_title}}{% else %}Featured Channels{% endif %}</h2>
+                                <div class="branded-page-related-channels branded-page-box yt-card{% if owner %} c4-module-is-editable c4-visible-on-hover-container{% endif %}">
+                                    <h2 class="branded-page-module-title">{% if profile.featured_title != "" %}{{profile.featured_title}}{% else %}Featured Channels{% endif %}{% include "nouveau/4/_featured.html" %}</h2>
                                     <ul class="branded-page-related-channels-list">
                                         {% for channel in featured_channels %}
                                         <li class="branded-page-related-channels-item spf-link clearfix">

@@ -89,6 +89,11 @@
     font-size: 14px
 }
 
+.nm_in p,
+.nm_in ul {
+    margin: 0;
+}
+
 .in_box .fc_sct2>div:last-of-type {
     float: right;
     font-size: 15px;

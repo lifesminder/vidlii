@@ -363,7 +363,7 @@
                     <div class="you_wnt">
                         <div>
                             <strong>Want to add this video to your favorites?</strong><br>
-                            <strong><a href="/login">Sign in to VidLii now!</a></strong>
+                            <strong><a href="/login">Sign in to {{config.title}} now!</a></strong>
                         </div>
                     </div>
                     {%else%}
@@ -377,7 +377,7 @@
                     <div class="you_wnt">
                         <div>
                             <strong>Want to add this video to your playlists?</strong><br>
-                            <strong><a href="/login">Sign in to VidLii now!</a></strong>
+                            <strong><a href="/login">Sign in to {{config.title}} now!</a></strong>
                         </div>
                     </div>
                     {%elseif playlists|length > 0%}
@@ -402,7 +402,7 @@
                     <div class="you_wnt">
                         <div>
                             <strong>Want to flag this video?</strong><br>
-                            <strong><a href="/login">Sign in to VidLii now!</a></strong>
+                            <strong><a href="/login">Sign in to {{config.title}} now!</a></strong>
                         </div>
                     </div>
                     {%else%}

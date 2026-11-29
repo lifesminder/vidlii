@@ -162,6 +162,18 @@
                 ],
                 "primary" => ["id"],
             ],
+            "cron_jobs" => [
+                "columns" => [
+                    "id" => ["integer", "auto" => true],
+                    "name" => ["string", 128],
+                    "schedule" => ["string", 64],
+                    "command" => ["text", 65535],
+                    "enabled" => ["boolean", "default" => 1],
+                    "last_run" => ["integer", "null" => true],
+                    "last_status" => ["string", 255, "null" => true],
+                ],
+                "primary" => ["id"],
+            ],
             "forgot_password" => [
                 "columns" => [
                     "username" => ["string", 20],
@@ -341,6 +353,21 @@
                     "value" => ["text", 16777215],
                 ],
                 "primary" => ["name"],
+            ],
+            "pages" => [
+                "columns" => [
+                    "id" => ["integer", "auto" => true],
+                    "slug" => ["string", 128],
+                    "title" => ["string", 255],
+                    "content" => ["text", 16777215],
+                    "visible" => ["boolean", "default" => 1],
+                    "published" => ["datetime_immutable"],
+                    "modified" => ["datetime_immutable"],
+                ],
+                "primary" => ["id"],
+                "indexes" => [
+                    "slug" => [["slug"], "unique"],
+                ],
             ],
             "strikes" => [
                 "columns" => [
@@ -734,6 +761,16 @@
                     "submit_date" => ["datetime_immutable"],
                     "channel" => ["string", 32],
                 ],
+            ],
+        ];
+
+        // Rows put into a table by "migrate" while it is still empty (the admin panel can restore the missing ones later)
+        public const DEFAULTS = [
+            "pages" => [
+                ["slug" => "guidelines", "title" => "Community Guidelines", "content" => "# Community Guidelines\n\nVidLii is a community, so please treat it and the people in it with respect.\n\n* Only upload videos you made or have the right to share.\n* No sexually explicit content, harassment, hate speech or threats.\n* No spam, scams or misleading titles, descriptions and tags.\n* Don't impersonate other people or channels.\n\nAccounts that break these rules can receive strikes. Three strikes lead to a ban."],
+                ["slug" => "terms", "title" => "Terms of Service", "content" => "# Terms of Service\n\nBy using this site you agree to follow the [Community Guidelines](/guidelines) and to only upload content you have the right to share.\n\nThe staff may remove content or accounts that break these terms. You are responsible for your account and everything uploaded with it."],
+                ["slug" => "copyright", "title" => "Copyright", "content" => "# Copyright\n\nDon't upload content that belongs to somebody else unless you have their permission.\n\nIf you believe a video infringes your copyright, flag it and contact the staff with the link to the video and a way to reach you."],
+                ["slug" => "privacy", "title" => "Privacy", "content" => "# Privacy\n\nWe store the information you give us when you register (username, e-mail address, birthday and country) and technical data such as your IP address, which is used to keep the site safe.\n\nYour e-mail address is never shown publicly."],
             ],
         ];
 

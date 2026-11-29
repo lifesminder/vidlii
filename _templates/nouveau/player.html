@@ -85,7 +85,7 @@
 </script>
 {%if player_video.status is null or (player_video.status is defined and player_video.status == 2)%}
 	{%if player_type is null%}
-		<!-- VidLii HTML5/Flash Player -->
+		<!-- {{config.title}} HTML5/Flash Player -->
 		<div class="vlPlayer">
 			<script>
 				window[videoInfo.variable] = new VLPlayer({

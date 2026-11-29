@@ -192,6 +192,7 @@
             $me = ["u" => $profile["displayname"]];
             $mine = ["u" => $profile["username"]];
             $none = ["count" => 0, "data" => []];
+            $parsedown = new \Parsedown();
 
             // /user/<name>/<number> is a page of the channel comments
             $commentPage = ctype_digit($page) ? max((int)$page, 1) : 1;
@@ -277,7 +278,7 @@
                     }
                     $args["featured_video"] = $profile["c_featured"] ? $this->featuredVideo($profile, $args["subscribed"], $args["favorites"]) : null;
                     $args["recent"] = $profile["c_recent"] ? $this->activity($profile) : $none;
-                    $args["custom_html"] = $this->custombb((string)$profile["custom"]);
+                    $args["custom_html"] = $parsedown->text($this->custombb((string)$profile["custom"]));
                     $args["playlists"] = $none;
                     $args["all_playlists"] = $none;
                     if ($profile["c_playlists"]) {
@@ -618,6 +619,19 @@
                 }
                 case "community": {
                     $args["featuredblock"] = "false";
+                    /* Community: the posts (bulletins) of the channel, as in 2018 */
+                    $this->removeFeedItem($args, $get, $args["handle"]."/community");
+                    $args["shown"] = $args["owner"] || $profile["c_recent"];
+                    $args["posts"] = $args["shown"] ? $this->rows("SELECT * FROM bulletins WHERE by_user = :u ORDER BY id DESC LIMIT 50", $me) : ["count" => 0, "data" => []];
+                    break;
+                }
+                case "discussion": {
+                    /* Discussion: the comments left on the channel, separate from the posts */
+                    $args["featuredblock"] = "false";
+                    $this->removeFeedItem($args, $get, $args["handle"]."/discussion");
+                    $args["shown"] = $args["owner"] || $profile["c_comments"];
+                    $args["comments"] = $args["shown"] ? $this->rows("SELECT * FROM channel_comments WHERE on_channel = :u ORDER BY id DESC LIMIT 100", $me) : ["count" => 0, "data" => []];
+                    $args["can_comment"] = $args["shown"] && $args["authorized"] && !$args["is_blocked"] && !$args["has_blocked"];
                     break;
                 }
                 case "channels": {
@@ -722,7 +736,15 @@
                     $found = $this->api->db("SELECT displayname FROM users WHERE displayname = :n", false, ["n" => trim($channel)]);
                     if (($found["count"] ?? 0) == 1 && !in_array($found["data"]["displayname"], $channels)) $channels[] = $found["data"]["displayname"];
                 }
-                return $update(["featured_title" => mb_substr(trim((string)($post["featured_title"] ?? "")), 0, 64), "featured_channels" => implode(",", $channels)]);
+                return $update(["featured_title" => mb_substr(trim((string)($post["featured_title"] ?? "")), 0, 64), "featured_channels" => implode(",", $channels)] + ($channels ? ["c_featured_channels" => 1] : []));
+            }
+
+            if (isset($post["save_home"]) && $owner) {
+                return $update([
+                    "c_featured" => $on("c_featured"), "c_videos" => $on("c_videos"), "c_favorites" => $on("c_favorites"), "c_subscription" => $on("c_subscription"),
+                    "c_recent" => $on("c_recent"), "c_comments" => $on("c_comments"), "c_featured_channels" => $on("c_featured_channels"),
+                    "a_last" => $on("a_last"), "a_age" => $on("a_age"), "a_country" => $on("a_country"),
+                ]);
             }
 
             if (isset($post["change_ra"]) && $owner) {
@@ -747,7 +769,7 @@
             return ["Nothing was changed", "error"];
         }
 
-        private function removeFeedItem(array $args, array $get): void {
+        private function removeFeedItem(array $args, array $get, string $to = ""): void {
             $name = $args["profile"]["displayname"];
             $post = (int)($get["remove_post"] ?? 0); $comment = (int)($get["remove_comment"] ?? 0);
 
@@ -761,8 +783,9 @@
             if ($this->count("SELECT count(*) AS c FROM $table WHERE id = :id AND $scope", $params) == 0) return;
 
             $removed = $this->api->db("DELETE FROM $table WHERE id = :id", false, ["id" => $id]);
-            if ($removed["status"] == 1) notification("$what removed successfully", "/user/$name", "success");
-            else notification($removed["message"], "/user/$name", "error");
+            $to = $to ?: "/user/$name";
+            if ($removed["status"] == 1) notification("$what removed successfully", $to, "success");
+            else notification($removed["message"], $to, "error");
         }
 
         /* A notification left in a cookie by an earlier request */

@@ -479,7 +479,7 @@ function delete_background() {
     }
     formdata.append("bg", "ar");
     ajax.addEventListener("load", bg_del_comp, !1);
-    ajax.open("POST", "/ajax/delete_background");
+    ajax.open("POST", "/api/user/delete_background");
     ajax.send(formdata)
 }
 

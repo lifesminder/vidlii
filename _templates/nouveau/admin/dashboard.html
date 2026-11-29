@@ -1,0 +1,48 @@
+{%extends "nouveau/admin/frame.html"%}
+{%import "nouveau/admin/_m.html" as m%}
+{%block content%}
+    <div class="adm_box"><strong>Overview</strong>
+        {%for label, value in stats%}<div class="adm_stat"><b>{{value|number_format}}</b>{{label}}</div>{%endfor%}
+        <p style="margin:8px 0 0">
+            <a href="/admin/content?t=reports">{{reports}} user report(s)</a> &middot;
+            <a href="/admin/users#apps">{{applications}} pending partner application(s)</a>
+        </p>
+    </div>
+    <div class="adm_cols">
+        <div>
+            <div class="adm_box"><strong>Flagged videos</strong>
+                {%if flags|length == 0%}<p class="adm_muted">Nothing flagged.</p>{%else%}
+                <table class="adm"><tr><th>Video</th><th>Reason</th><th>By</th><th></th></tr>
+                {%for f in flags%}<tr>
+                    <td><a href="/watch?v={{f.url}}">{{f.title}}</a><br><span class="adm_muted">by {{f.displayname}}</span></td>
+                    <td>{{f.reason == 1 ? "Sexually Explicit Content" : "SPAM/Misleading Content"}}</td>
+                    <td>{{f.by_user}}<br><span class="adm_muted">{{f.submit_on}}</span></td>
+                    <td>{{m.act(cst, "dismiss_flag", "Dismiss", {url: f.url, by: f.by_user})}}<br><a href="/admin/videos?v={{f.url}}">Edit</a> &middot; <a href="/admin/users?u={{f.uploaded_by}}">User</a></td>
+                </tr>{%endfor%}</table>{%endif%}
+            </div>
+            <div class="adm_box"><strong>Converting queue</strong>
+                {%if converting|length == 0%}<p class="adm_muted">Queue is empty.</p>{%else%}
+                <table class="adm"><tr><th>Video</th><th>Uploaded</th><th>Status</th><th></th></tr>
+                {%for c in converting%}<tr><td><a href="/admin/videos?v={{c.url}}">{{c.url}}</a></td><td>{{c.uploaded_on}}</td><td>{{c.convert_status}}</td>
+                    <td>{{m.act(cst, "remove_converting", "Remove", {url: c.url}, "Remove this video from the queue?")}}</td></tr>{%endfor%}</table>{%endif%}
+            </div>
+            <div class="adm_box"><strong>Feature suggestions</strong>
+                {%if suggestions|length == 0%}<p class="adm_muted">No suggestions.</p>{%endif%}
+                {%for s in suggestions%}<div style="margin-bottom:8px"><b>{{s.title}}</b> <span class="adm_muted">({{s.votes}} votes, {{s.displayname}})</span>
+                    {{m.act(cst, "remove_suggestion", "Remove", {id: s.id})}}<br>{{s.description}}</div>{%endfor%}
+            </div>
+        </div>
+        <div>
+            <div class="adm_box"><strong>Recent channel comments</strong>
+                <form method="get" class="adm_search"><input type="search" name="q" value="{{q}}" placeholder="Search comments"> <input type="submit" value="Search"></form>
+                <table class="adm">{%for c in comments%}<tr>
+                    <td><a href="/admin/users?u={{c.username}}">{{c.displayname}}</a> &rarr; {{c.on_channel}}<br>{{c.comment}}<br><span class="adm_muted">{{c.date}}</span></td>
+                    <td>{{m.act(cst, "delete_channel_comment", "Delete", {id: c.id}, "Delete this comment?")}}</td></tr>{%endfor%}</table>
+            </div>
+            <div class="adm_box"><strong>Recent bulletins</strong>
+                <table class="adm">{%for b in bulletins%}<tr><td><a href="/admin/users?u={{b.username}}">{{b.displayname}}</a>: {{b.content}}<br><span class="adm_muted">{{b.date}}</span></td>
+                    <td>{{m.act(cst, "delete_bulletin", "Delete", {id: b.id}, "Delete this bulletin?")}}</td></tr>{%endfor%}</table>
+            </div>
+        </div>
+    </div>
+{%endblock%}

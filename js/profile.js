@@ -382,7 +382,7 @@ function delete_background() {
     var e = new FormData;
     if (window.XMLHttpRequest) var t = new XMLHttpRequest;
     else if (window.ActiveXObject) t = new ActiveXObject("Microsoft.XMLHTTP");
-    e.append("bg", "ar"), t.addEventListener("load", bg_del_comp, !1), t.open("POST", "/ajax/delete_background"), t.send(e)
+    e.append("bg", "ar"), t.addEventListener("load", bg_del_comp, !1), t.open("POST", "/api/user/delete_background"), t.send(e)
 }
 
 function bg_del_comp() {

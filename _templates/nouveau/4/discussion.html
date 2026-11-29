@@ -1,0 +1,47 @@
+{% extends "nouveau/4/base.html" %}
+
+{% block body %}
+    <style>
+        .c4-comment-form { margin: 0 0 24px 0; }
+        .c4-comment-form textarea { width: 100%; box-sizing: border-box; min-height: 60px; padding: 8px; border: 1px solid #ccc; font: 13px Arial, sans-serif; }
+        .c4-comment-form .comment-simplebox-buttons { margin-top: 8px; text-align: right; }
+        .c4-comment-remove { margin-left: 8px; font-size: 11px; }
+    </style>
+    <div class="branded-page-box-padding">
+        <div id="comment-section-renderer" class="comment-section-renderer vve-check comment-section-renderer-constrained" data-child-tracking="">
+            <div class="comments-header-renderer vve-check" data-visibility-types="0">
+                <h2 class="comment-section-header-renderer" tabindex="0">Discussion{% if comments.count > 0 %} <span class="comment-section-header-count">&bull; {{comments.count|number_format}}</span>{% endif %}</h2>
+            </div>
+            {% if can_comment %}
+            <form method="post" action="{{request_url}}" class="c4-comment-form comment-simplebox-renderer">
+                <input type="hidden" name="cst" value="{{cst}}">
+                <textarea name="comment" maxlength="500" placeholder="Add a public comment..."></textarea>
+                <div class="comment-simplebox-buttons"><button type="submit" name="channel_comment" class="yt-uix-button yt-uix-button-size-default yt-uix-button-primary"><span class="yt-uix-button-content">Comment</span></button></div>
+            </form>
+            {% elseif shown and not authorized %}
+            <div class="display-message vve-check"><a href="/login?next={{handle}}/discussion">Sign in</a> to leave a comment</div>
+            {% endif %}
+            <div class="comment-section-renderer-items" id="comment-section-renderer-items">
+                {% for comment in comments.data %}
+                <section class="comment-thread-renderer">
+                    <div class="comment-renderer{% if comment.by_user == profile.username or comment.by_user == profile.displayname %} channel-owner{% endif %}" id="cc_{{comment.id}}">
+                        <a class="comment-author-thumbnail" href="/user/{{comment.by_user}}">
+                            <span class="video-thumb yt-thumb yt-thumb-48 g-hovercard"><span class="yt-thumb-square"><span class="yt-thumb-clip"><img src="/vi/ava/{{comment.by_user}}.jpg" alt="{{comment.by_user}}" width="48" height="48"><span class="vertical-align"></span></span></span></span>
+                        </a>
+                        <div class="comment-renderer-content">
+                            <div class="comment-renderer-header">
+                                <a href="/user/{{comment.by_user}}" class="comment-author-text">{{comment.by_user}}</a>
+                                <span class="comment-renderer-time">{{ago(comment.date)}}</span>
+                                {% if owner or comment.by_user == user %}<a class="c4-comment-remove" href="{{handle}}/discussion?remove_comment={{comment.id}}">Delete</a>{% endif %}
+                            </div>
+                            <div class="comment-renderer-text" tabindex="0"><div class="comment-renderer-text-content">{{comment.comment|raw}}</div></div>
+                        </div>
+                    </div>
+                </section>
+                {% else %}
+                <div class="display-message vve-check">{% if shown %}No comments yet{% else %}This channel has disabled its discussion{% endif %}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{%extends "nouveau/admin/frame.html"%}
+{%import "nouveau/admin/_m.html" as m%}
+{%block content%}
+    <div class="adm_box"><strong>Site content</strong>
+        <p>{%for k, l in {playlists: "Playlists", themes: "Themes", bulletins: "Bulletins", reports: "User reports", responses: "Video responses"}%}<a href="/admin/content?t={{k}}"{%if tab == k%} style="font-weight:bold"{%endif%}>{{l}}</a>{%if not loop.last%} &middot; {%endif%}{%endfor%}</p>
+        <form method="get" class="adm_search"><input type="hidden" name="t" value="{{tab}}"><input type="search" name="q" value="{{q}}" placeholder="Search"> <input type="submit" value="Search"></form>
+        <table class="adm">
+        {%if tab == "playlists"%}<tr><th>Playlist</th><th>Owner</th><th>Created</th><th></th></tr>
+            {%for r in list.items%}<tr><td><a href="/playlist?p={{r.purl}}">{{r.title}}</a></td><td><a href="/admin/users?u={{r.created_by}}">{{r.created_by}}</a></td><td>{{r.created_on}}</td>
+                <td>{{m.act(cst, "delete", "Delete", {t: tab, id: r.purl}, "Delete this playlist?")}}</td></tr>{%endfor%}
+        {%elseif tab == "themes"%}<tr><th>Theme</th><th>Owner</th><th>Uploaded</th><th>Installs</th><th>Accepted</th><th></th></tr>
+            {%for r in list.items%}<tr><td>{{r.title}}</td><td>{{r.owner}}</td><td>{{r.upload_date}}</td><td>{{r.installs}}</td><td>{{r.accepted ? "yes" : "no"}}</td>
+                <td>{{m.act(cst, "toggle", r.accepted ? "Unaccept" : "Accept", {t: tab, id: r.url})}} {{m.act(cst, "delete", "Delete", {t: tab, id: r.url}, "Delete this theme?")}}</td></tr>{%endfor%}
+        {%elseif tab == "bulletins"%}<tr><th>By</th><th>Bulletin</th><th>Date</th><th></th></tr>
+            {%for r in list.items%}<tr><td><a href="/admin/users?u={{r.by_user}}">{{r.by_user}}</a></td><td>{{r.content}}</td><td>{{r.date}}</td>
+                <td>{{m.act(cst, "delete", "Delete", {t: tab, id: r.id}, "Delete this bulletin?")}}</td></tr>{%endfor%}
+        {%elseif tab == "reports"%}<tr><th>From</th><th>Against</th><th>Type</th><th>Description</th><th>Date</th><th></th></tr>
+            {%for r in list.items%}<tr><td>{{r.report_from}}</td><td><a href="/admin/users?u={{r.report_to}}">{{r.report_to}}</a></td><td>{{r.report_type}}</td><td>{{r.report_description}}</td><td>{{r.reported}}</td>
+                <td>{{m.act(cst, "delete", "Dismiss", {t: tab, id: r.id})}}</td></tr>{%endfor%}
+        {%else%}<tr><th>Video</th><th>Response</th><th>By</th><th>Date</th><th>Accepted</th><th></th></tr>
+            {%for r in list.items%}<tr><td><a href="/admin/videos?v={{r.url}}">{{r.url}}</a></td><td><a href="/admin/videos?v={{r.url_response}}">{{r.url_response}}</a></td><td>{{r.response_user}}</td><td>{{r.date}}</td><td>{{r.accepted ? "yes" : "no"}}</td>
+                <td>{{m.act(cst, "delete", "Remove", {t: tab, id: r.id}, "Remove this response?")}}</td></tr>{%endfor%}
+        {%endif%}</table>
+        {{m.pager(list, "/admin/content?t=" ~ tab ~ "&q=" ~ q|url_encode)}}
+    </div>
+{%endblock%}

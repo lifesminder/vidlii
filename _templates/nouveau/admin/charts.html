@@ -1,0 +1,23 @@
+{%extends "nouveau/admin/frame.html"%}
+{%block content%}
+    <div class="adm_cols">
+    {%for label, points in series%}
+        <div class="adm_box"><strong>{{label}} per day</strong>
+            <canvas class="adm_chart" width="520" height="220" style="width:100%;height:220px" data-points='{{points|json_encode|e("html_attr")}}'></canvas>
+        </div>
+    {%endfor%}
+    </div>
+    <script>
+        document.querySelectorAll(".adm_chart").forEach(function (cv) {
+            var pts = JSON.parse(cv.dataset.points), c = cv.getContext("2d"), w = cv.width, h = cv.height, l = 40, b = 22;
+            if (!pts.length) { c.fillText("No data", 10, 20); return; }
+            var max = Math.max.apply(null, pts.map(function (p) { return p[1]; })) || 1, n = pts.length;
+            c.strokeStyle = "#ccc"; c.beginPath(); c.moveTo(l, 6); c.lineTo(l, h - b); c.lineTo(w - 6, h - b); c.stroke();
+            c.fillStyle = "#555"; c.font = "11px Arial"; c.fillText(max, 4, 14); c.fillText("0", 26, h - b);
+            c.fillText(pts[0][0], l, h - 6); c.fillText(pts[n - 1][0], w - 76, h - 6);
+            c.strokeStyle = "#3a7bd5"; c.lineWidth = 1.5; c.beginPath();
+            pts.forEach(function (p, i) { var x = l + (n > 1 ? i / (n - 1) : 0) * (w - l - 10), y = (h - b) - p[1] / max * (h - b - 10); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+            c.stroke();
+        });
+    </script>
+{%endblock%}

@@ -313,9 +313,6 @@
             "contenst" => $Contest,
         ]);
     });
-    $router->all("/admin/(.*)", function($page) {
-        include_once "admin/$page.php";
-    });
     $router->mount("/setup", function() use($router) {
         $router->post("/", function() {
             $setup = new Setup();
@@ -705,6 +702,17 @@
         header("Location: ".$args["to"]);
         exit();
     };
+    // Staff panel (module: Admin.php); the old ajax endpoints and maintenance scripts stay as plain includes
+    $router->all("/admin/(ajax|_scripts)/([a-z_]+)", function($dir, $script) {
+        include_once "admin/$dir/$script.php";
+    });
+    $router->all("/admin/?([a-z_]*)", function($page) use($engine, $redirect) {
+        require_once "_includes/init.php";
+        $module = new \VidLii\Modules\Admin();
+        [$template, $args] = $module->show($page, $_GET, $_POST, $_FILES);
+        if($template == "redirect") $redirect($args);
+        $engine->template($template, $args);
+    });
     $router->all("/post_response", function() use($engine, $redirect) {
         require_once "_includes/init.php";
         $module = new \VidLii\Modules\Response();
@@ -744,6 +752,16 @@
     $router->get("/feed/(.*).xml", function(string $user) {
         $rss = new \VidLii\RSS($_SERVER["DOCUMENT_ROOT"]);
         $rss->show($user);
+    });
+    // Embeddable player (module: src/modules/Embed.php); standalone page, no site layout
+    $router->get("/embed", function() use($engine) {
+        [$template, $args] = (new \VidLii\Modules\Embed())->show($_GET, $_COOKIE);
+        $engine->template($template, $args);
+    });
+    // Featured and being watched videos (module: src/modules/Special.php)
+    $router->get("/special_videos", function() use($engine) {
+        [$template, $args] = (new \VidLii\Modules\Special())->show($_GET, $engine->categories());
+        $engine->template($template, $args);
     });
     $router->all("/(.*)", function($url) {
         global $api, $engine;

@@ -72,6 +72,16 @@
 			return $data;
 		}
 
+		/* POST /api/user/delete_background: removes the background image of the logged in user (it lives in users.cover) */
+		function post_delete_background($args, $files = []) {
+			$session = $this->session($_COOKIE["session"] ?? "");
+			$id = (int)($session["user"]["id"] ?? -1);
+			if($id < 1) return $this->api_message(-1, "You must log in first");
+			$this->db("UPDATE users SET cover = NULL, bg_version = bg_version + 1 WHERE id = :id", false, ["id" => $id]);
+			foreach((array)@glob($_SERVER["DOCUMENT_ROOT"]."/usfi/bg/".$session["user"]["username"].".*") as $old) @unlink($old);
+			return $this->api_message(1, "Background deleted");
+		}
+
 		function subscribe($args, $files = []) {
 			$data = []; $session = $this->session($_COOKIE["session"]);
 			if(isset($_COOKIE["session"]) && $session["session"] != -1) {

@@ -1,0 +1,17 @@
+{%extends "nouveau/admin/frame.html"%}
+{%import "nouveau/admin/_m.html" as m%}
+{%block content%}
+    <div class="adm_box"><strong>Comments</strong>
+        <p><a href="/admin/comments?t=video"{%if kind == "video"%} style="font-weight:bold"{%endif%}>Video comments</a> &middot; <a href="/admin/comments?t=channel"{%if kind == "channel"%} style="font-weight:bold"{%endif%}>Channel comments</a></p>
+        <form method="get" class="adm_search"><input type="hidden" name="t" value="{{kind}}">
+            <input type="search" name="q" value="{{q}}" placeholder="Search text"> <input type="text" name="by" value="{{by}}" placeholder="By user" style="width:140px"> <input type="submit" value="Search"></form>
+        <form method="post"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="t" value="{{kind}}"><input type="hidden" name="q" value="{{q}}"><input type="hidden" name="by" value="{{by}}">
+        <table class="adm"><tr><th><input type="checkbox" onclick="document.querySelectorAll('.adm_ck').forEach(function(c){c.checked=this.checked}.bind(this))"></th><th>By</th><th>{{kind == "video" ? "Video" : "Channel"}}</th><th>Comment</th><th>Date</th></tr>
+        {%for c in list.items%}<tr><td><input class="adm_ck" type="checkbox" name="ids[]" value="{{c.id}}"></td>
+            <td><a href="/admin/users?u={{c.by_user}}">{{c.by_user}}</a></td>
+            <td>{%if kind == "video"%}<a href="/watch?v={{c.target}}">{{c.target}}</a>{%if c.reply_to%} <span class="adm_muted">(reply)</span>{%endif%}{%else%}<a href="/user/{{c.target}}">{{c.target}}</a>{%endif%}</td>
+            <td>{{c.comment}}</td><td>{{c.date}}</td></tr>{%endfor%}</table>
+        <p><button onclick="return confirm('Delete the selected comments?')">Delete selected</button></p></form>
+        {{m.pager(list, "/admin/comments?t=" ~ kind ~ "&q=" ~ q|url_encode ~ "&by=" ~ by|url_encode)}}
+    </div>
+{%endblock%}

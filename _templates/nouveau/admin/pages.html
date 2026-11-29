@@ -1,0 +1,30 @@
+{%extends "nouveau/admin/frame.html"%}
+{%import "nouveau/admin/_m.html" as m%}
+{%block content%}
+    <div class="adm_tabs"><a href="/admin/pages?tab=pages"{%if tab == "pages"%} class="sel"{%endif%}>Pages</a><a href="/admin/pages?tab=help"{%if tab == "help"%} class="sel"{%endif%}>Help articles</a></div>
+    {%if missing%}
+        <div class="adm_box"><p>The <code>{{tab}}</code> table doesn't exist yet. Run <code>php bin/vidlii migrate</code> in the project folder, then reload this page.</p></div>
+    {%elseif mode == "list"%}
+        <div class="adm_box"><strong>{{tab == "pages" ? "Pages" : "Help articles"}}</strong>
+            <a href="/admin/pages?tab={{tab}}&a=new">+ New {{tab == "pages" ? "page" : "article"}}</a>
+            {%if tab == "pages"%}&middot; {{m.act(cst, "restore_defaults", "Restore default pages", {tab: tab})}}{%endif%}
+            <table class="adm"><tr><th>#</th><th>{{tab == "pages" ? "Address" : "Identifier"}}</th><th>Title</th>{%if tab == "pages"%}<th>Visible</th>{%endif%}<th>Modified</th><th></th></tr>
+            {%for i in items%}<tr><td>{{i.id}}</td>
+                <td>{%if tab == "pages"%}<a href="/{{i.slug}}">/{{i.slug}}</a>{%else%}{{i.guid}} <a href="/help/{{i.id}}">view</a>{%endif%}</td>
+                <td><a href="/admin/pages?tab={{tab}}&id={{i.id}}">{{i.title}}</a></td>
+                {%if tab == "pages"%}<td>{{i.visible ? "yes" : "no"}}</td>{%endif%}<td>{{i.modified}}</td>
+                <td><a href="/admin/pages?tab={{tab}}&id={{i.id}}">Edit</a> {{m.act(cst, "delete_entry", "Delete", {tab: tab, id: i.id}, "Delete this entry?")}}</td></tr>
+            {%else%}<tr><td colspan="6" class="adm_muted">Nothing here yet.</td></tr>{%endfor%}</table>
+        </div>
+    {%else%}
+        <div class="adm_box"><strong>{{mode == "new" ? "New" : "Edit"}} {{tab == "pages" ? "page" : "article"}}</strong>
+            <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="tab" value="{{tab}}">{%if mode == "edit"%}<input type="hidden" name="id" value="{{item.id}}">{%endif%}<table>
+                {%if tab == "pages"%}<tr><td>Address</td><td><input type="text" name="slug" value="{{item.slug}}" placeholder="guidelines"> <span class="adm_muted">served at /address</span></td></tr>
+                {%else%}<tr><td>Identifier</td><td><input type="text" name="guid" value="{{item.guid}}" placeholder="optional, used by help() links"></td></tr>{%endif%}
+                <tr><td>Title</td><td><input type="text" name="title" value="{{item.title}}"></td></tr>
+                <tr><td>Content</td><td><textarea name="body" rows="18">{{item.body}}</textarea><span class="adm_muted">Markdown (HTML is allowed).</span></td></tr>
+                {%if tab == "pages"%}<tr><td></td><td><label><input type="checkbox" name="visible" value="1"{%if item.visible%} checked{%endif%}> Visible</label></td></tr>{%endif%}
+                <tr><td></td><td><button name="save_entry" value="1">Save</button> <a href="/admin/pages?tab={{tab}}">Back</a></td></tr></table></form>
+        </div>
+    {%endif%}
+{%endblock%}

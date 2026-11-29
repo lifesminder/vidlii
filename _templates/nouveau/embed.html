@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<style>
+			body, html { margin: 0; padding: 0; overflow: hidden; height: 100%; width: 100%;{%if not private%} background: black;{%endif%} }
+			.vlScreenContainer { background: #000; }
+		</style>
+		{%if video and not private%}
+			{%if player != 1%}
+			<script src="/js/jquery.js"></script>
+			<script src="/vlPlayer/main15.js?{{version}}"></script>
+			<script>window.vlpv = {{version}};</script>
+			<script>swfobject.registerObject("flPlayer", "9.0.0");</script>
+			{%else%}
+			<script src="/jwplayer2/jwplayer.js"></script>
+			<script>jwplayer.key="pC5h3OO+44j2Ht66GosiwI/yBi8Kp1KC8cZL/g=="</script>
+			<script src="/js/modern_player.js?{{version}}"></script>
+			{%endif%}
+		{%endif%}
+	</head>
+	<body>
+	{%if private%}
+		<div style="color:white;text-align:center">This is a private video!</div>
+	{%elseif video%}
+		{%if status == 2%}
+		<script>
+			function getTimeHash() {
+				var h = window.location.href.indexOf("#t=");
+				return h >= 0 ? (parseInt(window.location.href.substr(h + 3)) || 0) : 0;
+			}
+			var videoInfo = {
+				src: "/usfi/v/{{video.url}}.mp4",
+				hdsrc: "/usfi/v/{{video.url}}.720.mp4",
+				img: "/vi/{{video.url}}/hqresdefault.jpg",
+				url: "{{video.url}}",
+				duration: {{video.length|default(0)|round}},
+				autoplay: {{autoplay ? "true" : "false"}},
+				skin: "{{skin}}",
+				btcolor: "{{colors[0]}}",
+				bgcolor: "{{colors[1]}}",
+				adjust: false,
+				start: getTimeHash()
+			};
+		</script>
+			{%if player != 1%}
+		<div class="vlPlayer">
+			<script>
+				window.vlp = new VLPlayer({
+					src: videoInfo.src,
+					hdsrc: {{video.hd == 1 ? "videoInfo.hdsrc" : "null"}},
+					preview: videoInfo.img,
+					videoUrl: "/watch?v=" + videoInfo.url,
+					duration: videoInfo.duration,
+					autoplay: videoInfo.autoplay,
+					skin: "/vlPlayer/skins/" + videoInfo.skin,
+					adjust: videoInfo.adjust,
+					btcolor: videoInfo.btcolor,
+					bgcolor: videoInfo.bgcolor,
+					start: videoInfo.start
+				});
+				$(window).on("hashchange", function() { vlp.play(); vlp.seek(getTimeHash()); });
+			</script>
+		</div>
+			{%else%}
+		<div id="vlplayer"></div>
+		<script>
+			var modernPlayer = new ModernPlayer({
+				instance: jwplayer("vlplayer"),
+				duration: videoInfo.duration,
+				videoUrl: "/watch?v=" + videoInfo.url,
+				src: videoInfo.src,
+				hdsrc: {{video.hd == 1 ? "videoInfo.hdsrc" : "null"}},
+				startinhd: {{start_hd ? "true" : "false"}},
+				preview: videoInfo.img,
+				autoplay: videoInfo.autoplay,
+				start: videoInfo.start
+			});
+			window.addEventListener("hashchange", function() { modernPlayer.seek(getTimeHash()); });
+		</script>
+				{%if custom%}
+		<style>
+			.jw-button-color { color: {{custom[0]}} !important; }
+			.jw-progress { background: {{custom[1]}} !important; }
+		</style>
+				{%endif%}
+			{%endif%}
+		{%elseif status == 1%}
+		<video width="320" height="240" style="width:100%;height:100%" autoplay loop><source src="/img/Untitled.mp4" type="video/mp4"></video>
+		{%else%}
+		<div style="display:table;background:black;width:100%;height:100%;color:white;font-size:17px;font-family:sans-serif">
+			<div style="display:table-cell;text-align:center;vertical-align:middle;">
+				{%if status == 0%}This video is still converting.....
+				{%elseif status == -1%}This video is still uploading...
+				{%elseif status == -2%}This video has failed conversion...
+				{%elseif status == -3%}This video has been deleted for<br>violating our Community Guidelines.
+				{%endif%}
+			</div>
+		</div>
+		{%endif%}
+	{%endif%}
+	</body>
+</html>

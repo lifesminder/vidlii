@@ -1,0 +1,30 @@
+{%extends "nouveau/admin/frame.html"%}
+{%import "nouveau/admin/_m.html" as m%}
+{%block content%}
+    <div class="adm_box"><strong>Find users</strong>
+        <form method="get" class="adm_search">
+            <input type="search" name="q" value="{{q}}" placeholder="Username, display name, e-mail{%if is_admin%}, IP{%endif%}">
+            <select name="f">{%for k, l in {"": "All users", banned: "Banned", partner: "Partners", staff: "Staff", inactive: "Not activated", shadow: "Shadowbanned"}%}<option value="{{k}}"{%if f == k%} selected{%endif%}>{{l}}</option>{%endfor%}</select>
+            <select name="s">{%for k, l in {new: "Newest", old: "Oldest", name: "Username", subs: "Most subscribers", videos: "Most videos", strikes: "Most strikes"}%}<option value="{{k}}"{%if s == k%} selected{%endif%}>{{l}}</option>{%endfor%}</select>
+            <input type="submit" value="Search">
+        </form>
+        <table class="adm"><tr><th>User</th><th>E-mail</th>{%if is_admin%}<th>IP</th>{%endif%}<th>Registered</th><th>Vids</th><th>Subs</th><th>Strikes</th><th>Flags</th><th></th></tr>
+        {%for u in list.items%}<tr>
+            <td><a href="/user/{{u.username}}">{{u.displayname}}</a><br><span class="adm_muted">{{u.username}}</span></td>
+            <td>{{u.email}}</td>{%if is_admin%}<td>{{u["1st_latest_ip"]}}</td>{%endif%}<td>{{u.reg_date}}</td>
+            <td>{{u.videos}}</td><td>{{u.subscribers}}</td><td>{{u.strikes}}</td>
+            <td>{%if u.banned%}<span class="adm_red">banned</span> {%endif%}{%if u.partner%}partner {%endif%}{%if u.is_admin%}admin {%elseif u.is_mod%}mod {%endif%}{%if not u.activated%}inactive{%endif%}</td>
+            <td><a href="/admin/users?u={{u.username}}">Edit</a></td></tr>{%endfor%}</table>
+        {{m.pager(list, "/admin/users?q=" ~ q|url_encode ~ "&f=" ~ f ~ "&s=" ~ s)}}
+    </div>
+    <div class="adm_box" id="apps"><strong>Partner applications</strong>
+        {%if applications|length == 0%}<p class="adm_muted">No pending applications.</p>{%endif%}
+        {%for a in applications%}<div style="margin-bottom:10px;border-bottom:1px solid #e3e3e3;padding-bottom:8px">
+            <b><a href="/admin/users?u={{a.username}}">{{a.displayname}}</a></b> &mdash; {{a.name}}, {{a.birthday}}, {{a.country}} <span class="adm_muted">({{a.date}})</span><br>
+            <b>What:</b> {{a.what}}<br><b>Why:</b> {{a.why}}<br>
+            <form method="post" style="margin-top:4px"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="username" value="{{a.username}}">
+                <button name="accept_partner" value="1" class="adm_btn">Accept</button>
+                <select name="reason">{%for k, l in denials%}<option value="{{k}}">{{l}}</option>{%endfor%}<option value="4">Low quality content</option></select>
+                <button name="deny_partner" value="1" class="adm_btn">Deny</button></form></div>{%endfor%}
+    </div>
+{%endblock%}

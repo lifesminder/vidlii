@@ -1,0 +1,88 @@
+{%extends "nouveau/admin/frame.html"%}
+{%import "nouveau/admin/_m.html" as m%}
+{%block content%}
+    <p><a href="/admin/users">&laquo; All users</a> &middot; <a href="/user/{{u.username}}">View channel</a> &middot; <a href="/admin/comments?by={{u.username}}">Comments ({{ncomments}})</a> &middot; <a href="/admin/videos?q={{u.username}}">All videos</a></p>
+    <div class="adm_cols">
+        <div>
+            <div class="adm_box"><strong>Edit {{u.displayname}}{%if u.banned%} <span class="adm_red">(banned)</span>{%endif%}</strong>
+                <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="username" value="{{u.username}}">
+                <table>
+                    <tr><td>Display name</td><td><input type="text" name="displayname" value="{{u.displayname}}" maxlength="20"></td></tr>
+                    {%if is_admin%}<tr><td>E-mail</td><td><input type="email" name="email" value="{{u.email}}"></td></tr>{%endif%}
+                    <tr><td>Country</td><td><select name="country"><option value=""{%if not u.country%} selected{%endif%}>-</option>{%if u.country and countries[u.country] is not defined%}<option value="{{u.country}}" selected>{{u.country}}</option>{%endif%}{%for code, cname in countries%}<option value="{{code}}"{%if u.country == code%} selected{%endif%}>{{cname}}</option>{%endfor%}</select></td></tr>
+                    <tr><td>Website</td><td><input type="text" name="website" value="{{u.website}}"></td></tr>
+                    <tr><td>About</td><td><textarea name="about" rows="3">{{u.about}}</textarea></td></tr>
+                    <tr><td>Channel title</td><td><input type="text" name="channel_title" value="{{u.channel_title}}"></td></tr>
+                    <tr><td>Channel description</td><td><textarea name="channel_description" rows="3">{{u.channel_description}}</textarea></td></tr>
+                    <tr><td>Channel tags</td><td><input type="text" name="channel_tags" value="{{u.channel_tags}}"></td></tr>
+                    <tr><td>Channel version</td><td><select name="channel_version">{%set layouts = {1: "Channel 1.0", 2: "Channel 2.0", 3: "Cosmic Panda"}%}{%if u.nouveau or u.channel_version == 4%}{%set layouts = layouts + {4: "One Layout"}%}{%endif%}{%for v, name in layouts%}<option value="{{v}}"{%if u.channel_version == v%} selected{%endif%}>{{name}}</option>{%endfor%}</select></td></tr>
+                    <tr><td>Channel type</td><td><input type="number" name="channel_type" value="{{u.channel_type}}" min="0"></td></tr>
+                    {%for k, l in {i_name: "Name", i_occupation: "Occupation", i_schools: "Schools", i_interests: "Interests", i_movies: "Movies", i_music: "Music", i_books: "Books"}%}
+                    <tr><td>{{l}}</td><td><input type="text" name="{{k}}" value="{{u[k]}}"></td></tr>{%endfor%}
+                    <tr><td>Flags</td><td>
+                        <label><input type="checkbox" name="partner" value="1"{%if u.partner%} checked{%endif%}> Partner</label>
+                        <label><input type="checkbox" name="activated" value="1"{%if u.activated%} checked{%endif%}> Activated</label>
+                        <label><input type="checkbox" name="nouveau" value="1"{%if u.nouveau%} checked{%endif%}> Nouveau</label>
+                        {%if is_admin%}<br><label><input type="checkbox" name="is_mod" value="1"{%if u.is_mod%} checked{%endif%}> Moderator</label>
+                        <label><input type="checkbox" name="is_admin" value="1"{%if u.is_admin%} checked{%endif%}{%if u.id == me.id%} disabled{%endif%}> Administrator</label>{%endif%}</td></tr>
+                    {%if is_admin%}{%for k in ["videos", "subscribers", "subscriptions", "friends", "favorites", "channel_views", "video_views", "strikes"]%}
+                    <tr><td>{{k|replace({"_": " "})|capitalize}}</td><td><input type="number" name="{{k}}" value="{{u[k]}}" min="0"></td></tr>{%endfor%}{%endif%}
+                    <tr><td></td><td><button name="save_user" value="1">Save user</button></td></tr>
+                </table></form>
+            </div>
+            <div class="adm_box"><strong>Account info</strong>
+                <table class="adm">
+                    <tr><td>Username</td><td>{{u.username}} (id {{u.id}})</td></tr>
+                    <tr><td>Registered</td><td>{{u.reg_date}}</td></tr><tr><td>Last login</td><td>{{u.last_login}}</td></tr>
+                    {%if is_admin%}<tr><td>IPs</td><td>{{u["1st_latest_ip"]}} / {{u["2nd_latest_ip"]}}</td></tr>{%endif%}
+                    <tr><td>Strikes</td><td>{{u.strikes}}</td></tr>
+                </table>
+            </div>
+        </div>
+        <div>
+            <div class="adm_box"><strong>Moderation</strong>
+                {{m.act(cst, "toggle_ban", u.banned ? "Unban user" : "Ban user", {username: u.username}, "Are you sure?")}}
+                {{m.act(cst, "toggle_shadow", u.shadowbanned ? "Lift shadowban" : "Shadowban", {username: u.username})}}
+                {%if not u.activated%}{{m.act(cst, "activate", "Activate account", {username: u.username})}}{%endif%}
+                {%if u.has_avatar%}{{m.act(cst, "delete_avatar", "Delete avatar", {username: u.username}, "Delete the avatar?")}}{%endif%}
+                {%if u.has_cover%}{{m.act(cst, "delete_background", "Delete background", {username: u.username}, "Delete the background?")}}{%endif%}
+                {{m.act(cst, "delete_videos", "Delete all videos", {username: u.username}, "Delete ALL videos of this user?")}}
+                {{m.act(cst, "delete_comments", "Delete all comments", {username: u.username}, "Delete ALL comments by this user?")}}
+                {%if is_admin%}{{m.act(cst, "kill_sessions", "Close sessions", {username: u.username})}}{%endif%}
+            </div>
+            <div class="adm_box"><strong>Send a strike</strong>
+                <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="username" value="{{u.username}}"><table>
+                    <tr><td>Reason</td><td><select name="strike_reason">{%for r in reasons%}<option value="{{r.id}}">{{r.reason}}</option>{%else%}<option value="">No ban reasons yet</option>{%endfor%}</select>{%if not reasons%}<br><a href="/admin/bans">Add ban reasons first</a>{%endif%}</td></tr>
+                    <tr><td>Note</td><td><textarea name="strike_note" rows="3"></textarea></td></tr>
+                    <tr><td>Video URLs</td><td><input type="text" name="strike_videos" placeholder="Video IDs or links, separated by spaces"></td></tr>
+                    <tr><td></td><td><button name="strike_user" value="1">Send strike</button> <button name="ban_user" value="1" onclick="return confirm('Strike and ban this user?')">Strike &amp; ban</button></td></tr></table></form>
+                {%if strikes|length%}<table class="adm"><tr><th>Issued</th><th>By</th><th>Comment</th><th></th></tr>
+                {%for s in strikes%}<tr><td>{{s.issued_on|date("Y-m-d")}}</td><td>{{s.issued_by}}</td><td>{{s.comment}}</td>
+                    <td>{{m.act(cst, "remove_strike", "Remove", {username: u.username, rid: s.rid}, "Remove this strike?")}}</td></tr>{%endfor%}</table>{%endif%}
+            </div>
+            <div class="adm_box"><strong>Send a message</strong>
+                <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="username" value="{{u.username}}"><table>
+                    <tr><td>Subject</td><td><input type="text" name="subject" maxlength="100"></td></tr>
+                    <tr><td>Message</td><td><textarea name="message" rows="4"></textarea></td></tr>
+                    <tr><td></td><td><button name="send_message" value="1">Send as {{me.username}}</button></td></tr></table></form>
+            </div>
+            <div class="adm_box"><strong>Latest videos</strong>
+                {%for v in videos%}<div><a href="/admin/videos?v={{v.url}}">{{v.title}}</a> <span class="adm_muted">({{v.views}} views{%if v.status == -3%}, struck{%endif%})</span></div>{%else%}<span class="adm_muted">No videos.</span>{%endfor%}
+            </div>
+            {%if is_admin%}
+            <div class="adm_box"><strong>Alts (same IP)</strong>
+                {%for a in alts%}<div><a href="/admin/users?u={{a.username}}">{{a.displayname}}</a> {{a.email}} {{a["1st_latest_ip"]}}{%if a.banned%} <span class="adm_red">banned</span>{%endif%}</div>{%else%}<span class="adm_muted">None found.</span>{%endfor%}
+                {%if alts|length%}<p>{{m.act(cst, "ban_all_alts", "Ban user and all alts", {username: u.username}, "Ban this user and every alt?")}}</p>{%endif%}
+            </div>
+            <div class="adm_box"><strong>Reset password</strong>
+                <form method="post"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="username" value="{{u.username}}">
+                    <input type="text" name="new_password" placeholder="New password" autocomplete="off"> <button name="reset_password" value="1">Set</button></form>
+            </div>
+            <div class="adm_box"><strong class="adm_red">Delete user</strong>
+                <form method="post" onsubmit="return confirm('This permanently deletes the user and everything they made. Continue?')"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="username" value="{{u.username}}">
+                    <input type="text" name="confirm" placeholder="Type {{u.username}} to confirm" autocomplete="off"> <button name="delete_user" value="1">Delete permanently</button></form>
+            </div>
+            {%endif%}
+        </div>
+    </div>
+{%endblock%}

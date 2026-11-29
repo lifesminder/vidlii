@@ -1,0 +1,32 @@
+{%extends "nouveau/admin/frame.html"%}
+{%import "nouveau/admin/_m.html" as m%}
+{%block content%}
+    <div class="adm_cols">
+        <div>
+            <div class="adm_box"><strong>Ban reasons</strong>
+                {%for r in reasons%}<form method="post" style="margin-bottom:4px"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="id" value="{{r.id}}">
+                    <input type="text" name="reason" value="{{r.reason}}" style="width:60%"> <button name="edit_reason" value="1" class="adm_btn">Save</button> <button name="delete_reason" value="1" class="adm_btn" onclick="return confirm('Delete this reason?')">Delete</button></form>{%endfor%}
+                <form method="post"><input type="hidden" name="cst" value="{{cst}}"><input type="text" name="reason" placeholder="New reason" style="width:60%"> <button name="add_reason" value="1" class="adm_btn">Add</button></form>
+            </div>
+            <div class="adm_box"><strong>Banned users ({{banned|length}})</strong>
+                {%for b in banned%}<a href="/admin/users?u={{b.username}}">{{b.displayname}}</a>{%if not loop.last%}, {%endif%}{%else%}<span class="adm_muted">Nobody is banned.</span>{%endfor%}
+            </div>
+        </div>
+        <div>
+            <div class="adm_box"><strong>Latest strikes</strong>
+                <table class="adm"><tr><th>User</th><th>By</th><th>Comment</th><th>When</th><th></th></tr>
+                {%for s in strikes%}<tr><td><a href="/admin/users?u={{s.username}}">{{s.username}}</a></td><td>{{s.issued_by}}</td><td>{{s.comment}}</td><td>{{s.issued_on|date("Y-m-d")}}</td>
+                    <td>{{m.act(cst, "remove_strike", "Remove", {rid: s.rid}, "Remove this strike?")}}</td></tr>{%endfor%}</table>
+            </div>
+            {%if is_admin%}
+            <div class="adm_box"><strong>Banned IP ranges</strong>
+                {%for r in ranges%}<div>{{r.ip_range}} {{m.act(cst, "delete_range", "Unban", {id: r.bid})}}</div>{%else%}<span class="adm_muted">No IP bans.</span>{%endfor%}
+                <form method="post" style="margin-top:6px"><input type="hidden" name="cst" value="{{cst}}"><input type="text" name="ip_range" placeholder="IP or range, e.g. 203.0.113.%"> <button name="add_range" value="1" class="adm_btn">Ban</button></form>
+            </div>
+            <div class="adm_box"><strong>Rate-limited clients</strong> {{m.act(cst, "clear_badboys", "Clear list", {})}}
+                <table class="adm">{%for b in badboys%}<tr><td>{{b.ip}}</td><td>{{b.username}}</td><td>{{b.submit_date}}</td></tr>{%endfor%}</table>
+            </div>
+            {%endif%}
+        </div>
+    </div>
+{%endblock%}

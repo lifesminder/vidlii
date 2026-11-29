@@ -51,12 +51,12 @@
             $this->conn = $conn;
             $this->prepare();
             $this->sync();
+            $this->seed();
             $this->baseline();
         }
 
         // Creates the table which remembers what has been applied
         private function prepare() {
-            $this->conn->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\AbstractMySQLPlatform ? $this->relaxDates() : date_default_timezone_set("UTC");
             $manager = $this->conn->createSchemaManager();
             if(!$manager->tablesExist(["migrations"])) {
                 $table = \Doctrine\DBAL\Schema\Table::editor()
@@ -69,13 +69,6 @@
                     ->create();
                 $manager->createTable($table);
             }
-        }
-
-        // The original schema has zero dates ('0000-00-00') as defaults, which MySQL 8 refuses by default.
-        // They're only allowed for this session, so existing data and defaults stay as they were.
-        private function relaxDates() {
-            $modes = array_filter(explode(",", (string)$this->conn->fetchOne("SELECT @@SESSION.sql_mode")), fn($mode) => !in_array($mode, ["NO_ZERO_DATE", "NO_ZERO_IN_DATE"]));
-            $this->conn->executeStatement("SET SESSION sql_mode = ".$this->conn->quote(implode(",", $modes)));
         }
 
         private function files(): array {
@@ -169,8 +162,21 @@
             return implode("", $parts);
         }
 
+        // Puts the default rows (\VidLii\Schema::DEFAULTS) into tables which are still empty
+        private function seed() {
+            foreach(\VidLii\Schema::DEFAULTS as $table => $rows) {
+                if((int)$this->conn->fetchOne("SELECT COUNT(*) FROM ".$this->conn->quoteSingleIdentifier($table)) > 0) continue;
+                foreach($rows as $row) {
+                    $row += ["visible" => 1, "published" => date("Y-m-d H:i:s"), "modified" => date("Y-m-d H:i:s")];
+                    $this->conn->insert($table, array_combine(array_map(fn($column) => $this->conn->quoteSingleIdentifier($column), array_keys($row)), $row));
+                }
+                echo "[seed] $table: ".count($rows)." default row(s)\n";
+            }
+        }
+
         private function up(int $limit = 0) {
             $this->sync();
+            $this->seed();
             $pending = $this->pending();
             if($limit > 0) $pending = array_slice($pending, 0, $limit);
             if(count($pending) == 0) {

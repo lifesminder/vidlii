@@ -2,6 +2,42 @@
 
 {% block body %}
     <ul id="browse-items-primary">
+        {%if owner%}
+        <li class="branded-page-box c4-module-is-editable" id="c4-home-config-box">
+            <style>
+                #c4-home-config { display: none; padding: 12px 20px; }
+                #c4-home-config.c4-open { display: block; }
+                #c4-home-config h3 { margin: 12px 0 6px; font-size: 13px; }
+                #c4-home-config label { display: block; padding: 3px 0; cursor: pointer; }
+                #c4-home-config .c4-home-actions { margin-top: 12px; }
+                #c4-home-config-open { margin: 10px 20px; }
+            </style>
+            <button type="button" id="c4-home-config-open" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default yt-uix-button-has-icon" onclick="document.getElementById('c4-home-config').className='c4-open';this.style.display='none'">
+                <span class="yt-uix-button-icon-wrapper"><span class="c4-editor-edit"></span></span>
+                <span class="yt-uix-button-content">Customize the layout of your channel</span>
+            </button>
+            <form method="post" action="{{request_url}}" id="c4-home-config">
+                <input type="hidden" name="cst" value="{{cst}}">
+                <h3>Home page</h3>
+                <label><input type="checkbox" name="c_featured"{%if profile.c_featured == 1%} checked{%endif%}> Show your latest upload as the featured video</label>
+                <label><input type="checkbox" name="c_videos"{%if profile.c_videos == 1%} checked{%endif%}> Show the Uploads section</label>
+                <label><input type="checkbox" name="c_featured_channels"{%if profile.c_featured_channels == 1%} checked{%endif%}> Show Featured Channels beside the page</label>
+                <h3>Tabs</h3>
+                <label><input type="checkbox" name="c_favorites"{%if profile.c_favorites == 1%} checked{%endif%}> Show your favorite videos</label>
+                <label><input type="checkbox" name="c_subscription"{%if profile.c_subscription == 1%} checked{%endif%}> Show your subscriptions in Channels</label>
+                <label><input type="checkbox" name="c_recent"{%if profile.c_recent == 1%} checked{%endif%}> Show the Community tab (your posts)</label>
+                <label><input type="checkbox" name="c_comments"{%if profile.c_comments == 1%} checked{%endif%}> Show the Discussion tab (channel comments)</label>
+                <h3>About</h3>
+                <label><input type="checkbox" name="a_last"{%if profile.a_last == 1%} checked{%endif%}> Show when you were last online</label>
+                <label><input type="checkbox" name="a_age"{%if profile.a_age == 1%} checked{%endif%}> Show your age</label>
+                <label><input type="checkbox" name="a_country"{%if profile.a_country == 1%} checked{%endif%}> Show your country</label>
+                <div class="c4-home-actions">
+                    <button type="submit" name="save_home" class="yt-uix-button yt-uix-button-size-default yt-uix-button-primary"><span class="yt-uix-button-content">Save</span></button>
+                    <button type="button" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default" onclick="window.location.reload()"><span class="yt-uix-button-content">Cancel</span></button>
+                </div>
+            </form>
+        </li>
+        {%endif%}
         {%if profile.c_featured == 1 and featured_video is defined%}
         <li>
             <div class="video-player-view-component branded-page-box">
@@ -39,7 +75,7 @@
             </div>
         </li>
         {%endif%}
-        {%if videos.count > 0%}
+        {%if videos.count > 0 and profile.c_videos == 1%}
         <li class="feed-item-container yt-section-hover-container browse-list-item-container branded-page-box vve-check">
             <div class="feed-item-dismissable">
                 <div class="feed-item-main feed-item-no-author">
@@ -106,7 +142,7 @@
                 </div>
             </div>
         </li>
-        {%else%}
+        {%elseif not (profile.c_featured == 1 and featured_video is defined)%}
         <p class="display-message">
             This profile has nothing to show.
         </p>

@@ -1,0 +1,118 @@
+{%extends "nouveau/admin/frame.html"%}
+{%import "nouveau/admin/_m.html" as m%}
+{%block content%}
+    <div class="adm_tabs">{%for k, l in tabs%}<a href="/admin/settings?tab={{k}}"{%if tab == k%} class="sel"{%endif%}>{{l}}</a>{%endfor%}</div>
+
+    {%if tab == "general"%}
+    <div class="adm_cols">
+        <div>
+            <div class="adm_box"><strong>Site switches</strong>
+                <form method="post"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="tab" value="general">
+                    {%for k, l in {signup: "Sign up", login: "Sign in", uploader: "Uploader", videos: "Videos / watch pages", channels: "Channel pages"}%}
+                    <div><label><input type="checkbox" name="{{k}}" value="1"{%if s[k] is not defined or s[k] == "1"%} checked{%endif%}> {{l}} enabled</label></div>{%endfor%}
+                    <p><button name="save_pages" value="1">Save</button></p></form>
+            </div>
+            <div class="adm_box"><strong>Site details</strong>
+                <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="tab" value="general"><table>
+                    <tr><td>Title</td><td><input type="text" name="title" value="{{o.title}}"></td></tr>
+                    <tr><td>Slogan</td><td><input type="text" name="slogan" value="{{o.slogan}}"></td></tr>
+                    <tr><td></td><td><button name="save_site" value="1">Save</button></td></tr></table></form>
+            </div>
+        </div>
+        <div>
+            <div class="adm_box"><strong>Logo</strong>
+                <form method="post" enctype="multipart/form-data"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="tab" value="general">
+                    <label><input type="radio" name="logo" value="0"{%if (s.logo ?? "0") == "0"%} checked{%endif%}> Default</label>
+                    <label><input type="radio" name="logo" value="1"{%if (s.logo ?? "0") != "0"%} checked{%endif%}> Custom</label>
+                    {%if (s.logo ?? "0") != "0"%}<br><img src="/img/{{s.logo}}.png" width="250" alt="">{%endif%}
+                    <br><input type="file" name="logo_file" accept="image/*"> <button name="save_logo" value="1">Save</button></form>
+            </div>
+            <div class="adm_box"><strong>Top message</strong>
+                <form method="post"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="tab" value="general"><textarea name="top_message" rows="3" style="width:100%;box-sizing:border-box">{{s.top_text}}</textarea><p><button name="save_text" value="1">Save</button></p></form>
+            </div>
+            <p class="adm_muted">Guidelines, terms and the help articles now live under <a href="/admin/pages">Pages</a>.</p>
+        </div>
+    </div>
+
+    {%elseif tab == "mail"%}
+    <div class="adm_box"><strong>Mail server (SMTP)</strong>
+        <p class="adm_muted">Credentials for the upcoming mailing facility (activation, password recovery, notifications). Nothing is sent yet.</p>
+        <form method="post" class="adm_form" autocomplete="off"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="tab" value="mail"><table>
+            <tr><td>Enabled</td><td><label><input type="checkbox" name="mail_enabled" value="1"{%if mail.enabled == "1"%} checked{%endif%}> Send e-mails</label></td></tr>
+            <tr><td>Host</td><td><input type="text" name="mail_host" value="{{mail.host}}" placeholder="smtp.example.com"></td></tr>
+            <tr><td>Port</td><td><input type="number" name="mail_port" value="{{mail.port ?: 587}}" min="1" max="65535"></td></tr>
+            <tr><td>Security</td><td><select name="mail_security">{%for k, l in {tls: "STARTTLS (usually port 587)", ssl: "SSL/TLS (usually port 465)", none: "None (usually port 25)"}%}<option value="{{k}}"{%if (mail.security ?: "tls") == k%} selected{%endif%}>{{l}}</option>{%endfor%}</select></td></tr>
+            <tr><td>Username</td><td><input type="text" name="mail_username" value="{{mail.username}}" autocomplete="off"></td></tr>
+            <tr><td>Password</td><td><input type="password" name="mail_password" placeholder="{{mail.password_set ? "(unchanged)" : "not set"}}" autocomplete="new-password" style="width:100%;box-sizing:border-box;padding:4px 6px">
+                {%if mail.password_set%}<label><input type="checkbox" name="clear_password" value="1"> Remove the saved password</label>{%endif%}</td></tr>
+            <tr><td>Sender address</td><td><input type="text" name="mail_from" value="{{mail.from}}" placeholder="noreply@example.com"></td></tr>
+            <tr><td>Sender name</td><td><input type="text" name="mail_from_name" value="{{mail.from_name}}" placeholder="VidLii"></td></tr>
+            <tr><td></td><td><button name="save_mail" value="1">Save</button> <button name="test_mail" value="1">Test connection</button></td></tr>
+        </table></form>
+        <p class="adm_muted">The password is stored in the settings table in plain text, because the server needs it to log in.</p>
+    </div>
+
+    {%elseif tab == "cron"%}
+    {%if cron_missing%}
+        <div class="adm_box"><strong>Cron manager</strong><p>The <code>cron_jobs</code> table doesn't exist yet. Run <code>php bin/vidlii migrate</code> in the project folder, then reload this page.</p></div>
+    {%else%}
+    <div class="adm_cols">
+        <div>
+            <div class="adm_box"><strong>Requirements</strong>
+                <table class="adm">
+                    <tr><td>System</td><td>{{env.os}} &middot; {{env.scheduler}}</td></tr>
+                    <tr><td>exec()</td><td class="{{env.exec ? "adm_ok" : "adm_bad"}}">{{env.exec ? "available" : "disabled in php.ini"}}</td></tr>
+                    <tr><td>Scheduler</td><td class="{{env.scheduler_ok ? "adm_ok" : "adm_bad"}}">{{env.scheduler_ok ? "available" : "not found"}}</td></tr>
+                    <tr><td>PHP binary</td><td class="{{env.php_ok ? "adm_ok" : "adm_bad"}}">{{env.php}} {{env.php_ok ? "" : "(not found)"}}</td></tr>
+                    <tr><td>Converter command</td><td class="{{env.convert_ok ? "adm_ok" : "adm_bad"}}">{{env.convert_ok ? "present" : "missing (bin/vidlii, src/cli/Convert.php)"}}</td></tr>
+                    <tr><td>{{env.ffmpeg}}</td><td class="{{env.ffmpeg_ok ? "adm_ok" : "adm_bad"}}">{{env.ffmpeg_ok ? "present" : "missing - put the binary there"}}</td></tr>
+                    <tr><td>{{env.ffprobe}}</td><td class="{{env.ffprobe_ok ? "adm_ok" : "adm_bad"}}">{{env.ffprobe_ok ? "present" : "missing - put the binary there"}}</td></tr>
+                </table>
+                <form method="post" class="adm_search" style="margin-top:8px"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="tab" value="cron">
+                    <input type="text" name="cron_php" value="{{env.php_saved}}" placeholder="PHP CLI path (blank = {{env.php}})"> <button name="save_cron_php" value="1" class="adm_btn">Save PHP path</button></form>
+                <p class="adm_muted">Use the CLI binary (php, not php-fpm or php-cgi). In commands, <code>{php}</code> and <code>{root}</code> are replaced with the PHP path and the site folder.</p>
+            </div>
+            <div class="adm_box"><strong>{{job ? "Edit job" : "Add job"}}</strong>
+                <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="tab" value="cron">{%if job%}<input type="hidden" name="id" value="{{job.id}}">{%endif%}<table>
+                    <tr><td>Name</td><td><input type="text" name="name" value="{{job.name}}" maxlength="128"></td></tr>
+                    <tr><td>Schedule</td><td><input type="text" name="schedule" value="{{job.schedule ?: "* * * * *"}}" placeholder="min hour day month weekday"></td></tr>
+                    <tr><td>Command</td><td><input type="text" name="command" value="{{job.command}}" placeholder="{php} {root}/bin/vidlii convert"></td></tr>
+                    <tr><td></td><td><label><input type="checkbox" name="enabled" value="1"{%if not job or job.enabled%} checked{%endif%}> Enabled</label></td></tr>
+                    <tr><td></td><td><button name="cron_save" value="1">Save job</button>{%if job%} <a href="/admin/settings?tab=cron">Cancel</a>{%endif%}</td></tr></table></form>
+                {%if env.windows%}<p class="adm_muted">Task Scheduler supports: <code>*/N * * * *</code> (every N minutes), <code>M */N * * *</code> (every N hours) and <code>M H * * *</code> (daily).</p>{%endif%}
+            </div>
+        </div>
+        <div>
+            <div class="adm_box"><strong>Jobs</strong>
+                {%if jobs|length == 0%}
+                    <p class="adm_muted">No jobs yet. The converter picks up uploaded videos and turns them into playable files.</p>
+                    {{m.act(cst, "cron_preset", "Add the video converter job", {tab: "cron"})}}
+                {%endif%}
+                {%for j in jobs%}<div style="border-bottom:1px solid #e3e3e3;padding:6px 0">
+                    <b>{{j.name}}</b> {%if not j.enabled%}<span class="adm_muted">(disabled)</span>{%endif%}{%if env.windows and not j.win%} <span class="adm_bad">(schedule unsupported on Windows)</span>{%endif%}<br>
+                    <code>{{j.schedule}}</code> <code>{{j.command}}</code><br>
+                    <span class="adm_muted">{%if j.last_run%}Started manually {{j.last_run|date("Y-m-d H:i")}}. {%endif%}{%if j.log_time%}Log updated {{j.log_time}}.{%endif%}</span><br>
+                    {{m.act(cst, "cron_run", "Run now", {tab: "cron", id: j.id})}}
+                    {{m.act(cst, "cron_toggle", j.enabled ? "Disable" : "Enable", {tab: "cron", id: j.id})}}
+                    <a href="/admin/settings?tab=cron&job={{j.id}}">Edit</a>
+                    {{m.act(cst, "cron_delete", "Delete", {tab: "cron", id: j.id}, "Delete this job?")}}
+                    {%if j.log%}<div class="adm_log">{{j.log}}</div>{%endif%}
+                </div>{%endfor%}
+                <p style="margin-top:10px">
+                    {{m.act(cst, "cron_install", "Install to system", {tab: "cron"}, "Write all enabled jobs to the " ~ env.scheduler ~ "?")}}
+                    {{m.act(cst, "cron_uninstall", "Remove from system", {tab: "cron"}, "Remove the VidLii jobs from the " ~ env.scheduler ~ "?")}}
+                    {%if not env.windows%}<span class="adm_muted">{{installed ? "Installed in crontab." : "Not installed."}}</span>{%endif%}
+                </p>
+                <p class="adm_muted">Jobs are saved here first; <b>Install to system</b> writes them to the {{env.scheduler}}. {%if not env.windows%}Only the section marked VIDLII in the crontab is touched. Output goes to <code>usfi/logs/cron_ID.log</code>.{%endif%}</p>
+            </div>
+        </div>
+    </div>
+    {%endif%}
+
+    {%else%}
+    <div class="adm_box"><strong>Maintenance</strong>
+        <p class="adm_muted">Recalculates cached counters from the underlying tables.</p>
+        {%for k, l in tools%}<div style="margin-bottom:5px">{{m.act(cst, "job_" ~ k, l, {tab: "tools"}, "Run: " ~ l ~ "?")}}</div>{%endfor%}
+    </div>
+    {%endif%}
+{%endblock%}

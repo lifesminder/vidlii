@@ -1,0 +1,59 @@
+{%extends "base.html"%}
+
+{%block title%}{{title}} - {{config.title}}{%endblock%}
+
+{%block body%}
+    <div class="vc_l">
+        <div class="vc_cats">
+            <div>Categories</div>
+            <ul>
+                {%for i, cat in categories%}
+                    {%if category != i%}
+                        <li><a href="/special_videos?c={{i}}&t={{order}}">{{cat}}</a></li>
+                    {%else%}
+                        <li style="font-weight:bold;cursor:default">{{cat}}</li>
+                    {%endif%}
+                {%endfor%}
+            </ul>
+        </div>
+    </div>
+    <div class="vc_r">
+        <div class="vc_hd">
+            <ul>
+                {%for value, item in filters%}{%if value != order%}<li><a href="/special_videos?c={{category}}&t={{value}}">{{item}}</a></li>{%else%}<li id="vc_selec">{{item}}</li>{%endif%}{%endfor%}
+            </ul>
+        </div>
+        <div style="background:white;z-index:10;height:20px;width:600px;position:absolute"></div>
+        <div class="vc_nav">
+            <div style="float:left">
+                {%if category == 0%}in <strong>All Categories</strong>{%else%}in <strong>{{categories[category]}}</strong>{%endif%}
+            </div>
+        </div>
+        {%if videos%}
+        <div class="v_v_bx" id="vc_videos">
+            {%for video in videos%}
+                <div>
+                    <div class="th">
+                        <div class="th_t">{{secondsToTime(video.length)}}</div>
+                        <a href="/watch?v={{video.url}}"><img class="vid_th" src="/vi/{{video.url}}/default.jpg" alt="{{video.title}}" title="{{video.title}}" width="176" height="107"></a>
+                    </div>
+                    <a href="/watch?v={{video.url}}" class="ba">{{video.title}}</a>
+                    <div class="vw s">{{video.views|number_format}} views</div>
+                    <a href="/user/{{video.displayname}}" class="ch_l s">{{video.displayname}}</a>
+                    <div class="s_r">{{ratings(video, 14, 13)}}</div>
+                </div>
+            {%endfor%}
+        </div>
+        {%if pagination.total > 1%}
+        <div class="vc_pagination">
+            {%for page in 1..pagination.total%}
+            {%if page == pagination.current%}<span class="h_yes">{{page}}</span>{%else%}<a href="/special_videos?c={{category}}&t={{order}}&p={{page}}">{{page}}</a>{%endif%}
+            {%endfor%}
+        </div>
+        {%endif%}
+        {%else%}
+            <div style="text-align: center; font-size: 20px; margin-top: 146px; color: #616161">No Videos found</div>
+        {%endif%}
+    </div>
+    <div class="cl"></div>
+{%endblock%}

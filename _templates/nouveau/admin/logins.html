@@ -1,0 +1,9 @@
+{%extends "nouveau/admin/frame.html"%}
+{%import "nouveau/admin/_m.html" as m%}
+{%block content%}
+    <div class="adm_box"><strong>Failed logins</strong> {%if is_admin%}{{m.act(cst, "clear_logins", "Clear all", {}, "Clear the whole list?")}}{%endif%}
+        <table class="adm"><tr><th>Who</th><th>Tried channel</th><th>When</th></tr>
+        {%for l in list.items%}<tr><td>{{l.displayname ?: l.ip}}</td><td>{{l.channel}}</td><td>{{l.submit_date}}</td></tr>{%else%}<tr><td colspan="3" class="adm_muted">No failed logins.</td></tr>{%endfor%}</table>
+        {{m.pager(list, "/admin/logins?x=1")}}
+    </div>
+{%endblock%}

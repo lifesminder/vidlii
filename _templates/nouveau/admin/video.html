@@ -1,0 +1,39 @@
+{%extends "nouveau/admin/frame.html"%}
+{%import "nouveau/admin/_m.html" as m%}
+{%block content%}
+    <p><a href="/admin/videos">&laquo; All videos</a> &middot; <a href="/watch?v={{v.url}}">Watch</a> &middot; by <a href="/admin/users?u={{v.uploaded_by}}">{{v.displayname}}</a> &middot; {{ncomments}} comment(s)</p>
+    <div class="adm_cols">
+        <div class="adm_box"><strong>Edit video</strong>
+            <img src="/vi/{{v.url}}/hqresdefault.jpg" width="200" height="112" alt="" style="margin-bottom:6px">
+            <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="url" value="{{v.url}}"><table>
+                <tr><td>Title</td><td><input type="text" name="video_title" value="{{v.title}}" maxlength="101"></td></tr>
+                <tr><td>Description</td><td><textarea name="video_description" rows="5">{{v.description}}</textarea></td></tr>
+                <tr><td>Tags</td><td><input type="text" name="video_tags" value="{{v.tags}}"></td></tr>
+                <tr><td>Category</td><td><select name="video_category">{%for c in 1..15%}<option value="{{c}}"{%if v.category == c%} selected{%endif%}>{{c}}</option>{%endfor%}</select></td></tr>
+                <tr><td>Privacy</td><td><select name="privacy">{%for k, l in {0: "Public", 1: "Unlisted", 2: "Private"}%}<option value="{{k}}"{%if v.privacy == k%} selected{%endif%}>{{l}}</option>{%endfor%}</select></td></tr>
+                <tr><td>Upload date</td><td><input type="text" name="upload_date" value="{{date}}" placeholder="YYYY-MM-DD"></td></tr>
+                <tr><td>Promotion</td><td><label><input type="checkbox" name="featured" value="1"{%if v.featured%} checked{%endif%}> Featured</label> <label><input type="checkbox" name="frontpage" value="1"{%if v.frontpage%} checked{%endif%}> Front page</label></td></tr>
+                {%if is_admin%}
+                    {%for k, l in {views: "Views", displayviews: "Displayed views", watched: "Seconds watched", "1_star": "1 star", "2_star": "2 stars", "3_star": "3 stars", "4_star": "4 stars", "5_star": "5 stars"}%}
+                    <tr><td>{{l}}</td><td><input type="number" name="{{k}}" value="{{v[k]}}" min="0"></td></tr>{%endfor%}
+                {%endif%}
+                <tr><td></td><td><button name="save_video" value="1">Save video</button></td></tr></table></form>
+        </div>
+        <div>
+            <div class="adm_box"><strong>Status</strong>
+                <form method="post"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="url" value="{{v.url}}">
+                    <select name="status">{%for k, l in {0: "0 - Processing", 1: "1 - Hidden", 2: "2 - Live", "-3": "-3 - Struck", "-4": "-4 - Shadowbanned"}%}<option value="{{k}}"{%if v.status == k%} selected{%endif%}>{{l}}</option>{%endfor%}</select>
+                    <button name="set_status" value="1">Change</button></form>
+                <p class="adm_muted">Current status: {{v.status}}</p>
+            </div>
+            <div class="adm_box"><strong>Flags ({{flags|length}})</strong>
+                {%for f in flags%}<div>{{f.by_user}}: {{f.reason == 1 ? "Sexually Explicit Content" : "SPAM/Misleading Content"}} <span class="adm_muted">{{f.submit_on}}</span></div>{%endfor%}
+                {%if flags|length%}{{m.act(cst, "clear_flags", "Clear flags", {url: v.url})}}{%endif%}
+            </div>
+            <div class="adm_box"><strong>Actions</strong>
+                {{m.act(cst, "clear_comments", "Delete all comments", {url: v.url}, "Delete every comment on this video?")}}
+                {{m.act(cst, "delete_video", "Delete video", {url: v.url}, "Delete this video permanently?")}}
+            </div>
+        </div>
+    </div>
+{%endblock%}

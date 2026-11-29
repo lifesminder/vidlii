@@ -1,0 +1,21 @@
+{%extends "nouveau/admin/frame.html"%}
+{%import "nouveau/admin/_m.html" as m%}
+{%block content%}
+    <div class="adm_box"><strong>Find a video</strong>
+        <form method="post" class="adm_search"><input type="hidden" name="cst" value="{{cst}}"><input type="text" name="v" placeholder="Video URL or ID"> <button name="lookup" value="1">Edit</button></form>
+        <form method="get" class="adm_search">
+            <input type="search" name="q" value="{{q}}" placeholder="Title, description, tags or uploader">
+            <select name="f">{%for k, l in {"": "All videos", private: "Not public", struck: "Struck", featured: "Featured", front: "Front page", shadow: "Shadowbanned", banned: "Banned uploader", flagged: "Flagged"}%}<option value="{{k}}"{%if f == k%} selected{%endif%}>{{l}}</option>{%endfor%}</select>
+            <select name="s">{%for k, l in {new: "Newest", old: "Oldest", title: "Title", views: "Views", comments: "Comments"}%}<option value="{{k}}"{%if s == k%} selected{%endif%}>{{l}}</option>{%endfor%}</select>
+            <input type="submit" value="Search">
+        </form>
+        <table class="adm"><tr><th></th><th>Title</th><th>Uploader</th><th>Uploaded</th><th>Views</th><th>Comments</th><th>State</th><th></th></tr>
+        {%for v in list.items%}<tr>
+            <td><a href="/watch?v={{v.url}}"><img src="/vi/{{v.url}}/hqresdefault.jpg" width="80" height="45" alt=""></a></td>
+            <td>{{v.title}}<br><span class="adm_muted">{{v.url}}</span></td><td><a href="/admin/users?u={{v.uploaded_by}}">{{v.uploaded_by}}</a></td><td>{{v.uploaded_on}}</td>
+            <td>{{v.views}}</td><td>{{v.comments}}</td>
+            <td>{%if v.status == -3%}struck {%elseif v.status == -4%}shadow {%endif%}{%if v.privacy != 0%}not public {%endif%}{%if v.featured%}featured {%endif%}{%if v.frontpage%}front{%endif%}</td>
+            <td><a href="/admin/videos?v={{v.url}}">Edit</a></td></tr>{%endfor%}</table>
+        {{m.pager(list, "/admin/videos?q=" ~ q|url_encode ~ "&f=" ~ f ~ "&s=" ~ s)}}
+    </div>
+{%endblock%}

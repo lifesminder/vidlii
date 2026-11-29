@@ -119,14 +119,14 @@
                         {%set channel = channel[0]%}
                         <div class="avatar">
                             <a href="/user/{{channel.username}}">
-                                <img src="/vi/ava/{{channel.username}}.jpg" width="56" height="56" class="avt2" alt="{%if channel.channel_title != ''%}{{channel.channel_title}}{%else%}{{channel.displayname}}{%endif%}">
+                                <img src="/vi/ava/{{channel.username}}.jpg" width="56" height="56" class="avt2" alt="{%if channel.channel_title != ''%}{{urldecode(channel.channel_title)}}{%else%}{{urldecode(channel.displayname)}}{%endif%}">
                             </a>
                         </div>
                         <div class="body">
-                            <a href="/user/{{channel.username}}" style="font-weight:bold;font-size:16px">{%if channel.channel_title != ""%}{{channel.channel_title}}{%else%}{{channel.displayname}}{%endif%}</a>
+                            <a href="/user/{{channel.username}}" style="font-weight:bold;font-size:16px">{%if channel.channel_title != ''%}{{urldecode(channel.channel_title)}}{%else%}{{urldecode(channel.displayname)}}{%endif%}</a>
                             <div class="info">
                                 {%if channel.channel_description != ""%}
-                                <p>{{channel.channel_description|raw}}</p>
+                                <p>{{urldecode(channel.channel_description)|raw}}</p>
                                 {%endif%}
                                 <p>{{channel.video_views}} views · {{channel.subscribers}} subscribers</p>
                             </div>

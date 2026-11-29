@@ -281,19 +281,19 @@
                 <div style="width:39%;float:left;margin-right: 3%">
                     <div style="margin-bottom: 12px">
                         <div class="ch_prv_hl_hd">
-                            {{profile.displayname}}'s Channel
+                            {{urldecode(profile.displayname)}}'s Channel
                         </div>
                         <div class="ch_prv_hl_in">
                             <div style="float:left;margin-right:3px">
                                 <img src="/vi/ava/{{profile.displayname}}.jpg" width="40" height="40" class="avt2 sample_avt" alt="">
                             </div>
                             <div style="float:left">
-                                <div style="font-weight: bold; font-size: 10.5px">{{profile.displayname}}</div>
+                                <div style="font-weight: bold; font-size: 10.5px">{{urldecode(profile.displayname)}}</div>
                                 <div style="font-size: 10px">Joined...</div>
                                 <div style="font-size: 10px">Channel Views...</div>
                             </div>
                             <div class="cl"></div>
-                            <div style="font-size:10px">{%if design.channel_description%}{{design.channel_description|slice(0, 50)}}{%else%}Hey guys, this is my VidLii Channel!{%endif%}</div>
+                            <div style="font-size:10px">{%if design.channel_description%}{{urldecode(design.channel_description)|slice(0, 50)}}{%else%}Hey guys, this is my VidLii Channel!{%endif%}</div>
                         </div>
                     </div>
                     <div style="margin-bottom: 12px" id="c_channels" {%if not design.c_featured_channels%}class="hddn"{%endif%}>
@@ -536,7 +536,7 @@
 
         ajax.addEventListener("load", bg_del_comp_new, false);
 
-        ajax.open("POST", "/ajax/delete_background");
+        ajax.open("POST", "/api/user/delete_background");
         ajax.send(formdata);
     }
 

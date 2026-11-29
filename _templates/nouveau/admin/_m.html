@@ -1,0 +1,18 @@
+{%macro pager(list, url)%}
+    {%if list.pages > 1%}
+        <div class="adm_pager">
+            {%if list.page > 1%}<a href="{{url}}&p={{list.page - 1}}">&laquo; Prev</a>{%endif%}
+            <span>Page {{list.page}} of {{list.pages}} ({{list.total}} total)</span>
+            {%if list.page < list.pages%}<a href="{{url}}&p={{list.page + 1}}">Next &raquo;</a>{%endif%}
+        </div>
+    {%elseif list.total > 0%}<div class="adm_pager"><span>{{list.total}} total</span></div>{%endif%}
+{%endmacro%}
+
+{#- one-button POST form -#}
+{%macro act(cst, name, label, fields, confirm)%}
+    <form method="post" style="display:inline"{%if confirm%} onsubmit="return confirm('{{confirm}}')"{%endif%}>
+        <input type="hidden" name="cst" value="{{cst}}">
+        {%for k, v in fields%}<input type="hidden" name="{{k}}" value="{{v}}">{%endfor%}
+        <button type="submit" name="{{name}}" value="1" class="adm_btn">{{label}}</button>
+    </form>
+{%endmacro%}

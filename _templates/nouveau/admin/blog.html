@@ -1,97 +1,18 @@
-<style>
-    .vid_th {
-        border-radius: 0 !important;
-        border: 0 !important;
-        padding: 0;
-        margin: 0;
-        display: block;
-        transform: scaleY(1.06);
-        position: relative;
-        top: 2px;
-    }
-    table.atable, .atable td,.atable th {
-        border: 1.5px solid #ccc;
-        text-align: left;
-    }
-    table.atable {
-        border-collapse: collapse;
-        width: 100%;
-    }
-    .atable th,.atable td {
-        padding: 5px;
-    }
-</style>
-<div style="font-size: 14px;">
-    {%if post is defined%}
-    <h2>Edit Post</h2>
-    <p>Manage blog post at it's best!</p>
-    <form action="/admin/blog?id={{post.id}}" method="post">
-        <div>
-            <label for="id">ID: </label>
-            <input type="number" name="id" id="id" placeholder="Blog ID" value="{{post.id}}" disabled>
+{%extends "nouveau/admin/frame.html"%}
+{%block content%}
+    {%if mode == "list"%}
+        <div class="adm_box"><strong>Blog posts</strong> <a href="/admin/blog?a=new">+ New post</a>
+            <table class="adm"><tr><th>#</th><th>Title</th><th>Date</th><th></th></tr>
+            {%for p in posts%}<tr><td>{{p.id}}</td><td><a href="/admin/blog?id={{p.id}}">{{p.title}}</a></td><td>{{p.date}}</td><td><a href="/admin/blog?id={{p.id}}">Edit</a></td></tr>{%else%}<tr><td colspan="4" class="adm_muted">No posts yet.</td></tr>{%endfor%}</table>
         </div>
-        <div>
-            <label for="title">Title: </label>
-            <input type="text" name="blog_title" id="title" placeholder="Blog Title" value="{{post.title}}">
-        </div>
-        <div>
-            <label for="content">Article:</label><br>
-            <textarea name="blog_content" id="content" placeholder="Blog Content">{{post.content}}</textarea>
-        </div>
-        <div>
-            <button type="submit" name="blog_edit">Save</button>
-        </div>
-    </form>
-    {%elseif action is defined%}
-    {%if action == "new"%}
-    <h2>New Post</h2>
-    <p>Create a new blog post on the instance</p>
-    <form action="/admin/blog?a=new" method="post">
-        <div>
-            <label for="title">Title: </label>
-            <input type="text" name="blog_title" id="title" placeholder="Blog Title" value="">
-        </div>
-        <div>
-            <label for="content">Article:</label><br>
-            <textarea name="blog_content" id="content" placeholder="Blog Content"></textarea>
-        </div>
-        <div>
-            <button type="submit" name="blog_new">Save</button>
-        </div>
-    </form>
     {%else%}
-    <p>Invalid action</p>
+        <div class="adm_box"><strong>{{mode == "new" ? "New post" : "Edit post"}}</strong>
+            <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}">{%if mode == "edit"%}<input type="hidden" name="id" value="{{post.id}}">{%endif%}
+                <p><input type="text" name="blog_title" value="{{post.title}}" placeholder="Title" style="width:100%"></p>
+                <p><textarea name="blog_content" rows="16" style="width:100%">{{post.content}}</textarea></p>
+                <button name="{{mode == "new" ? "blog_new" : "blog_edit"}}" value="1">{{mode == "new" ? "Publish" : "Save"}}</button>
+                {%if mode == "edit"%}<button name="delete_post" value="1" onclick="return confirm('Delete this post?')">Delete</button>{%endif%}
+                <a href="/admin/blog">Back</a></form>
+        </div>
     {%endif%}
-    {%else%}
-    <h2>Blog</h2>
-    <p>Manage blog articles</p>
-    <a href="/admin/blog?a=new">+ New Article</a>
-    <hr>
-
-    <table style="width: 100%" cellspacing="0" cellpadding="0" class="atable">
-        <thead>
-            <td><strong>ID</strong></td>
-            <td><strong>Title</strong></td>
-            <td><strong>Actions</strong></td>
-        </thead>
-        {%if posts.count > 0%}
-        {%for post in posts.data%}
-        <tr>
-            <td>{{post.id}}</td>
-            <td>{{post.title}}</td>
-            <td>
-                <a href="/admin/blog?id={{post.id}}">Edit</a> |
-                <a href="/admin/blog?id={{post.id}}&delete=1">Delete</a>
-            </td>
-        </tr>
-        {%endfor%}
-        {%else%}
-        <tr>
-            <td>
-                There are nothing written...
-            </td>
-        </tr>
-        {%endif%}
-    </table>
-    {%endif%}
-</div>
+{%endblock%}

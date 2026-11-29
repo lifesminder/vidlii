@@ -1,6 +1,6 @@
 {%extends "base.html"%}
 
-{%block title%}Developers - VidLii{%endblock%}
+{%block title%}Developers - {{config.title}}{%endblock%}
 
 {%block body%}
 <main class="bottom_wrapper">
@@ -22,10 +22,10 @@
         </div>
     </div>
     <div class="vc_r" style="margin-bottom:0">
-        <img src="/img/vidlii.png" style="width:122px;height:52px;float:left;margin-right:8px"><strong>VidLii anywhere, any time</strong>. The VidLii API allows you to integrate VidLii's video content and functionality into your website, software application, or device.
+        <img src="/img/vidlii.png" style="width:122px;height:52px;float:left;margin-right:8px"><strong>{{config.title}} anywhere, any time</strong>. The {{config.title}} API allows you to integrate {{config.title}}'s video content and functionality into your website, software application, or device.
         <div style="clear:both"></div>
         <div style="margin-top: 33px">
-            <img src="/img/chart_api.gif" style="float:left;margin-right:8px"><strong style="font-size:16px">Data API</strong><div style="font-size:14px">The VidLii Data API allows you to <strong>easily</strong> retrieve information of different parts on the website for your own use.</div>
+            <img src="/img/chart_api.gif" style="float:left;margin-right:8px"><strong style="font-size:16px">Data API</strong><div style="font-size:14px">The {{config.title}} Data API allows you to <strong>easily</strong> retrieve information of different parts on the website for your own use.</div>
         </div>
         <div style="clear:both"></div>
         <div class="u_sct" style="border-bottom:1px solid #ccc;padding-bottom:6px;margin-top:15px">
@@ -34,7 +34,7 @@
         </div>
         <div style="display:none">
             <div style="margin-bottom:3px;padding-bottom:3px" id="user_output">
-                Example Call: <b>/api/user?u=</b><input type="text" id="user_argument" value="VidLii" required>
+                Example Call: <b>/api/user?u=</b><input type="text" id="user_argument" value="{{config.title}}" required>
                 <button id="user_runner">Run</button>
             </div>
             <div id="user_output_block"></div>

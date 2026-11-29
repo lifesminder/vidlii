@@ -153,6 +153,8 @@
                 if($seconds < 10) $seconds = "0$seconds";
                 return ($hours > 0) ? "$hours:$minutes:$seconds" : "$minutes:$seconds";
             });
+            $urlEncode = new \Twig\TwigFunction("urlencode", function($url) { return urlencode($url); });
+            $urlDecode = new \Twig\TwigFunction("urldecode", function($url) { return urldecode($url); });
 
             $path = "_templates";
             // Templates are looked up in the active theme first ("nouveau/3/base.html" -> "<theme>/3/base.html"), then in nouveau itself
@@ -179,6 +181,8 @@
             $twig->addFunction($helpArticle);
             $twig->addFunction($secondsToTime);
             $twig->addFunction($ratings);
+            $twig->addFunction($urlEncode);
+            $twig->addFunction($urlDecode);
             $parsedown = new \Parsedown();
 			$fullfile = "$path/$file";
             if($theme != "nouveau" && !file_exists($fullfile)) {

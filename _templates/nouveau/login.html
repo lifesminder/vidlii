@@ -1,22 +1,22 @@
 {%extends "base.html"%}
 
-{%block title%}Sign In - VidLii{%endblock%}
+{%block title%}Sign In - {{config.title}}{%endblock%}
 
 {%block body%}
     <h1 class="pg_hd">Sign In</h1>
     <aside class="lg_l">
-        <div style="font-size:16px;font-weight:bold">Sign in now, and use your VidLii account to:</div>
+        <div style="font-size:16px;font-weight:bold">Sign in now, and use your {{config.title}} account to:</div>
         <table style="margin: 17px 0 0 0" cellpadding="0" cellspacing="0">
             <tr>
                 <td>
-                    <div style="font-size: 16px;">Customize your experience on VidLii</div>
-                    <div style="color:#2f2f2f;padding-bottom:43px">VidLii allows you to personalize your channel and homepage to whatever you want it to look like!</div>
+                    <div style="font-size: 16px;">Customize your experience on {{config.title}}</div>
+                    <div style="color:#2f2f2f;padding-bottom:43px">{{config.title}} allows you to personalize your channel and homepage to whatever you want it to look like!</div>
                 </td>
             </tr>
             <tr>
                 <td>
-                    <div style="font-size: 16px;">Be part of the VidLii community</div>
-                    <div style="color:#2f2f2f;padding-bottom:43px"">Having a VidLii account allows you to interact and be part of the VidLii community in many unique and fun ways!</div>
+                    <div style="font-size: 16px;">Be part of the {{config.title}} community</div>
+                    <div style="color:#2f2f2f;padding-bottom:43px"">Having a {{config.title}} account allows you to interact and be part of the {{config.title}} community in many unique and fun ways!</div>
                 </td>
             </tr>
             <tr>
@@ -31,7 +31,7 @@
         <div class="you_wnt" id="login_box">
             <div>
                 <form action="/login{%if next is defined%}?next={{next}}{%endif%}" method="POST">
-                    <img src="/img/vidlii.png" height="37" width="92" alt="VidLii" title="VidLii - Display Yourself.">
+                    <img src="/img/vidlii.png" height="37" width="92" alt="{{config.title}}" title="{{config.title}} - Display Yourself.">
                     {%if message is defined%}
                     <div style="color:red;text-align: center">{{message}}</div>
                     {%endif%}
@@ -65,7 +65,7 @@
         <div class="you_wnt">
             <div>
                 <strong>No Account?</strong><br>
-                <strong><a href="/signup">Sign Up for a free VidLii Account!</a></strong>
+                <strong><a href="/signup">Sign Up for a free {{config.title}} Account!</a></strong>
             </div>
         </div>
     </section>

@@ -1,0 +1,73 @@
+{# The owner's in-place editor of the featured channels module (pencil, title, channel list, add and remove). Saved by the channel form handler (save_featured_channels). #}
+{% if owner %}
+{% set names = [] %}{% for channel in featured_channels %}{% set names = names|merge([channel.displayname]) %}{% endfor %}
+<style>
+    .c4-editor-edit:before, .c4-editor-plus:before, .c4-module-editor-delete:before { content: ""; display: inline-block; vertical-align: middle; }
+    .c4-banner-edit { position: absolute; top: 8px; right: 8px; z-index: 5; padding: 6px; background: rgba(255,255,255,.85); border-radius: 2px; }
+    #c4-featured-edit-open { margin-left: 8px; vertical-align: middle; }
+    #c4-featured-editor { display: none; font-size: 12px; font-weight: normal; margin: 10px 0; }
+    #c4-featured-editor.c4-open { display: block; }
+    #c4-featured-editor input[type=text] { width: 160px; }
+    #c4-featured-editor li { overflow: hidden; padding: 4px 0; border-bottom: 1px solid #e2e2e2; }
+    #c4-featured-editor li .c4-module-editor-delete { float: right; background: none; border: 0; cursor: pointer; }
+    #c4-featured-editor .c4-featured-actions { margin-top: 8px; }
+</style>
+<button type="button" id="c4-featured-edit-open" class="yt-uix-button yt-uix-button-size-small yt-uix-button-default yt-uix-button-empty yt-uix-button-has-icon c4-visible-on-hover" title="Edit featured channels" aria-label="Edit featured channels">
+    <span class="yt-uix-button-icon-wrapper"><span class="c4-editor-edit"></span></span>
+</button>
+<form method="post" action="{{request_url}}" id="c4-featured-editor" class="c4-module-editor-form">
+    <input type="hidden" name="cst" value="{{cst}}">
+    <input type="hidden" name="featured_channels" id="c4-featured-value" value="{{names|join(',')}}">
+    <input type="text" name="featured_title" class="yt-uix-form-input-text" maxlength="64" placeholder="Featured Channels" value="{{profile.featured_title}}">
+    <ul id="c4-featured-list">
+        {% for name in names %}
+        <li data-name="{{name}}"><span>{{name}}</span><button type="button" class="c4-module-editor-delete" title="Remove" aria-label="Remove {{name}}"></button></li>
+        {% endfor %}
+    </ul>
+    <div class="c4-featured-add">
+        <input type="text" id="c4-featured-name" class="yt-uix-form-input-text" maxlength="64" placeholder="Channel name">
+        <button type="button" id="c4-featured-add" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default yt-uix-button-has-icon" title="Add channel"><span class="yt-uix-button-icon-wrapper"><span class="c4-editor-plus"></span></span></button>
+    </div>
+    <div class="c4-featured-actions">
+        <button type="submit" name="save_featured_channels" class="yt-uix-button yt-uix-button-size-default yt-uix-button-primary"><span class="yt-uix-button-content">Save</span></button>
+        <button type="button" id="c4-featured-cancel" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default"><span class="yt-uix-button-content">Cancel</span></button>
+    </div>
+</form>
+<script>
+(function () {
+    var form = document.getElementById("c4-featured-editor"), open = document.getElementById("c4-featured-edit-open");
+    var list = document.getElementById("c4-featured-list"), value = document.getElementById("c4-featured-value"), name = document.getElementById("c4-featured-name");
+    if (!form || !open) return;
+    function sync() {
+        var names = [];
+        for (var i = 0; i < list.children.length; i++) names.push(list.children[i].getAttribute("data-name"));
+        value.value = names.join(",");
+        return names;
+    }
+    function add(text) {
+        text = text.replace(/^\s+|\s+$/g, "");
+        if (!text) return;
+        var names = sync();
+        if (names.length >= 8) { alert("You can only have up to 8 channels in your featured channels box!"); return; }
+        for (var i = 0; i < names.length; i++) if (names[i].toLowerCase() == text.toLowerCase()) { alert("You have already added this channel to your featured channels"); return; }
+        var item = document.createElement("li"), label = document.createElement("span"), remove = document.createElement("button");
+        item.setAttribute("data-name", text); label.textContent = text;
+        remove.type = "button"; remove.className = "c4-module-editor-delete"; remove.title = "Remove";
+        item.appendChild(label); item.appendChild(remove); list.appendChild(item);
+        name.value = ""; sync();
+    }
+    open.onclick = function () {
+        var heading = open.parentNode;
+        if (heading.parentNode && heading.nextSibling !== form) heading.parentNode.insertBefore(form, heading.nextSibling);
+        form.className += " c4-open"; open.style.display = "none";
+    };
+    document.getElementById("c4-featured-cancel").onclick = function () { window.location.reload(); };
+    document.getElementById("c4-featured-add").onclick = function () { add(name.value); };
+    name.onkeydown = function (e) { if ((e || window.event).keyCode == 13) { add(name.value); return false; } };
+    list.onclick = function (e) {
+        var target = (e || window.event).target || window.event.srcElement;
+        if (target.className.indexOf("c4-module-editor-delete") >= 0) { list.removeChild(target.parentNode); sync(); }
+    };
+})();
+</script>
+{% endif %}

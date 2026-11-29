@@ -82,15 +82,15 @@
     <table cellspacing="6">
         <tr>
             <td align="right"><label for="ch_title">Channel Title:</label></td>
-            <td><input type="text" name="ch_title" id="ch_title" size="40" value="{{profile.channel_title}}" maxlength="80" placeholder="{{profile.displayname}} Channel"></td>
+            <td><input type="text" name="ch_title" id="ch_title" size="40" value="{{urldecode(profile.channel_title)}}" maxlength="80" placeholder="{{profile.displayname}} Channel"></td>
         </tr>
         <tr>
             <td align="right" valign="top"><label for="ch_description">Channel Description:</label></td>
-            <td><textarea maxlength="2500" name="ch_description" cols="50" rows="6" id="ch_description" placeholder="Describe your channel...">{{profile.channel_description}}</textarea></td>
+            <td><textarea maxlength="2500" name="ch_description" cols="50" rows="6" id="ch_description" placeholder="Describe your channel...">{{urldecode(profile.channel_description)}}</textarea></td>
         </tr>
         <tr>
             <td align="right"><label for="ch_tags">Channel Tags:</label></td>
-            <td><input type="text" name="ch_tags" id="ch_tags" size="40" value="{{profile.channel_tags}}" maxlength="256" placeholder="Describe your channel in keywords..."></td>
+            <td><input type="text" name="ch_tags" id="ch_tags" size="40" value="{{urldecode(profile.channel_tags)}}" maxlength="256" placeholder="Describe your channel in keywords..."></td>
         </tr>
         <tr>
             <td align="right"><label for="channel_type">Channel Type:</label></td>
