@@ -1,0 +1,16 @@
+{# Inline subscribe button of a channel in a list of channels (channel: displayname, subscribers, subscribed, own, signed). A click is handled by the script of nouveau/4/base.html. #}
+{% if not channel.own %}
+<span class="yt-uix-button-subscription-container">
+    <button class="yt-uix-button yt-uix-button-size-default yt-uix-button-{% if channel.subscribed %}subscribed{% else %}subscribe{% endif %}-unbranded hover-enabled yt-uix-button-has-icon no-icon-markup yt-uix-subscription-button yt-can-buffer c4-inline-subscribe" type="button" aria-busy="false" aria-live="polite" aria-role="button" data-style-type="unbranded" data-href="#" data-channel="{{channel.displayname}}"{% if not channel.signed %} data-login="1"{% endif %}>
+        <span class="yt-uix-button-content">
+            <span class="subscribe-label" aria-label="Subscribe">Subscribe</span>
+            <span class="subscribed-label" aria-label="Unsubscribe">Subscribed</span>
+            <span class="unsubscribe-label" aria-label="Unsubscribe">Unsubscribe</span>
+        </span>
+    </button>
+    {% if show_count is defined and show_count %}
+    <span class="yt-subscription-button-subscriber-count-unbranded-horizontal yt-uix-tooltip c4-sub-count"{% if channel.subscribers < 1 %} style="display: none;"{% endif %} title="{{channel.subscribers}}" tabindex="0" aria-label="{{channel.subscribers}} subscribers">{{channel.subscribers}}</span>
+    {% endif %}
+    <span class="yt-subscription-button-disabled-mask" title=""></span>
+</span>
+{% endif %}

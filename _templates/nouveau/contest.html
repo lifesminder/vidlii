@@ -1,0 +1,63 @@
+{%extends "base.html"%}
+
+{%block title%}Contest - {{config.title}}{%endblock%}
+
+{%block body%}
+<section class="h_l" id="contest">
+    {%for entry in entries%}
+        <div class="you_wnt">
+            <div class="con_bx">
+                <div style="border-bottom:1px solid #ccc;padding-bottom:4px;margin-bottom:8px">{{entry.votes ?: 0}} Votes{%if can_vote%} | <a href="/ajax/df/upvote?v={{entry.url}}" data-vl-action="contest.vote" data-vl-arg-v="{{entry.url}}" data-vl-done="reload">Upvote</a>{%endif%}</div>
+                <div class="th">
+                    <a href="/watch?v={{entry.url}}"><img class="vid_th" loading="lazy" src="/vi/{{entry.url}}/default.jpg" width="145" height="100"></a>
+                </div>
+                <a href="/watch?v={{entry.url}}" style="font-size:16px;font-weight:bold">{{entry.title}}</a>
+                <div style="margin: 2px 0 0">{{entry.description|length > 333 ? entry.description|slice(0, 333) ~ "..." : entry.description}}</div>
+            </div>
+        </div>
+    {%endfor%}
+</section>
+<aside class="h_r" style="float:right">
+    <div class="you_wnt">
+        <div>
+            <div style="font-weight: bold;font-size:17px;margin:0 0 5px">{{contest.title}}</div>
+            Make a video, upload it, share it<br>
+            Theme: <strong>{{contest.theme}}</strong><br>
+            <img src="{{contest.image}}" width="136" height="88" style="border:3px double dodgerblue;margin: 5px 0 0">
+        </div>
+    </div>
+    <div class="you_wnt">
+        <div>
+            {%if open%}<a href="/upload?c=j" style="font-weight:bold;font-size:17px;padding:5px;display:block">Enter Now!</a>{%else%}<strong style="padding:5px;display:block">This contest is closed</strong>{%endif%}
+        </div>
+    </div>
+    <div class="you_wnt">
+        <div>
+            <strong style="display:block;text-align:center">What can I win?</strong>
+            You can win {{contest.prize}}.
+        </div>
+    </div>
+    {%if featured%}
+    <div class="wdg" style="margin-bottom: 6px">
+        <div style="height:23px;border-bottom:1px solid #ccc"><span>Random Contest Video</span></div>
+        <iframe allowfullscreen src="/embed?v={{featured.url}}&a=0" frameborder="0" width="320" height="240"></iframe>
+    </div>
+    <div style="border:1px solid #ccc;padding:5px;margin-bottom:11px;line-height: 17px">
+        <a href="/watch?v={{featured.url}}" style="font-weight: bold">{{featured.title}}</a><br>
+        <div style="font-size: 12px;margin-top:1px">
+            From: <a href="/user/{{featured.displayname}}">{{featured.displayname}}</a><br>
+            Uploaded On: {{featured.uploaded_on|date("M d, Y")}}
+        </div>
+    </div>
+    {%endif%}
+    {%for w in winners%}
+    <div class="you_wnt">
+        <div style="background:#feb">
+            <div style="border-bottom:1px solid #ccc;padding-bottom:4px">{{w[0]}}</div>
+            <img src="/usfi/thmp/{{w[1]}}.jpg" style="border:3px double dodgerblue;margin: 6px 0 0"><br>
+            <a href="/watch?v={{w[1]}}" style="font-size:16px;font-weight:bold">{{w[2]}}</a>
+        </div>
+    </div>
+    {%endfor%}
+</aside>
+{%endblock%}

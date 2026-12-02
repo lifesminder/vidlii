@@ -75,7 +75,10 @@
                 if ($type >= (empty($profile["is_admin"]) ? 0 : -1) && $type <= 7) {
                     $this->api->db("UPDATE users SET channel_type = :t, channel_title = :title, channel_description = :d, channel_tags = :tags WHERE username = :u", false, ["t" => $type, "title" => $clean("ch_title", 80), "d" => $clean("ch_description", 2600), "tags" => $clean("ch_tags", 270), "u" => $username]);
                     [$message, $colour] = ["Account successfully updated!", "green"];
+                    if (isset($post["cst"]) && $this->api->ranked($profile)) [$message, $colour] = $this->handles($post, $profile);
                 } else $message = "Invalid channel type!";
+            } elseif (isset($post["update_handles"])) {
+                [$message, $colour] = $this->handles($post, $profile);
             } elseif (isset($post["update_avatar"]) || isset($post["delete_avatar"])) {
                 [$message, $colour] = $this->avatar($post, $files, $username);
             } elseif (isset($post["Apply_Filter"])) {
@@ -84,10 +87,28 @@
 
             if ($message != "") $this->profile(true);
             $profile = $this->profile();
+            $ranked = $this->api->ranked($profile);
             return ["nouveau/account/channel_setup.html", $this->frame("channel_setup", "Channel Setup", $message, $colour) + [
+                "can_handle" => $ranked,
+                "handles" => $ranked ? ($this->api->db("SELECT alias, alias_type, featured FROM user_handles WHERE user_id = :id AND alias_type > 0 ORDER BY alias_type DESC, alias ASC", true, ["id" => $profile["id"]])["data"] ?? []) : [],
                 "has_avatar" => !empty($profile["avatar"]),
                 "can_edit_channel" => !in_array((int)$profile["channel_version"], [2, 3])
             ]];
+        }
+
+        /* Own /c/ and @ handles of partners, moderators and administrators (user_handles, alias_type 1 and 2), saved together with the channel settings when scripts are off
+           (the page normally manages them live through /api/channel/handle_*): remove_handles[] = "type:alias", handle_type + handle = a new one, address = "type:alias" ("" = display name) */
+        private function handles(array $post, array $profile): array {
+            if (!$this->valid($post)) return ["The form has expired, please try again.", "red"];
+            if (!$this->api->ranked($profile)) return ["Only partners, moderators and administrators can have handles.", "red"];
+            $split = function($value) { $part = explode(":", (string)$value, 2); return [(int)$part[0], (string)($part[1] ?? "")]; };
+            foreach ((array)($post["remove_handles"] ?? []) as $value) $this->api->handleRemove($profile, ...$split($value));
+            if (trim((string)($post["handle"] ?? "")) !== "") {
+                $added = $this->api->handleAdd($profile, (int)($post["handle_type"] ?? 0), (string)$post["handle"]);
+                if (!$added["ok"]) return [$added["message"], "red"];
+            }
+            if (array_key_exists("address", $post)) $this->api->handleAddress($profile, ...$split($post["address"]));
+            return ["Account successfully updated!", "green"];
         }
 
         private function avatar(array $post, array $files, string $username): array {
@@ -381,12 +402,14 @@
             if (!ctype_alnum($name) || strlen($name) > 20 || $name === "0") return ["The username you've provided is invalid!", "red"];
             if ($name == $profile["displayname"]) return ["You're using this username at the moment!", "red"];
 
-            $taken = fn($table) => ($this->api->db("SELECT username FROM $table WHERE displayname = :n", false, ["n" => $name])["data"]["username"] ?? $profile["username"]) != $profile["username"];
-            if ($taken("users") || $taken("users_oldnames")) return ["The user $name already exists!", "red"];
+            $taken = ($this->api->db("SELECT username FROM users WHERE displayname = :n", false, ["n" => $name])["data"]["username"] ?? $profile["username"]) != $profile["username"]
+                || ($this->api->db("SELECT user_id FROM user_handles WHERE alias = :n AND alias_type = -1 AND user_id <> :id", false, ["n" => $name, "id" => $profile["id"]])["count"] ?? 0) > 0;
+            if ($taken) return ["The user $name already exists!", "red"];
 
-            if ($this->api->db("SELECT username FROM users_oldnames WHERE displayname = :d", false, ["d" => $profile["displayname"]])["count"] == 0) {
-                $this->api->db("INSERT INTO users_oldnames (displayname, username) VALUES (:d, :u)", false, ["d" => $profile["displayname"], "u" => $profile["username"]]);
+            if ($this->api->db("SELECT user_id FROM user_handles WHERE alias = :d AND alias_type = -1 AND user_id = :id", false, ["d" => $profile["displayname"], "id" => $profile["id"]])["count"] == 0) {
+                $this->api->db("INSERT INTO user_handles (alias, alias_type, user_id, featured) VALUES (:d, -1, :id, 0)", false, ["d" => $profile["displayname"], "id" => $profile["id"]]);
             }
+            $this->api->db("DELETE FROM user_handles WHERE alias = :n AND alias_type = -1 AND user_id = :id", false, ["n" => $name, "id" => $profile["id"]]);
             $this->api->db("UPDATE users SET displayname = :d, last_username_update = :t WHERE id = :id", false, ["d" => $name, "t" => time(), "id" => $profile["id"]]);
             return ["Your username has been successfully changed to $name!", "green"];
         }
@@ -467,7 +490,7 @@
             if (($row["count"] ?? 0) == 1) {
                 $this->api->db("DELETE FROM activations WHERE username = :u", false, ["u" => $me]);
                 $this->api->db("UPDATE users SET activated = 1 WHERE username = :u", false, ["u" => $me]);
-                return ["redirect", ["to" => "/index?m=cr"]];
+                return ["redirect", ["to" => "/?m=cr"]];
             }
             return ["redirect", ["to" => "/", "notice" => "This activation code isn't valid!", "colour" => "red"]];
         }

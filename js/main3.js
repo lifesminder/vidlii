@@ -479,7 +479,7 @@ function delete_background() {
     }
     formdata.append("bg", "ar");
     ajax.addEventListener("load", bg_del_comp, !1);
-    ajax.open("POST", "/api/user/delete_background");
+    ajax.open("POST", "/ajax/delete_background");
     ajax.send(formdata)
 }
 
@@ -488,17 +488,23 @@ function bg_del_comp() {
     _("bg_delete").style.display = "none"
 }
 
-$(".sub_button").click(function() {
-    var user = $(".sub_button").attr("user");
-    fetch(`/api/user/subscribe?to=${user}`).then(resp => { return resp.json() }).then(data => {
+/* Subscribe buttons of the channel pages (".sub_button", user = the channel): delegated, as the script is loaded before the buttons exist */
+$(document).on("click", ".sub_button", function(e) {
+    e.preventDefault();
+    var button = $(this), user = button.attr("user");
+    if (!user || button.data("busy")) return;
+    button.data("busy", true);
+    fetch(`/api/user/subscribe?to=${encodeURIComponent(user)}`, {credentials: "same-origin"}).then(resp => { return resp.json() }).then(data => {
+        button.data("busy", false);
         if(data.status == 1) {
-            if(data.message == "Unsubscribed successfully") {
-                $(".sub_button").text("Subscribe");
-            } else {
-                $(".sub_button").text("Unsubscribe");
-            }
-        } else alert(data.message);
-    });
+            var label = data.message.indexOf("Unsub") === 0 ? "Subscribe" : "Unsubscribe";
+            $(".sub_button").filter(function() { return $(this).attr("user") == user; }).each(function() {
+                var span = $(this).children("span").first();
+                (span.length ? span : $(this)).text(label);
+            });
+        } else if(data.message.indexOf("must log in") >= 0) window.location.href = "/login?next=" + encodeURIComponent(window.location.pathname);
+        else alert(data.message);
+    }).catch(() => { button.data("busy", false); });
 });
 
 function user_exists(user) {

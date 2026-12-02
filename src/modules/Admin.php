@@ -9,9 +9,9 @@
         private const PER = 25;
         private const PAGES = [
             "dashboard" => "Dashboard", "charts" => "Charts", "users" => "Users", "videos" => "Videos", "comments" => "Comments",
-            "content" => "Content", "blog" => "Blog", "pages" => "Pages", "bans" => "Bans & Strikes", "logins" => "Logins", "settings" => "Settings",
+            "content" => "Content", "blog" => "Blog", "pages" => "Pages", "contests" => "Contest & Election", "bans" => "Bans & Strikes", "logins" => "Logins", "settings" => "Settings",
         ];
-        private const ADMIN_ONLY = ["charts", "settings", "pages"];
+        private const ADMIN_ONLY = ["charts", "settings", "pages", "contests"];
         private const DENY = [
             1 => "You have uploaded copyrighted content which does not count as fair use!",
             2 => "Not being active enough or not having been a member for long!",
@@ -88,7 +88,7 @@
 
         /* ---------- entry ---------- */
         public function show(string $page, array $get, array $post = [], array $files = [], array $countries = []): array {
-            $this->countries = $countries;
+            $this->countries = $countries ?: $this->api->countries();
             if (!$this->staff()) return ["redirect", ["to" => ($this->user["id"] ?? -1) > 0 ? "/" : "/login"]];
             if ($page === "" || $page === "login") return $this->go("/admin/dashboard", "", "green");
             if ($page === "tools") return $this->go("/admin/settings?tab=tools", "", "green");
@@ -106,6 +106,7 @@
             return ["nouveau/admin/".$args[0].".html", $args[1] + [
                 "admin_page" => $page, "pages" => $this->navigation(), "cst" => $this->token(), "is_admin" => $this->admin(), "get" => $get,
                 "title" => self::PAGES[$page], "me" => $this->user, "countries" => $this->countries,
+                "categories" => $this->api->categories(), "channel_types" => $this->api->channels(),
             ]];
         }
 
@@ -199,6 +200,7 @@
             return ["user", [
                 "u" => $u, "alts" => $alts, "reasons" => $this->rows("SELECT id, reason FROM ban_reasons ORDER BY id ASC"),
                 "strikes" => $this->rows("SELECT rowid AS rid, issued_by, issued_on, video_links, comment FROM strikes WHERE username = :u ORDER BY issued_on DESC", ["u" => $name]),
+                "handles" => $this->rows("SELECT alias, alias_type, featured FROM user_handles WHERE user_id = :i ORDER BY alias_type DESC, alias ASC", ["i" => $u["id"]]),
                 "videos" => $this->rows("SELECT url, title, status, privacy, views FROM videos WHERE uploaded_by = :u ORDER BY uploaded_on DESC LIMIT 15", ["u" => $name]),
                 "ncomments" => $this->num("SELECT COUNT(*) FROM video_comments WHERE by_user = :u", ["u" => $name]) + $this->num("SELECT COUNT(*) FROM channel_comments WHERE by_user = :u", ["u" => $name]),
             ]];
@@ -207,10 +209,16 @@
         private function do_users(array $get, array $post, array $files): ?array {
             if (isset($post["accept_partner"])) return $this->acceptPartner($this->name((string)$post["username"]));
             if (isset($post["deny_partner"])) return $this->denyPartner($this->name((string)$post["username"]), (int)($post["reason"] ?? 4));
+            if (isset($post["add_user"])) return $this->addUser($post);
             $name = $this->name((string)($post["username"] ?? $get["u"] ?? ""));
             $u = $name === "" ? null : $this->row("SELECT * FROM users WHERE username = :u", ["u" => $name]);
             if (!$u) return null;
             $back = "/admin/users?u=$name";
+            if (isset($post["quick_delete"])) { /* the Delete button in the users table: same rules as the delete on the edit page, no typed confirmation (the button asks first) */
+                if ($u["is_admin"] || ($u["is_mod"] && !$this->admin()) || (int)$u["id"] === (int)$this->user["id"]) return $this->go("/admin/users", "Staff accounts can't be deleted from here.", "red");
+                $this->deleteUser($u);
+                return $this->go("/admin/users", "$name has been deleted.");
+            }
             $root = $this->root();
             $protected = $u["is_admin"] || ($u["is_mod"] && !$this->admin()) || (int)$u["id"] === (int)$this->user["id"];
             foreach (["delete_avatar", "delete_background", "delete_videos", "delete_comments", "strike_user", "ban_user", "toggle_ban", "toggle_shadow", "kill_sessions", "ban_all_alts", "reset_password", "delete_user"] as $guard)
@@ -257,6 +265,7 @@
                 $this->run("UPDATE users SET strikes = :n WHERE username = :u", ["n" => $n, "u" => $name]);
                 return $this->go($back, "Strike removed.");
             }
+            if (isset($post["add_handle"]) || isset($post["remove_handle"]) || isset($post["feature_handle"])) return $this->handles($u, $post);
             if (isset($post["activate"])) { $this->run("UPDATE users SET activated = 1 WHERE username = :u", ["u" => $name]); return $this->go($back, "Account activated."); }
             if (isset($post["send_message"])) {
                 $body = trim((string)($post["message"] ?? "")); $subject = trim((string)($post["subject"] ?? ""));
@@ -289,15 +298,40 @@
             return null;
         }
 
+        /* /c/alias and @alias handles (user_handles, alias_type 1 and 2): only partners, moderators and administrators can have them */
+        private function handles(array $u, array $post): array {
+            $back = "/admin/users?u=".$u["username"];
+            $type = (int)($post["handle_type"] ?? 0); $alias = trim((string)($post["handle"] ?? ""));
+            if (isset($post["add_handle"])) {
+                if (!$this->api->ranked($u)) return $this->go($back, "Handles can only be added to partners, moderators and administrators.", "red");
+                if (!in_array($type, [1, 2], true) || !preg_match("/^[\p{L}\p{N}_\-.]{3,30}$/u", $alias)) return $this->go($back, "A handle has 3 to 30 letters (any language), digits, dots, dashes or underscores.", "red");
+                if ($this->num("SELECT COUNT(*) FROM user_handles WHERE alias = :a AND alias_type = :t", ["a" => $alias, "t" => $type])) return $this->go($back, "This handle is already taken!", "red");
+                if ($type == 2 && $this->num("SELECT COUNT(*) FROM users WHERE (displayname = :a OR username = :a) AND id <> :i", ["a" => $alias, "i" => $u["id"]])) return $this->go($back, "This handle is the name of another user!", "red");
+                $first = !$this->num("SELECT COUNT(*) FROM user_handles WHERE user_id = :i AND featured = 1", ["i" => $u["id"]]);
+                $this->run("INSERT INTO user_handles (alias, alias_type, user_id, featured) VALUES (:a, :t, :i, :f)", ["a" => $alias, "t" => $type, "i" => $u["id"], "f" => $first ? 1 : 0]);
+                return $this->go($back, ($type == 1 ? "/c/" : "@").$alias." has been added.");
+            }
+            if (isset($post["remove_handle"])) {
+                if ($type < 1) return $this->go($back, "Former display names can't be removed.", "red");
+                $this->run("DELETE FROM user_handles WHERE user_id = :i AND alias = :a AND alias_type = :t", ["i" => $u["id"], "a" => $alias, "t" => $type]);
+                return $this->go($back, "Handle removed.");
+            }
+            $this->run("UPDATE user_handles SET featured = 0 WHERE user_id = :i", ["i" => $u["id"]]);
+            if ($alias !== "") $this->run("UPDATE user_handles SET featured = 1 WHERE user_id = :i AND alias = :a AND alias_type = :t AND alias_type > 0", ["i" => $u["id"], "a" => $alias, "t" => $type]);
+            return $this->go($back, $alias === "" ? "The channel is addressed by its display name." : "The channel is now addressed by this handle.");
+        }
+
         private function saveUser(array $u, array $p): array {
             $name = $u["username"]; $back = "/admin/users?u=$name";
             $text = fn(string $k, int $max) => mb_substr(trim(strip_tags((string)($p[$k] ?? ""))), 0, $max);
             $display = $text("displayname", 20);
             if ($display === "" || !preg_match("/^[A-Za-z0-9_\-. ]+$/", $display)) return $this->go($back, "The display name is invalid.", "red");
             if ($display !== $u["displayname"]) {
-                $taken = $this->num("SELECT COUNT(*) FROM users WHERE displayname = :d AND username <> :u", ["d" => $display, "u" => $name]) + $this->num("SELECT COUNT(*) FROM users_oldnames WHERE displayname = :d", ["d" => $display]);
+                $taken = $this->num("SELECT COUNT(*) FROM users WHERE displayname = :d AND username <> :u", ["d" => $display, "u" => $name]) + $this->num("SELECT COUNT(*) FROM user_handles WHERE alias = :d AND alias_type = -1 AND user_id <> :i", ["d" => $display, "i" => $u["id"]]);
                 if ($taken) return $this->go($back, "This display name is already taken!", "red");
-                $this->run("INSERT INTO users_oldnames (displayname, username) VALUES (:d, :u)", ["d" => $u["displayname"], "u" => $name]);
+                if (!$this->num("SELECT COUNT(*) FROM user_handles WHERE alias = :d AND alias_type = -1 AND user_id = :i", ["d" => $u["displayname"], "i" => $u["id"]]))
+                    $this->run("INSERT INTO user_handles (alias, alias_type, user_id, featured) VALUES (:d, -1, :i, 0)", ["d" => $u["displayname"], "i" => $u["id"]]);
+                $this->run("DELETE FROM user_handles WHERE alias = :d AND alias_type = -1 AND user_id = :i", ["d" => $display, "i" => $u["id"]]);
             }
             $website = $text("website", 128);
             if ($website !== "" && !filter_var($website, FILTER_VALIDATE_URL)) return $this->go($back, "The website isn't a valid URL.", "red");
@@ -306,7 +340,7 @@
                 "channel_title" => urlencode($text("channel_title", 80)), "channel_description" => urlencode($text("channel_description", 2600)), "channel_tags" => $text("channel_tags", 256),
                 "i_name" => $text("i_name", 64), "i_occupation" => $text("i_occupation", 256), "i_schools" => $text("i_schools", 256), "i_interests" => $text("i_interests", 256),
                 "i_movies" => $text("i_movies", 256), "i_music" => $text("i_music", 256), "i_books" => $text("i_books", 256),
-                "channel_version" => min(!empty($p["nouveau"]) ? 4 : 3, max(1, (int)($p["channel_version"] ?? 3))), "channel_type" => max(0, (int)($p["channel_type"] ?? 0)),
+                "channel_version" => min(!empty($p["nouveau"]) ? 4 : 3, max(1, (int)($p["channel_version"] ?? 3))), "channel_type" => isset($this->api->channels()[(int)($p["channel_type"] ?? -1)]) ? (int)$p["channel_type"] : (int)$u["channel_type"],
                 "partner" => !empty($p["partner"]) ? 1 : 0, "activated" => !empty($p["activated"]) ? 1 : 0, "nouveau" => !empty($p["nouveau"]) ? 1 : 0,
             ];
             if ($this->admin()) {
@@ -369,6 +403,23 @@
             $strikes = $this->num("SELECT strikes FROM users WHERE username = :u", ["u" => $name]);
             if ($strikes >= 3 || isset($post["ban_user"])) { $this->setBanned($name, 1); return $this->go($back, "Strike sent and $name has been banned."); }
             return $this->go($back, "Strike successfully sent.");
+        }
+
+        private function addUser(array $post): array {
+            $back = "/admin/users#add";
+            if (!$this->admin()) return $this->go($back, "Only administrators can create users.", "red");
+            $name = trim((string)($post["new_username"] ?? "")); $email = trim((string)($post["email"] ?? "")); $pass = (string)($post["password"] ?? "");
+            $country = strtoupper(preg_replace("/[^A-Za-z]/", "", (string)($post["country"] ?? ""))) ?: "US";
+            $birthday = (string)($post["birthday"] ?? "") ?: "1999-01-01";
+            if (!preg_match("/^[A-Za-z0-9_\-]{3,20}$/", $name)) return $this->go($back, "The username must be 3-20 letters, digits, _ or -.", "red");
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return $this->go($back, "Enter a valid e-mail address.", "red");
+            if (strlen($pass) < 6) return $this->go($back, "The password needs at least 6 characters.", "red");
+            if (!preg_match("/^\d{4}-\d{2}-\d{2}$/", $birthday)) return $this->go($back, "The birthday must look like 1999-01-31.", "red");
+            if ($this->num("SELECT COUNT(*) AS c FROM users WHERE username = :u OR displayname = :u", ["u" => $name])) return $this->go($back, "That username is taken.", "red");
+            $now = date("Y-m-d H:i:s"); $mod = isset($post["is_mod"]) ? 1 : 0;
+            $this->run("INSERT INTO users (username, displayname, email, password, reg_date, last_login, birthday, country, 1st_latest_ip, 2nd_latest_ip, activated, is_mod) VALUES (:u, :u, :e, :p, :n, :n, :b, :c, '', '', 1, :m)",
+                ["u" => $name, "e" => $email, "p" => password_hash($pass, PASSWORD_BCRYPT), "n" => $now, "b" => $birthday, "c" => substr($country, 0, 5), "m" => $mod]);
+            return $this->go("/admin/users?u=$name", "$name has been created.");
         }
 
         private function deleteUser(array $u): void {
@@ -563,6 +614,111 @@
             return null;
         }
 
+        /* ---------- contest & election ---------- */
+        private function cfg(string $name, string $default = ""): string {
+            $r = $this->row("SELECT value FROM settings WHERE name = :n", ["n" => $name]);
+            return $r && $r["value"] !== "" ? (string)$r["value"] : $default;
+        }
+
+        private function page_contests(array $get): array {
+            $winners = json_decode($this->cfg("contest_winners"), true);
+            if (!is_array($winners)) $winners = \VidLii\Modules\Contest::WINNERS;
+            return ["contests", [
+                "tab" => ($get["tab"] ?? "") === "election" ? "election" : "contest",
+                "contest" => ["title" => $this->cfg("contest_title", "June Video Contest"), "theme" => $this->cfg("contest_theme", "VidLii"),
+                    "prize" => $this->cfg("contest_prize", "$5 and a permanent feature on the contest page"), "image" => $this->cfg("contest_image", "/img/Vidlii6.png"),
+                    "open" => $this->cfg("contest_open", "1") === "1"],
+                "winners" => $winners,
+                "entries" => $this->rows("SELECT c.url, c.votes, v.title FROM contest_entries c LEFT JOIN videos v ON v.url = c.url ORDER BY c.votes DESC"),
+                "election" => ["open" => $this->cfg("election_open", "1") === "1", "winner" => $this->cfg("election_winner")],
+                "applicants" => $this->rows("SELECT * FROM election_applications ORDER BY votes DESC, username ASC"),
+            ]];
+        }
+
+        private function do_contests(array $get, array $post, array $files): ?array {
+            $c = "/admin/contests"; $e = "/admin/contests?tab=election";
+            $text = fn(string $k, int $max = 200) => mb_substr(trim((string)($post[$k] ?? "")), 0, $max);
+            if (isset($post["save_contest"])) {
+                $img = $text("image", 200);
+                if ($img !== "" && !preg_match("~^(/[\w./-]+|https?://[^\s\"'<>]+)$~", $img)) return $this->go($c, "The image must be a site path or an http(s) address", "red");
+                foreach (["title", "theme", "prize"] as $k) $this->setting("contest_$k", $text($k));
+                $this->setting("contest_image", $img); $this->setting("contest_open", isset($post["open"]) ? "1" : "0");
+                return $this->go($c, "Contest saved");
+            }
+            if (isset($post["new_contest"])) {
+                if ($text("title") === "") return $this->go($c, "Give the new contest a title", "red");
+                foreach (["title", "theme", "prize"] as $k) $this->setting("contest_$k", $text($k));
+                $this->run("DELETE FROM contest_entries"); $this->run("DELETE FROM contest_votes"); $this->setting("contest_open", "1");
+                return $this->go($c, "New contest started, entries and votes were cleared");
+            }
+            if (isset($post["close_contest"])) {
+                $top = $this->row("SELECT c.url, v.title FROM contest_entries c INNER JOIN videos v ON v.url = c.url ORDER BY c.votes DESC LIMIT 1");
+                $heading = $text("heading", 60);
+                if ($top && $heading !== "") {
+                    $list = json_decode($this->cfg("contest_winners"), true);
+                    if (!is_array($list)) $list = \VidLii\Modules\Contest::WINNERS;
+                    array_unshift($list, [$heading, $top["url"], $top["title"]]);
+                    $this->setting("contest_winners", json_encode($list));
+                }
+                $this->setting("contest_open", "0");
+                return $this->go($c, $top && $heading !== "" ? "Contest closed, the winner was added to the list" : "Contest closed (no winner recorded: it needs entries and a heading)");
+            }
+            if (isset($post["add_entry"])) {
+                $url = $this->name($text("url", 11));
+                if (!$this->num("SELECT COUNT(*) AS c FROM videos WHERE url = :u", ["u" => $url])) return $this->go($c, "There is no such video", "red");
+                if (!$this->num("SELECT COUNT(*) AS c FROM contest_entries WHERE url = :u", ["u" => $url])) $this->run("INSERT INTO contest_entries (url, votes) VALUES (:u, 0)", ["u" => $url]);
+                return $this->go($c, "Entry added");
+            }
+            if (isset($post["remove_entry"])) {
+                $url = $this->name((string)($post["url"] ?? ""));
+                $this->run("DELETE FROM contest_entries WHERE url = :u", ["u" => $url]); $this->run("DELETE FROM contest_votes WHERE url = :u", ["u" => $url]);
+                return $this->go($c, "Entry removed");
+            }
+            if (isset($post["remove_winner"])) {
+                $list = json_decode($this->cfg("contest_winners"), true);
+                if (!is_array($list)) $list = \VidLii\Modules\Contest::WINNERS;
+                unset($list[(int)$post["index"]]);
+                $this->setting("contest_winners", json_encode(array_values($list)));
+                return $this->go($c, "Winner removed");
+            }
+
+            if (isset($post["save_election"])) {
+                $winner = $text("winner", 20);
+                if ($winner !== "" && !$this->num("SELECT COUNT(*) AS c FROM election_applications WHERE username = :u", ["u" => $winner])) return $this->go($e, "The winner must be an applicant", "red");
+                $this->setting("election_open", isset($post["open"]) ? "1" : "0"); $this->setting("election_winner", $winner);
+                return $this->go($e, "Election saved");
+            }
+            if (isset($post["add_applicant"])) {
+                $u = $this->row("SELECT username, birthday FROM users WHERE username = :u", ["u" => $text("username", 20)]);
+                if (!$u) return $this->go($e, "There is no such user", "red");
+                if ($this->num("SELECT COUNT(*) AS c FROM election_applications WHERE username = :u", ["u" => $u["username"]])) return $this->go($e, "That user has already applied", "red");
+                $why = $text("why", 2000);
+                if ($why === "") return $this->go($e, "An applicant needs a statement", "red");
+                $this->run("INSERT INTO election_applications (username, why, birthday, banned, partnered, deleted, conceded, votes) VALUES (:u, :w, :b, 0, 0, 0, 0, 0)", ["u" => $u["username"], "w" => $why, "b" => $u["birthday"]]);
+                return $this->go($e, "Applicant added");
+            }
+            if (isset($post["edit_applicant"])) {
+                $this->run("UPDATE election_applications SET why = :w, banned = :b, partnered = :p, deleted = :d, conceded = :c WHERE username = :u",
+                    ["w" => $text("why", 2000), "b" => isset($post["banned"]) ? 1 : 0, "p" => isset($post["partnered"]) ? 1 : 0, "d" => isset($post["deleted"]) ? 1 : 0, "c" => isset($post["conceded"]) ? 1 : 0, "u" => $text("username", 20)]);
+                return $this->go($e, "Applicant saved");
+            }
+            if (isset($post["delete_applicant"])) {
+                $u = $text("username", 20);
+                $this->run("DELETE FROM election_votes WHERE candidate = :u", ["u" => $u]); $this->run("DELETE FROM election_applications WHERE username = :u", ["u" => $u]);
+                if ($this->cfg("election_winner") === $u) $this->setting("election_winner", "");
+                return $this->go($e, "Applicant deleted, their voters can vote again");
+            }
+            if (isset($post["recount"])) {
+                $this->run("UPDATE election_applications SET votes = (SELECT COUNT(*) FROM election_votes WHERE election_votes.candidate = election_applications.username)");
+                return $this->go($e, "Votes recounted");
+            }
+            if (isset($post["reset_votes"])) {
+                $this->run("DELETE FROM election_votes"); $this->run("UPDATE election_applications SET votes = 0"); $this->setting("election_winner", "");
+                return $this->go($e, "All votes were cleared");
+            }
+            return null;
+        }
+
         /* ---------- bans & strikes ---------- */
         private function page_bans(array $get): array {
             return ["bans", [
@@ -601,7 +757,7 @@
 
         /* ---------- settings (administrators): general, mail, cron, tools ---------- */
         private const TABS = ["general" => "General", "mail" => "Mail", "cron" => "Cron", "tools" => "Tools"];
-        private const MAIL = ["mail_enabled", "mail_host", "mail_port", "mail_security", "mail_username", "mail_from", "mail_from_name"];
+        private const MAIL = ["mail_enabled", "mail_host", "mail_port", "mail_security", "mail_username", "mail_from", "mail_from_name", "mail_verification", "mail_verify_cert"];
 
         private function tableExists(string $table): bool {
             $r = $this->api->db("SELECT COUNT(*) AS c FROM $table");
@@ -690,7 +846,10 @@
             $security = in_array($post["mail_security"] ?? "", ["none", "tls", "ssl"], true) ? $post["mail_security"] : "tls";
             $from = trim((string)($post["mail_from"] ?? ""));
             if ($from !== "" && !filter_var($from, FILTER_VALIDATE_EMAIL)) return $this->go($back, "The sender address isn't a valid e-mail address.", "red");
+            if (!empty($post["mail_verification"]) && (empty($post["mail_enabled"]) || $host === "")) return $this->go($back, "Switch on mail sending and enter a host before requiring verification.", "red");
             $this->setting("mail_enabled", !empty($post["mail_enabled"]) ? 1 : 0);
+            $this->setting("mail_verification", !empty($post["mail_verification"]) ? 1 : 0);
+            $this->setting("mail_verify_cert", !empty($post["mail_verify_cert"]) ? 1 : 0);
             $this->setting("mail_host", $host);
             $this->setting("mail_port", $port);
             $this->setting("mail_security", $security);
@@ -712,7 +871,11 @@
             stream_set_timeout($link, 5);
             $banner = trim((string)fgets($link, 512));
             fclose($link);
-            return $this->go($back, "Connected to $host:$port".($banner !== "" ? " - ".htmlspecialchars($banner) : "."));
+            $to = (string)($this->row("SELECT email FROM users WHERE id = :i", ["i" => (int)$this->user["id"]])["email"] ?? "");
+            $mailer = new \VidLii\Mailer($this->api);
+            if (!$mailer->ready()) return $this->go($back, "Connected to $host:$port".($banner !== "" ? " - ".htmlspecialchars($banner) : "").". Switch on \"Send e-mails\" and save to send a test message.");
+            if (!$mailer->send($to, "VidLii test e-mail", "This is a test e-mail from the VidLii admin panel. Mail sending works.")) return $this->go($back, "Connected, but the test e-mail failed: ".htmlspecialchars($mailer->error), "red");
+            return $this->go($back, "Connected to $host:$port and sent a test e-mail to $to.");
         }
 
         /* ---- cron manager ---- */

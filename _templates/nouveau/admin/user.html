@@ -16,7 +16,7 @@
                     <tr><td>Channel description</td><td><textarea name="channel_description" rows="3">{{u.channel_description}}</textarea></td></tr>
                     <tr><td>Channel tags</td><td><input type="text" name="channel_tags" value="{{u.channel_tags}}"></td></tr>
                     <tr><td>Channel version</td><td><select name="channel_version">{%set layouts = {1: "Channel 1.0", 2: "Channel 2.0", 3: "Cosmic Panda"}%}{%if u.nouveau or u.channel_version == 4%}{%set layouts = layouts + {4: "One Layout"}%}{%endif%}{%for v, name in layouts%}<option value="{{v}}"{%if u.channel_version == v%} selected{%endif%}>{{name}}</option>{%endfor%}</select></td></tr>
-                    <tr><td>Channel type</td><td><input type="number" name="channel_type" value="{{u.channel_type}}" min="0"></td></tr>
+                    <tr><td>Channel type</td><td><select name="channel_type">{%for id, name in channel_types%}<option value="{{id}}"{%if u.channel_type == id%} selected{%endif%}>{{name}}</option>{%endfor%}</select></td></tr>
                     {%for k, l in {i_name: "Name", i_occupation: "Occupation", i_schools: "Schools", i_interests: "Interests", i_movies: "Movies", i_music: "Music", i_books: "Books"}%}
                     <tr><td>{{l}}</td><td><input type="text" name="{{k}}" value="{{u[k]}}"></td></tr>{%endfor%}
                     <tr><td>Flags</td><td>
@@ -59,6 +59,16 @@
                 {%if strikes|length%}<table class="adm"><tr><th>Issued</th><th>By</th><th>Comment</th><th></th></tr>
                 {%for s in strikes%}<tr><td>{{s.issued_on|date("Y-m-d")}}</td><td>{{s.issued_by}}</td><td>{{s.comment}}</td>
                     <td>{{m.act(cst, "remove_strike", "Remove", {username: u.username, rid: s.rid}, "Remove this strike?")}}</td></tr>{%endfor%}</table>{%endif%}
+            </div>
+            <div class="adm_box"><strong>Handles and former names</strong>
+                {%if u.partner or u.is_mod or u.is_admin%}
+                <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="username" value="{{u.username}}">
+                    <select name="handle_type"><option value="2">@</option><option value="1">/c/</option></select> <input type="text" name="handle" maxlength="30" placeholder="handle" autocomplete="off"> <button name="add_handle" value="1">Add</button></form>
+                {%else%}<p>Handles can only be added to partners, moderators and administrators.</p>{%endif%}
+                {%if handles|length%}<table class="adm"><tr><th>Alias</th><th>Kind</th><th></th></tr>
+                {%for h in handles%}<tr><td>{%if h.alias_type == 1%}/c/{%elseif h.alias_type == 2%}@{%endif%}{{h.alias}}</td><td>{%if h.alias_type < 0%}Former display name{%elseif h.featured%}Channel address{%else%}Handle{%endif%}</td>
+                    <td>{%if h.alias_type > 0%}{%if not h.featured%}{{m.act(cst, "feature_handle", "Use as address", {username: u.username, handle: h.alias, handle_type: h.alias_type})}}{%endif%} {{m.act(cst, "remove_handle", "Remove", {username: u.username, handle: h.alias, handle_type: h.alias_type}, "Remove this handle?")}}{%endif%}</td></tr>{%endfor%}</table>{%endif%}
+                {%if handles|filter(h => h.featured and h.alias_type > 0)|length%}{{m.act(cst, "feature_handle", "Use the display name as address", {username: u.username, handle: ""})}}{%endif%}
             </div>
             <div class="adm_box"><strong>Send a message</strong>
                 <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="username" value="{{u.username}}"><table>

@@ -187,7 +187,8 @@
                     <div style="text-align:center;margin-top:10px"><input type="submit" name="change_ra" style="font-size: 13px" value="Update Recent Activity"></div>
                 </form>
             </div>
-            <div style="margin-bottom: 2px;padding-bottom:6px;padding-top:7px;border-bottom: 1px solid {{a.border}}"><table cellspacing="0" cellpadding="0"><tr><td style="background-color:white;border:1px solid #666;color:#333;border-right:0;padding:1px;font-weight:bold;padding-left:3px">{{a.profile.displayname}}</td><td width="100%"><input id="bulletin{{s}}" style="border-radius:0;width:99%;background-color:white;border:1px solid #666;padding:2px;border-left:0;outline:0!important;padding-left: 4px;font-size:12px;color:dimgray;border-right:0" autocomplete="off" type="text" placeholder="..." maxlength="500"></td><td><input type="button" onclick="post_bulletin()" style="font-size:12px;height:20px;padding:1px 14px;border-top-left-radius: 0;border-bottom-left-radius: 0;margin-left:-2px;" value="Post"></td></tr></table></div>
+            <div style="margin-bottom: 2px;padding-bottom:6px;padding-top:7px;border-bottom: 1px solid {{a.border}}"><form data-vl-form="channel.status" data-vl-into="#ra_in, #ra_in2" data-vl-template="#vl-status" data-vl-remove="#no_ra, #no_ra2" data-vl-max="5" style="margin:0"><table cellspacing="0" cellpadding="0"><tr><td style="background-color:white;border:1px solid #666;color:#333;border-right:0;padding:1px;font-weight:bold;padding-left:3px">{{a.profile.displayname}}</td><td width="100%"><input name="text" id="bulletin{{s}}" style="border-radius:0;width:99%;background-color:white;border:1px solid #666;padding:2px;border-left:0;outline:0!important;padding-left: 4px;font-size:12px;color:dimgray;border-right:0" autocomplete="off" type="text" placeholder="..." maxlength="500"></td><td><input type="submit" style="font-size:12px;height:20px;padding:1px 14px;border-top-left-radius: 0;border-bottom-left-radius: 0;margin-left:-2px;" value="Post"></td></tr></table></form></div>
+            {%if side == 1%}<template id="vl-status"><tr id="b{n}_{id}"><td valign="top" width="20"><img src="/img/ra1.png" alt=""></td><td><strong>{author}</strong> <span data-vl-h="html"></span> <span>(1&nbsp;second&nbsp;ago)</span></td><td valign="middle" width="18"><a href="javascript:void(0)" style="text-decoration: none" title="Delete" onclick="delete_bulletin({id})">X</a></td></tr></template>{%endif%}
             {%endif%}
             <table class="ra" id="ra_in{{s}}">
                 {%for item in a.recent.data%}
@@ -312,15 +313,18 @@
         {%endif%}
         {%if not a.authorized%}
         <div style="text-align: center;margin-top:9px">Please <strong><a href="/login?next={{a.handle}}">log in</a></strong> to post a comment!</div>
+        {%elseif not a.activated%}
+        <div style="text-align: center;margin-top:9px">Please <strong>click on the activation link</strong> we sent to your email to post a comment!</div>
         {%elseif a.is_blocked or a.has_blocked%}
         <div style="text-align: center;margin-top:9px">You cannot interact with <strong>{{p.displayname}}</strong>!</div>
         {%elseif a.comment_page == 1%}
         {%if a.can_comment%}
-        <div class="comment_box">
+        <form class="comment_box" data-vl-form="channel.comment" data-vl-into="#ch_cmt_sct, #ch_cmt_sct2" data-vl-template="#vl-comment" data-vl-remove="#no_comments, #no_comments2" data-vl-count="#cc_count" data-vl-max="10" style="margin:0">
+            <input type="hidden" name="channel" value="{{p.displayname}}">
             <strong>Add Comment</strong>
-            <textarea{%if side == 0%} style="width:98.5%"{%endif%} rows="5" maxlength="500" id="comment_content{{s}}"></textarea>
-            <button type="button" id="post_comment{{side == 0 ? 4 : 1}}">Post Comment</button>
-        </div>
+            <textarea name="comment"{%if side == 0%} style="width:98.5%"{%endif%} rows="5" maxlength="500" id="comment_content{{s}}"></textarea>
+            <button type="submit">Post Comment</button>
+        </form>
         {%elseif p.channel_comment_privacy == 1%}
         <div style="text-align: center;margin-top:9px">You must be friends with <strong>{{p.displayname}}</strong> to post a comment!</div>
         {%else%}
@@ -328,5 +332,6 @@
         {%endif%}
         {%endif%}
     </div>
+{%if side == 1%}<template id="vl-comment"><div class="ch_cmt" id="cc{n}_{id}"><a href="javascript:void(0)" onclick="delete_cc({id})" class="cd" data-vl-if="can_delete">Delete</a><a href="{author_url}"><img onerror="this.src = '/img/no.png'" src="{avatar}" width="68" height="68" class="avt2 pr_avt" alt="{author}"></a><div><a href="{author_url}" data-vl-f="author"></a> (1 second ago)<div class="cmt_msg" data-vl-h="html"></div></div></div></template>{%endif%}
 </section>
 {%endmacro%}

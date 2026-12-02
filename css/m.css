@@ -1330,7 +1330,6 @@ button:disabled:hover:not(.yt-uix-button, .show-search), input[type="button"]:di
     position: relative;
     left: -1px;
     padding: 3px;
-    cursor: pointer
 }
 
 #inbox_in .in_not a,
@@ -1352,7 +1351,11 @@ button:disabled:hover:not(.yt-uix-button, .show-search), input[type="button"]:di
 
 #inbox_in td,
 #inbox_in td a {
-    color: #4e4e4e
+    color: #4e4e4e;
+}
+
+#inbox_in td a {
+    cursor: pointer;
 }
 
 .in_message td {
@@ -3483,3 +3486,15 @@ select {
     text-align: center;
     color: #666;
 }
+
+/* Channel Setup: handles (js/vl.js forms), plain controls like the rest of the page */
+.vl-handle { margin: 0 0 4px 0; }
+.vl-handle b { margin-right: 4px; }
+.vl-handle-add { margin-top: 6px; }
+#vl-handle-none { margin: 0 0 4px 0; color: #666; }
+#vl-handle-note { margin-left: 6px; font-weight: bold; }
+#vl-handle-note.vl-ok { color: #008000; }
+#vl-handle-note.vl-err { color: #ff0000; }
+#vl-address-save { display: none; }
+#vl-address-save.show { display: inline-block; }
+.vl-hidden { display: none; }

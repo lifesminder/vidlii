@@ -90,19 +90,7 @@
                                         <span class="yt-badge">CHANNEL</span>
                                     </li>
                                 </ul>
-                                <span class="yt-uix-button-subscription-container">
-                                    <button class="yt-uix-button yt-uix-button-size-default yt-uix-button-subscribe-unbranded yt-uix-button-has-icon no-icon-markup yt-uix-subscription-button yt-can-buffer" type="button" onclick=";return false;" aria-busy="false" aria-live="polite" aria-role="button" data-params="GAA%3D" data-href="#" data-style-type="unbranded">
-                                        <span class="yt-uix-button-content">
-                                            <span class="subscribe-label" aria-label="Subscribe">Subscribe</span>
-                                            <span class="subscribed-label" aria-label="Unsubscribe">Subscribed</span>
-                                            <span class="unsubscribe-label" aria-label="Unsubscribe">Unsubscribe</span>
-                                        </span>
-                                    </button>
-                                    {%if channel.subscribers > 0%}
-                                    <span class="yt-subscription-button-subscriber-count-unbranded-horizontal yt-uix-tooltip" title="{{channel.subscribers}}" tabindex="0" aria-label="{{channel.subscribers}} subscribers">{{channel.subscribers}}</span>
-                                    <span class="yt-subscription-button-disabled-mask" title=""></span>
-                                    {%endif%}
-                                </span>
+                                {% include "nouveau/4/_subscribe.html" with {"show_count": true} %}
                             </div>
                         </div>
                     </div>
@@ -140,19 +128,7 @@
                                 </a>
                                 <span class="accessible-description" id="description-id-397939"> - Channel</span>
                             </h3>
-                            <span class="yt-uix-button-subscription-container">
-                                <button class="yt-uix-button yt-uix-button-size-default yt-uix-button-subscribe-unbranded yt-uix-button-has-icon no-icon-markup yt-uix-subscription-button yt-can-buffer" type="button" onclick=";return false;" aria-busy="false" aria-live="polite" aria-role="button" data-params="GAA%3D" data-href="#" data-style-type="unbranded">
-                                    <span class="yt-uix-button-content">
-                                        <span class="subscribe-label" aria-label="Subscribe">Subscribe</span>
-                                        <span class="subscribed-label" aria-label="Unsubscribe">Subscribed</span>
-                                        <span class="unsubscribe-label" aria-label="Unsubscribe">Unsubscribe</span>
-                                    </span>
-                                </button>
-                                {%if channel.subscribers > 0%}
-                                <span class="yt-subscription-button-subscriber-count-unbranded-horizontal yt-uix-tooltip" title="{{channel.subscribers}}" tabindex="0" aria-label="{{channel.subscribers}} subscribers">{{channel.subscribers}}</span>
-                                <span class="yt-subscription-button-disabled-mask" title=""></span>
-                                {%endif%}
-                            </span>
+                            {% include "nouveau/4/_subscribe.html" with {"show_count": true} %}
                         </div>
                     </div>
                 </li>

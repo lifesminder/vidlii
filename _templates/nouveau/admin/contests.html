@@ -1,0 +1,70 @@
+{%extends "nouveau/admin/frame.html"%}
+{%import "nouveau/admin/_m.html" as m%}
+{%block content%}
+    <div class="adm_tabs"><a href="/admin/contests"{%if tab == "contest"%} class="sel" style="font-weight:bold"{%endif%}>Contest</a><a href="/admin/contests?tab=election"{%if tab == "election"%} class="sel" style="font-weight:bold"{%endif%}>Election</a></div>
+    {%if tab == "contest"%}
+    <div class="adm_cols">
+        <div>
+            <div class="adm_box"><strong>Current contest</strong>
+                <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><table>
+                    <tr><td>Title</td><td><input type="text" name="title" value="{{contest.title}}"></td></tr>
+                    <tr><td>Theme</td><td><input type="text" name="theme" value="{{contest.theme}}"></td></tr>
+                    <tr><td>Prize</td><td><input type="text" name="prize" value="{{contest.prize}}"></td></tr>
+                    <tr><td>Image</td><td><input type="text" name="image" value="{{contest.image}}"></td></tr>
+                    <tr><td>Open</td><td><label><input type="checkbox" name="open" value="1"{%if contest.open%} checked{%endif%}> Accepting votes and entries</label></td></tr>
+                </table>
+                <button name="save_contest" value="1">Save</button>
+                <button name="new_contest" value="1" onclick="return confirm('Start a new contest with these details? All entries and votes are cleared.')">Start new contest</button></form>
+            </div>
+            <div class="adm_box"><strong>Close the contest</strong>
+                <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}">
+                    <p class="adm_muted">The entry with the most votes joins the winners list.</p>
+                    <p><input type="text" name="heading" placeholder="Heading, e.g. June 2026 Winner"></p>
+                    <button name="close_contest" value="1" onclick="return confirm('Close the contest?')">Close contest</button></form>
+            </div>
+            <div class="adm_box"><strong>Winners</strong>
+                <table class="adm">{%for w in winners%}<tr><td>{{w[0]}}</td><td><a href="/watch?v={{w[1]}}">{{w[2]}}</a></td><td>{{m.act(cst, "remove_winner", "Remove", {index: loop.index0}, "Remove this winner?")}}</td></tr>{%else%}<tr><td class="adm_muted">No winners yet.</td></tr>{%endfor%}</table>
+            </div>
+        </div>
+        <div>
+            <div class="adm_box"><strong>Entries</strong>
+                <form method="post" class="adm_form" style="margin-bottom:8px"><input type="hidden" name="cst" value="{{cst}}"><input type="text" name="url" maxlength="11" placeholder="Video ID" style="width:140px"> <button name="add_entry" value="1">Add entry</button></form>
+                <table class="adm"><tr><th>Video</th><th>Votes</th><th></th></tr>
+                {%for e in entries%}<tr><td><a href="/watch?v={{e.url}}">{{e.title ?: e.url}}</a></td><td>{{e.votes}}</td><td>{{m.act(cst, "remove_entry", "Remove", {url: e.url}, "Remove this entry and its votes?")}}</td></tr>{%else%}<tr><td colspan="3" class="adm_muted">No entries yet.</td></tr>{%endfor%}</table>
+            </div>
+        </div>
+    </div>
+    {%else%}
+    <div class="adm_cols">
+        <div>
+            <div class="adm_box"><strong>Election</strong>
+                <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><table>
+                    <tr><td>Open</td><td><label><input type="checkbox" name="open" value="1"{%if election.open%} checked{%endif%}> Accepting votes</label></td></tr>
+                    <tr><td>Winner</td><td><select name="winner"><option value="">None yet</option>{%for a in applicants%}<option value="{{a.username}}"{%if election.winner == a.username%} selected{%endif%}>{{a.username}} ({{a.votes}})</option>{%endfor%}</select></td></tr>
+                </table><button name="save_election" value="1">Save</button></form>
+                <p>{{m.act(cst, "recount", "Recount votes", {})}} {{m.act(cst, "reset_votes", "Clear all votes", {}, "Clear every vote and the winner?")}}</p>
+            </div>
+            <div class="adm_box"><strong>Add applicant</strong>
+                <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><table>
+                    <tr><td>Username</td><td><input type="text" name="username" maxlength="20"></td></tr>
+                    <tr><td>Statement</td><td><textarea name="why" rows="5"></textarea></td></tr>
+                </table><button name="add_applicant" value="1">Add</button></form>
+            </div>
+        </div>
+        <div>
+            {%for a in applicants%}
+            <div class="adm_box"><strong>{{a.username}} <span class="adm_muted">{{a.votes}} vote{{a.votes == 1 ? "" : "s"}}</span></strong>
+                <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="username" value="{{a.username}}">
+                    <textarea name="why" rows="3">{{a.why}}</textarea>
+                    <label><input type="checkbox" name="banned" value="1"{%if a.banned%} checked{%endif%}> Banned</label>
+                    <label><input type="checkbox" name="partnered" value="1"{%if a.partnered%} checked{%endif%}> Was partnered</label>
+                    <label><input type="checkbox" name="deleted" value="1"{%if a.deleted%} checked{%endif%}> Deleted account</label>
+                    <label><input type="checkbox" name="conceded" value="1"{%if a.conceded%} checked{%endif%}> Conceded</label><br>
+                    <button name="edit_applicant" value="1">Save</button>
+                    <button name="delete_applicant" value="1" onclick="return confirm('Delete this applicant and free their voters?')">Delete</button></form>
+            </div>
+            {%else%}<div class="adm_box adm_muted">No applicants yet.</div>{%endfor%}
+        </div>
+    </div>
+    {%endif%}
+{%endblock%}

@@ -36,12 +36,15 @@
 
     {%elseif tab == "mail"%}
     <div class="adm_box"><strong>Mail server (SMTP)</strong>
-        <p class="adm_muted">Credentials for the upcoming mailing facility (activation, password recovery, notifications). Nothing is sent yet.</p>
+        <p class="adm_muted">The mail server used for e-mail verification and test messages.</p>
+        {%if s.mail_last_error%}<p class="adm_red"><strong>Last send failed:</strong> {{s.mail_last_error}}</p>{%endif%}
         <form method="post" class="adm_form" autocomplete="off"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="tab" value="mail"><table>
             <tr><td>Enabled</td><td><label><input type="checkbox" name="mail_enabled" value="1"{%if mail.enabled == "1"%} checked{%endif%}> Send e-mails</label></td></tr>
+            <tr><td>Verification</td><td><label><input type="checkbox" name="mail_verification" value="1"{%if mail.verification == "1"%} checked{%endif%}> New accounts must confirm their e-mail address</label></td></tr>
             <tr><td>Host</td><td><input type="text" name="mail_host" value="{{mail.host}}" placeholder="smtp.example.com"></td></tr>
             <tr><td>Port</td><td><input type="number" name="mail_port" value="{{mail.port ?: 587}}" min="1" max="65535"></td></tr>
             <tr><td>Security</td><td><select name="mail_security">{%for k, l in {tls: "STARTTLS (usually port 587)", ssl: "SSL/TLS (usually port 465)", none: "None (usually port 25)"}%}<option value="{{k}}"{%if (mail.security ?: "tls") == k%} selected{%endif%}>{{l}}</option>{%endfor%}</select></td></tr>
+            <tr><td>Certificate</td><td><label><input type="checkbox" name="mail_verify_cert" value="1"{%if mail.verify_cert != "0"%} checked{%endif%}> Verify the server certificate</label></td></tr>
             <tr><td>Username</td><td><input type="text" name="mail_username" value="{{mail.username}}" autocomplete="off"></td></tr>
             <tr><td>Password</td><td><input type="password" name="mail_password" placeholder="{{mail.password_set ? "(unchanged)" : "not set"}}" autocomplete="new-password" style="width:100%;box-sizing:border-box;padding:4px 6px">
                 {%if mail.password_set%}<label><input type="checkbox" name="clear_password" value="1"> Remove the saved password</label>{%endif%}</td></tr>

@@ -611,20 +611,24 @@
     })();
 </script>
 <script>
-    let subscribe = document.getElementById("subscribe");
-    if(subscribe != null) {
-        const subClass = subscribe.className;
+    (function() {
+        /* In the capture phase, so YouTube's own handlers (base.js) can't take the click */
+        var subscribe = document.getElementById("subscribe"), busy = false;
+        if(subscribe == null) return;
         subscribe.addEventListener("click", function(e) {
-            e.preventDefault();
-            fetch(`/api/user/subscribe?to={{profile.displayname}}`).then(resp => { return resp.json() }).then(data => {
-                if(data.status != -1) {
-                    if(data.message.startsWith("Subscribed")) {
-                        subscribe.className += " subscribed";
-                    } else {
-                        subscribe.className = subClass;
-                    }
-                } else alert(data.message);
-            });
-        });
-    }
+            e.preventDefault(); e.stopPropagation();
+            if(busy) return;
+            busy = true;
+            fetch("/api/user/subscribe?to=" + encodeURIComponent("{{profile.displayname|e('js')}}"), {credentials: "same-origin"}).then(function(resp) { return resp.json() }).then(function(data) {
+                busy = false;
+                if(data.status != 1) {
+                    if(data.message.indexOf("must log in") >= 0) window.location.href = "/login?next={{handle|e('js')}}";
+                    else alert(data.message);
+                    return;
+                }
+                if(data.message.indexOf("Subscribed") === 0) subscribe.classList.add("subscribed");
+                else subscribe.classList.remove("subscribed");
+            }).catch(function() { busy = false; });
+        }, true);
+    })();
 </script>

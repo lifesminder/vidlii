@@ -9,7 +9,7 @@
                 <tr><td>Title</td><td><input type="text" name="video_title" value="{{v.title}}" maxlength="101"></td></tr>
                 <tr><td>Description</td><td><textarea name="video_description" rows="5">{{v.description}}</textarea></td></tr>
                 <tr><td>Tags</td><td><input type="text" name="video_tags" value="{{v.tags}}"></td></tr>
-                <tr><td>Category</td><td><select name="video_category">{%for c in 1..15%}<option value="{{c}}"{%if v.category == c%} selected{%endif%}>{{c}}</option>{%endfor%}</select></td></tr>
+                <tr><td>Category</td><td><select name="video_category">{%for id, name in categories%}<option value="{{id}}"{%if v.category == id%} selected{%endif%}>{{name}}</option>{%endfor%}</select></td></tr>
                 <tr><td>Privacy</td><td><select name="privacy">{%for k, l in {0: "Public", 1: "Unlisted", 2: "Private"}%}<option value="{{k}}"{%if v.privacy == k%} selected{%endif%}>{{l}}</option>{%endfor%}</select></td></tr>
                 <tr><td>Upload date</td><td><input type="text" name="upload_date" value="{{date}}" placeholder="YYYY-MM-DD"></td></tr>
                 <tr><td>Promotion</td><td><label><input type="checkbox" name="featured" value="1"{%if v.featured%} checked{%endif%}> Featured</label> <label><input type="checkbox" name="frontpage" value="1"{%if v.frontpage%} checked{%endif%}> Front page</label></td></tr>

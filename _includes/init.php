@@ -64,6 +64,11 @@
         require_once ROOT_FOLDER."/_includes/inbox.php";
     }
 
+    // Accounts that haven't confirmed their e-mail can't use the ajax endpoints
+    if($_USER->logged_in && !$_USER->Is_Activated && str_starts_with((string)parse_url($_SERVER["REQUEST_URI"] ?? "", PHP_URL_PATH), "/ajax/")) {
+        http_response_code(403); echo "Click the activation link we sent to your email to use VidLii to its fullest! (Check the spam folder!)"; exit();
+    }
+
     // VidLii Player Script/CSS Version
     $VLPVERSION = round(mt_rand(0,10000));
 

@@ -152,6 +152,26 @@
                     "uploaded_on" => [["uploaded_on"]],
                 ],
             ],
+            "election_applications" => [
+                "columns" => [
+                    "username" => ["string", 20],
+                    "why" => ["text", 65535],
+                    "birthday" => ["datetime_immutable", "null" => true],
+                    "banned" => ["boolean", "default" => 0],
+                    "partnered" => ["boolean", "default" => 0],
+                    "deleted" => ["boolean", "default" => 0],
+                    "conceded" => ["boolean", "default" => 0],
+                    "votes" => ["integer", "default" => 0],
+                ],
+                "primary" => ["username"],
+            ],
+            "election_votes" => [
+                "columns" => [
+                    "voter" => ["string", 20],
+                    "candidate" => ["string", 20],
+                ],
+                "primary" => ["voter"],
+            ],
             "feature_suggestions" => [
                 "columns" => [
                     "id" => ["integer", "auto" => true],
@@ -444,7 +464,7 @@
                     "username" => ["string", 32],
                     "displayname" => ["string", 32],
                     "email" => ["string", 128],
-                    "password" => ["string", 64],
+                    "password" => ["string", 256],
                     "reg_date" => ["datetime_immutable"],
                     "last_login" => ["datetime_immutable"],
                     "strikes" => ["boolean", "default" => 0],
@@ -514,6 +534,7 @@
                     "channel_title" => ["string", 128, "null" => true],
                     "channel_description" => ["string", 2500, "null" => true],
                     "channel_tags" => ["string", 256, "null" => true],
+                    "channel_homepage" => ["text", 65535, "null" => true],
                     "i_name" => ["string", 128, "null" => true, "default" => ""],
                     "i_occupation" => ["string", 128, "default" => ""],
                     "i_schools" => ["string", 128, "default" => ""],
@@ -584,10 +605,16 @@
                     "blocked" => [["blocked"]],
                 ],
             ],
-            "users_oldnames" => [
+            "user_handles" => [
                 "columns" => [
-                    "displayname" => ["string", 20],
-                    "username" => ["string", 20],
+                    "alias" => ["string", 48],
+                    "alias_type" => ["integer", "default" => 0],
+                    "user_id" => ["integer"],
+                    "featured" => ["boolean", "default" => 0]
+                ],
+                "indexes" => [
+                    "alias" => [["alias", "alias_type"]],
+                    "user_id" => [["user_id"]],
                 ],
             ],
             "users_remembers" => [

@@ -28,5 +28,29 @@
 			} else $data = $this->api_message(-1, "Enter valid ID");
 			return $data;
 		}
+
+		function add($args, $files = []) {
+			$data = [];
+			return $data;
+		}
+
+		function edit($args, $files = []) {
+			$data = [];
+			return $data;
+		}
+
+		function remove($args, $files = []) {
+			$session = $this->session($_COOKIE["session"] ?? null);
+			if (($session["user"]["id"] ?? -1) == -1) return $this->api_message(-1, "You must log in");
+			$p = (string)($args["p"] ?? ""); $v = (string)($args["v"] ?? "");
+			if ($p === "" || $v === "") return $this->api_message(-1, "Select a playlist and a video");
+			$owned = $this->db("SELECT count(*) AS n FROM playlists WHERE purl = :p AND created_by = :u", false, ["p" => $p, "u" => $session["user"]["username"]]);
+			if (($owned["data"]["n"] ?? 0) != 1) return $this->api_message(-1, "Playlist not found");
+			$row = $this->db("SELECT position FROM playlists_videos WHERE purl = :p AND url = :v", false, ["p" => $p, "v" => $v]);
+			if (($row["count"] ?? 0) != 1) return $this->api_message(-1, "Video is not in this playlist");
+			$this->db("DELETE FROM playlists_videos WHERE purl = :p AND url = :v", false, ["p" => $p, "v" => $v]);
+			$this->db("UPDATE playlists_videos SET position = position - 1 WHERE position > :pos AND purl = :p", false, ["pos" => (int)$row["data"]["position"], "p" => $p]);
+			return $this->api_message(1, "Removed");
+		}
 	}
 ?>

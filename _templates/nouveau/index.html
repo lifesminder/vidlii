@@ -3,6 +3,9 @@
 {%block title%}{{config.title}}{%if config.slogan != ""%} - {{config.slogan}}{%endif%}{%endblock%}
 
 {%block body%}
+    {%if activated_now%}
+    <div style="border: 1.5px solid green;padding:6px;text-align:center;margin:11px auto;font-size:14px;font-weight:bold;max-width:960px">Your account is now activated!</div>
+    {%endif%}
     <main class="bottom_wrapper">
         <section class="h_l">
             {%if session.session != -1%}

@@ -229,6 +229,97 @@
             return $parts;
         }
 
+        /* One value of the settings table (the same rows the templates see as config.NAME); $default when the row doesn't exist */
+        public function config(string $name, string $default = ""): string {
+            $row = $this->db("SELECT value FROM settings WHERE name = :n", false, ["n" => $name]);
+            return ($row["count"] ?? 0) == 1 ? (string)$row["data"]["value"] : $default;
+        }
+
+        /* ---- user_handles: alias_type -1 = former display name, 1 = /c/alias, 2 = @alias ---- */
+        const ALIAS_OLD = -1, ALIAS_CHANNEL = 1, ALIAS_HANDLE = 2;
+
+        /* partners, moderators and administrators */
+        public function ranked(array $user): bool {
+            return !empty($user["partner"]) || !empty($user["is_mod"]) || !empty($user["is_admin"]);
+        }
+
+        /* the user an alias of that type belongs to (id, username, displayname, rank and mention columns), or null */
+        public function aliasOwner(string $alias, int $type): ?array {
+            $found = $this->db("SELECT users.id, users.username, users.displayname, users.partner, users.is_mod, users.is_admin, users.can_mention FROM user_handles INNER JOIN users ON users.id = user_handles.user_id WHERE user_handles.alias = :a AND user_handles.alias_type = :t LIMIT 1", false, ["a" => $alias, "t" => $type]);
+            return (($found["count"] ?? 0) == 1) ? $found["data"] : null;
+        }
+
+        /* Handle management of one user (partners, moderators, administrators). Each returns ["ok" => bool, "message" => text, ...]. $type 1 = /c/alias, 2 = @alias */
+        public function handleAdd(array $user, int $type, string $alias): array {
+            $id = (int)$user["id"]; $alias = trim($alias);
+            if (!$this->ranked($user)) return ["ok" => false, "message" => "Only partners, moderators and administrators can have handles."];
+            if (!in_array($type, [1, 2], true) || !preg_match("/^[\\p{L}\\p{N}_\\-.]{3,30}$/u", $alias)) return ["ok" => false, "message" => "A handle has 3 to 30 letters (any language), digits, dots, dashes or underscores."];
+            if ((int)($this->db("SELECT count(*) AS c FROM user_handles WHERE user_id = :id AND alias_type > 0", false, ["id" => $id])["data"]["c"] ?? 0) >= 5) return ["ok" => false, "message" => "You can have up to 5 handles."];
+            if (($this->db("SELECT user_id FROM user_handles WHERE alias = :a AND alias_type = :t", false, ["a" => $alias, "t" => $type])["count"] ?? 0) > 0) return ["ok" => false, "message" => "This handle is already taken!"];
+            if ($type == 2 && ($this->db("SELECT id FROM users WHERE (displayname = :a OR username = :a) AND id <> :id", false, ["a" => $alias, "id" => $id])["count"] ?? 0) > 0) return ["ok" => false, "message" => "This handle is the name of another user!"];
+            $this->db("INSERT INTO user_handles (alias, alias_type, user_id, featured) VALUES (:a, :t, :id, 0)", false, ["a" => $alias, "t" => $type, "id" => $id]);
+            $label = ($type == 1 ? "/c/" : "@").$alias;
+            return ["ok" => true, "message" => "$label has been added!", "data" => ["value" => "$type:$alias", "alias" => $alias, "alias_type" => $type, "label" => $type == 1 ? "/c/$alias" : "/@$alias", "name" => $label]];
+        }
+
+        public function handleRemove(array $user, int $type, string $alias): array {
+            if ($type < 1) return ["ok" => false, "message" => "Invalid handle!"];
+            $this->db("DELETE FROM user_handles WHERE user_id = :id AND alias = :a AND alias_type = :t", false, ["id" => (int)$user["id"], "a" => $alias, "t" => $type]);
+            return ["ok" => true, "message" => "Handle removed!", "data" => ["value" => "$type:$alias"]];
+        }
+
+        /* the handle the channel is addressed by; type 0 = the display name */
+        public function handleAddress(array $user, int $type, string $alias): array {
+            $id = (int)$user["id"];
+            if ($type > 0 && !$this->ranked($user)) return ["ok" => false, "message" => "Only partners, moderators and administrators can have handles."];
+            $this->db("UPDATE user_handles SET featured = 0 WHERE user_id = :id", false, ["id" => $id]);
+            if ($type > 0) $this->db("UPDATE user_handles SET featured = 1 WHERE user_id = :id AND alias = :a AND alias_type = :t", false, ["id" => $id, "a" => $alias, "t" => $type]);
+            return ["ok" => true, "message" => $type > 0 ? "Your channel is now addressed by this handle." : "Your channel is addressed by your display name.", "data" => ["value" => "$type:$alias"]];
+        }
+
+        /* The address a channel is known by when its owner (partner, moderator or administrator) picked a handle: "/c/alias" or "/@alias", else null.
+           $name is a username or display name; the table is read once per request. */
+        private ?array $addresses = null;
+        public function channelAddress(string $name): ?string {
+            if ($this->addresses === null) {
+                $this->addresses = [];
+                $rows = $this->db("SELECT users.username, users.displayname, user_handles.alias, user_handles.alias_type FROM user_handles INNER JOIN users ON users.id = user_handles.user_id WHERE user_handles.featured = 1 AND user_handles.alias_type > 0 AND (users.partner = 1 OR users.is_mod = 1 OR users.is_admin = 1)", true);
+                foreach (($rows["data"] ?? []) as $row) {
+                    $address = ($row["alias_type"] == 1 ? "/c/" : "/@").rawurlencode($row["alias"]);
+                    $this->addresses[mb_strtolower($row["username"])] = $address;
+                    $this->addresses[mb_strtolower($row["displayname"])] = $address;
+                }
+            }
+            return $this->addresses[mb_strtolower($name)] ?? null;
+        }
+
+        /* Rewrites links to /user/<name> in a rendered page so they lead to the channel's handle address instead */
+        public function handleLinks(string $page): string {
+            if (!str_contains($page, "/user/")) return $page;
+            $this->channelAddress("");
+            if (!$this->addresses) return $page;
+            return preg_replace_callback('~(href=["\']|<uri>)((?:https?://[^/"\'<>\s]+)?)/user/([^/"\'<>?#\s]+)~i', function($m) {
+                $address = $this->channelAddress(rawurldecode(html_entity_decode($m[3])));
+                return $address === null ? $m[0] : $m[1].$m[2].$address;
+            }, $page);
+        }
+
+        /* the current display name of a user who used $name before (null while $name is somebody's current name) */
+        public function renamedTo(string $name): ?string {
+            $now = $this->db("SELECT id FROM users WHERE username = :n OR displayname = :n LIMIT 1", false, ["n" => $name]);
+            if (($now["count"] ?? 0) > 0) return null;
+            $owner = $this->aliasOwner($name, self::ALIAS_OLD);
+            return $owner ? $owner["displayname"] : null;
+        }
+
+        /* the username an @mention reaches: anybody by display name, partners/moderators/administrators also by their @handle */
+        public function mentionTarget(string $name): ?string {
+            $user = $this->db("SELECT username FROM users WHERE displayname = :n AND can_mention = 1 AND banned = 0 LIMIT 1", false, ["n" => $name]);
+            if (($user["count"] ?? 0) == 1) return $user["data"]["username"];
+            $owner = $this->aliasOwner($name, self::ALIAS_HANDLE);
+            return ($owner && $this->ranked($owner) && !empty($owner["can_mention"])) ? $owner["username"] : null;
+        }
+
         public function db(string $query, bool $alwaysKeyed = false, array $arguments = []): array {
 			$data = [];
             $connection = $this->connection();
@@ -305,7 +396,7 @@
             $session = $this->db("SELECT session, user, ip, remembered from sessions where session = '$cookie'");
             if($session["count"] == 1) {
                 $session = $session["data"];
-                $session["user"] = $this->db("SELECT id, username, displayname, is_admin, is_mod, partner from users where id = ".$session["user"]);
+                $session["user"] = $this->db("SELECT id, username, displayname, is_admin, is_mod, partner, activated from users where id = ".$session["user"]);
                 if($session["user"]["count"] == 1) $session["user"] = $session["user"]["data"];
             } else {
                 $session = ["session" => -1, "user" => ["id" => -1, "username" => "Guest", "displayname" => "Guest"]];

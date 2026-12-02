@@ -9,6 +9,12 @@
     $router = new \Bramus\Router\Router();
     $api = $vidlii->api;
 
+    /* every link to /user/<name> of a channel with a handle address leads to that address */
+    ob_start(function($page) use($api) {
+        foreach(headers_list() as $header) if(stripos($header, "content-type:") === 0 && !preg_match('~text/html|xml~i', $header)) return $page;
+        try { return $api->handleLinks($page); } catch(\Throwable $e) { return $page; }
+    });
+
     $router->before("GET|POST", "/(.*)", function() {
         global $engine;
         if($_ENV["setup"] && !str_starts_with(strtolower($_SERVER["REQUEST_URI"]), "/setup")) {
@@ -29,8 +35,9 @@
         $feed["inbox"] = $args["inbox"];
         $feed["popular_videos"] = ["count" => count($args["popular"]), "data" => $args["popular"]];
         unset($args["inbox"], $args["popular"], $args["cookie_h"]);
-        $engine->template("nouveau/index.html", $args + ["feed" => $feed]);
+        $engine->template("nouveau/index.html", $args + ["feed" => $feed, "activated_now" => ($_GET["m"] ?? "") === "cr"]);
     });
+    $router->all("/index", function() { header("Location: /".(($_SERVER["QUERY_STRING"] ?? "") !== "" ? "?".$_SERVER["QUERY_STRING"] : "")); exit(); });
     $router->all("/videos", function() {
         require_once "_includes/init.php";
 
@@ -379,10 +386,20 @@
     });
     $router->all("/api/(.*)", function($query) {
         global $api;
+        $me = $api->session()["user"];
+        if(($me["id"] ?? -1) >= 0 && empty($me["activated"]) && !str_starts_with($query, "auth/")) {
+            header("Content-Type: application/json"); http_response_code(403);
+            echo json_encode(["status" => -1, "message" => "Click the activation link we sent to your email to use VidLii to its fullest! (Check the spam folder!)"]); exit();
+        }
         $api->point($query, $_SERVER['REQUEST_METHOD'], ($_SERVER['REQUEST_METHOD'] == "POST") ? $_POST : $_GET, $_FILES);
     });
     $router->mount("/user", function() use($router, $engine) {
         $channel = function($user, $page) use($engine) {
+            if($renamed = $engine->api->renamedTo($user)) { header("Location: /user/".rawurlencode($renamed).($page != "index" ? "/".$page : "")); exit(); }
+            if($_SERVER["REQUEST_METHOD"] == "GET" && ($address = $engine->api->channelAddress(rawurldecode($user)))) {
+                $query = (string)($_SERVER["QUERY_STRING"] ?? "");
+                header("Location: ".$address.($page != "index" ? "/".$page : "").($query != "" ? "?".$query : "")); exit();
+            }
             $_GET["user"] = $user;
             $userModule = new \VidLii\Modules\User($user);
             require_once "_includes/init.php";
@@ -410,6 +427,7 @@
     $router->all("/login", function() use($api, $engine) {
         $args = []; $session = $api->session();
         if(isset($_GET["next"]) && $_GET["next"] != "") $args["next"] = $_GET["next"];
+        if(isset($_GET["activate"]) && $_GET["activate"] != "") $args["activate"] = $_GET["activate"];
         if($_SERVER["REQUEST_METHOD"] == "POST") {
             if($session["user"]["id"] >= 0) {
                 $args["message"] = "You already signed in";
@@ -429,7 +447,9 @@
                     ]);
                     if($result["status"] == 0) {
                         $next = $_GET["next"] ?? "";
-                        if(trim($next) != "") {
+                        if(!empty($_GET["activate"])) {
+                            header("Location: /activate?code=".urlencode((string)$_GET["activate"]));
+                        } else if(trim($next) != "") {
                             header("Location: $next");
                         } else {
                             header("Location: /");
@@ -486,6 +506,18 @@
                             "birthday" => $birthday
                         ]);
                         if($result["status"] == 1) {
+                            $mailer = new \VidLii\Mailer($api);
+                            if($mailer->verification()) {
+                                /* the account stays inactive until the link in the e-mail is opened */
+                                $site = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] != "off" ? "https" : "http")."://".$_SERVER["HTTP_HOST"];
+                                $name = htmlspecialchars($username);
+                                $api->db("UPDATE users SET activated = 0 WHERE username = :u", false, ["u" => $name]);
+                                if(!$mailer->activation($name, htmlspecialchars($email), $site)) {
+                                    $api->db("DELETE FROM users WHERE username = :u", false, ["u" => $name]);
+                                    $args["message"] = "We couldn't send the verification e-mail: ".htmlspecialchars($mailer->error);
+                                    $engine->template("nouveau/signup.html", $args); exit();
+                                }
+                            }
                             $result = $auth->login([
                                 "username" => $username,
                                 "password" => $password,
@@ -676,7 +708,7 @@
     // Upload page (module: src/modules/Upload.php)
     $router->all("/upload", function() use($engine) {
         $module = new \VidLii\Modules\Upload();
-        if(!$module->signedIn()) { header("Location: /login?next=/upload"); exit(); }
+        if(!$module->signedIn()) { header("Location: /login?next=".urlencode($_SERVER["REQUEST_URI"] ?? "/upload")); exit(); }
         [$template, $args] = $module->show($_GET, $engine->categories());
         if($template == "redirect") { header("Location: ".$args["to"]); exit(); }
         $engine->template($template, $args);
@@ -753,6 +785,20 @@
         $rss = new \VidLii\RSS($_SERVER["DOCUMENT_ROOT"]);
         $rss->show($user);
     });
+    // Monthly video contest (module: src/modules/Contest.php)
+    $router->get("/contest", function() use($engine) {
+        require_once "_includes/init.php";
+        global $api;
+        [$template, $args] = (new \VidLii\Modules\Contest())->show($api->session(), user_ip(), isTorRequest());
+        $engine->template($template, $args);
+    });
+    // Admin election (module: src/modules/Election.php)
+    $router->all("/election", function() use($engine) {
+        require_once "_includes/init.php";
+        global $api;
+        [$template, $args] = (new \VidLii\Modules\Election())->show($_GET, $_POST, $api->session());
+        $engine->template($template, $args);
+    });
     // Embeddable player (module: src/modules/Embed.php); standalone page, no site layout
     $router->get("/embed", function() use($engine) {
         [$template, $args] = (new \VidLii\Modules\Embed())->show($_GET, $_COOKIE);
@@ -771,24 +817,25 @@
         $system_page = "$url.php";
         $handle_type = 0;
 
-        if($urls[0] == "c") {
+        /* /c/alias and /@alias belong to partners, moderators and administrators; /@name also reaches any channel by its display name */
+        if($urls[0] == "c" && count($urls) > 1) {
             $handle_type = 1;
             unset($urls[0]); $urls = array_values($urls);
-            $handle = $api->db("SELECT * from handles where handle = \"".$urls[0]."\" and type = $handle_type");
-            if($handle["count"] == 1) {
-                $urls[0] = $api->db("SELECT username from users where id = '".$handle["data"]["user"]."'")["data"]["username"];
-            }
-        } else if($urls[0][0] == "@") {
+            $owner = $api->aliasOwner($urls[0], 1);
+            $urls[0] = ($owner && $api->ranked($owner)) ? $owner["username"] : "";
+        } else if($urls[0] != "" && $urls[0][0] == "@") {
             $handle_type = 2;
-            $urls[0] = substr($urls[0], 1, strlen($urls[0]));
-            $handle = $api->db("SELECT * from handles where handle = \"".$urls[0]."\" and type = $handle_type");
-            if($handle["count"] == 1) {
-                $urls[0] = $api->db("SELECT username from users where id = '".$handle["data"]["user"]."'")["data"]["username"];
-            }
+            $urls[0] = substr($urls[0], 1);
+            $owner = $api->aliasOwner($urls[0], 2);
+            if($owner && $api->ranked($owner)) $urls[0] = $owner["username"];
         }
 
-        $profile_page = ($handle_type > 0) ? (bool)$api->db("SELECT count(*) from users where id = '".$handle["data"]["user"]."'")["data"]["count(*)"]
-                                           : (bool)$api->db("SELECT count(*) from users where username = '".$urls[0]."' or displayname = '".$urls[0]."'")["data"]["count(*)"];
+        $profile_page = $urls[0] != "" && (bool)$api->db("SELECT count(*) FROM users WHERE username = :u OR displayname = :u", false, ["u" => $urls[0]])["data"]["count(*)"];
+
+        if($profile_page && $handle_type == 0 && $_SERVER["REQUEST_METHOD"] == "GET" && ($address = $api->channelAddress($urls[0]))) {
+            $query = (string)($_SERVER["QUERY_STRING"] ?? "");
+            header("Location: ".$address.(isset($urls[1]) ? "/".implode("/", array_slice($urls, 1)) : "").($query != "" ? "?".$query : "")); exit();
+        }
 
         if($profile_page) {
             $_GET["user"] = $urls[0];
@@ -814,7 +861,9 @@
             $engine->template("page.html", ["title" => $title, "content" => $content, "page_type" => "Static"]);
         } else {
             if(file_exists($system_page)) include_once $system_page;
-            else {
+            else if($handle_type == 0 && ($renamed = $api->renamedTo($urls[0]))) {
+                header("Location: /user/".rawurlencode($renamed).(isset($urls[1]) ? "/".$urls[1] : "")); exit();
+            } else {
                 $feed = new \VidLii\API\Feed($_SERVER["DOCUMENT_ROOT"]);
                 $engine->template("nouveau/error.html", ["featured" => $feed->index(["show" => "featured"])]);
             }

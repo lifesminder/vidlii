@@ -74,7 +74,7 @@
 
 	function mention($text) {
 		$text = preg_replace_callback('/\b((\d+:){1,2}+\d+)\b/', 'process_clickable_length', $text);
-		return preg_replace('/(?<!\S)@([0-9a-zA-Z]+)/', '<a href="/user/$1">@$1</a>', $text);
+		return preg_replace('/(?<!\S)@([\p{L}\p{N}_]+(?:[.\-][\p{L}\p{N}_]+)*)/u', '<a href="/@$1">@$1</a>', $text);
 	}
 
 	function notification($Message,$Redirect,$Color = "red") {

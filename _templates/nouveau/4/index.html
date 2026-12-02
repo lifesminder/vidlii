@@ -20,7 +20,6 @@
                 <input type="hidden" name="cst" value="{{cst}}">
                 <h3>Home page</h3>
                 <label><input type="checkbox" name="c_featured"{%if profile.c_featured == 1%} checked{%endif%}> Show your latest upload as the featured video</label>
-                <label><input type="checkbox" name="c_videos"{%if profile.c_videos == 1%} checked{%endif%}> Show the Uploads section</label>
                 <label><input type="checkbox" name="c_featured_channels"{%if profile.c_featured_channels == 1%} checked{%endif%}> Show Featured Channels beside the page</label>
                 <h3>Tabs</h3>
                 <label><input type="checkbox" name="c_favorites"{%if profile.c_favorites == 1%} checked{%endif%}> Show your favorite videos</label>
@@ -75,23 +74,33 @@
             </div>
         </li>
         {%endif%}
-        {%if videos.count > 0 and profile.c_videos == 1%}
+        {%for section in sections%}
+        {%if section.videos|length > 0%}
         <li class="feed-item-container yt-section-hover-container browse-list-item-container branded-page-box vve-check">
+            {%if owner%}
+            <form method="post" action="{{request_url}}" class="c4-section-tools">
+                <input type="hidden" name="cst" value="{{cst}}">
+                <input type="hidden" name="at" value="{{section.at}}">
+                <button type="submit" name="home_section" value="up" title="Move up">&#9650;</button>
+                <button type="submit" name="home_section" value="down" title="Move down">&#9660;</button>
+                <button type="submit" name="home_section" value="remove" title="Remove this section">&#10005;</button>
+            </form>
+            {%endif%}
             <div class="feed-item-dismissable">
                 <div class="feed-item-main feed-item-no-author">
                     <div class="feed-item-main-content">
                         <div class="shelf-wrapper clearfix">
-                            {% if videos.count > 0 %}
+                            {% if section.videos|length > 0 %}
                             <div class="expanded-shelf shelf-item vve-check yt-uix-expander yt-uix-expander-collapsed yt-section-hover-container">
                                 <h2 class="branded-page-module-title">
-                                    <a href="{{handle}}/videos?view=0&amp;sort=dd&amp;shelf_id=1" class="yt-uix-sessionlink branded-page-module-title-link spf-nolink">
+                                    <a href="{{section.link}}" class="yt-uix-sessionlink branded-page-module-title-link spf-nolink">
                                         <span class="branded-page-module-title-text">
-                                            <span class="">Uploads</span>
+                                            <span class="">{{section.title}}</span>
                                         </span>
                                     </a>
                                 </h2>
                                 <ul class="expanded-shelf-content-list clearfix">
-                                    {% for video in videos.data %}
+                                    {% for video in section.videos %}
                                     <li class="expanded-shelf-content-item-wrapper">
                                         <div class="yt-lockup clearfix expanded-shelf-content-item yt-lockup-video yt-lockup-tile fluid vve-check">
                                             <div class="yt-lockup-dismissable">
@@ -142,7 +151,61 @@
                 </div>
             </div>
         </li>
-        {%elseif not (profile.c_featured == 1 and featured_video is defined)%}
+        {%elseif owner%}
+        <li class="feed-item-container branded-page-box">
+            {%if owner%}
+            <form method="post" action="{{request_url}}" class="c4-section-tools">
+                <input type="hidden" name="cst" value="{{cst}}">
+                <input type="hidden" name="at" value="{{section.at}}">
+                <button type="submit" name="home_section" value="up" title="Move up">&#9650;</button>
+                <button type="submit" name="home_section" value="down" title="Move down">&#9660;</button>
+                <button type="submit" name="home_section" value="remove" title="Remove this section">&#10005;</button>
+            </form>
+            {%endif%}
+            <h2 class="branded-page-module-title"><span class="branded-page-module-title-text">{{section.title}}</span></h2>
+            <p class="c4-section-empty">
+                {%if section.type == "uploads"%}You don't have any recent uploads, so this will not appear on your channel. To add content, <a href="/upload">upload a video</a>.{%else%}This section has no videos yet, so it will not appear on your channel.{%endif%}
+            </p>
+        </li>
+        {%endif%}
+        {%endfor%}
+        <style>
+            .c4-section-tools { float: right; margin: 8px 12px 0 0; opacity: 0; transition: opacity .15s; }
+            li:hover > .c4-section-tools { opacity: 1; }
+            .c4-section-tools button { border: 0; background: none; color: #888; cursor: pointer; font-size: 12px; padding: 2px 4px; }
+            .c4-section-tools button:hover { color: #167ac6; }
+            .c4-section-empty { padding: 4px 20px 16px; color: #666; }
+            #c4-add-section-box { padding: 12px 20px; }
+            #c4-add-section { display: none; }
+            #c4-add-section select, #c4-add-section input[type=text] { display: block; margin: 8px 0; min-width: 260px; }
+        </style>
+        {%if owner%}
+        <li class="branded-page-box" id="c4-add-section-box">
+            <button type="button" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default" onclick="document.getElementById('c4-add-section').style.display = 'block'; this.style.display = 'none';"><span class="yt-uix-button-content">Add a section</span></button>
+            <form method="post" action="{{request_url}}" id="c4-add-section">
+                <input type="hidden" name="cst" value="{{cst}}">
+                <select name="type" onchange="var f = this.form; for (var i = 0; i < f.children.length; i++) { var w = f.children[i].getAttribute('data-for'); if (w) f.children[i].style.display = w == this.value ? 'block' : 'none'; }">
+                    <option value="uploads">Uploads</option>
+                    <option value="popular">Popular uploads</option>
+                    <option value="playlist">Single playlist</option>
+                    <option value="videos">Selected videos</option>
+                </select>
+                <input type="text" name="title" maxlength="60" placeholder="Section title (optional)">
+                <div data-for="playlist" style="display: none;">
+                    <select name="playlist">
+                        {%for playlist in all_playlists.data%}<option value="{{playlist.purl}}">{{playlist.title}}</option>{%endfor%}
+                    </select>
+                </div>
+                <div data-for="videos" style="display: none;">
+                    <select name="videos[]" multiple size="8">
+                        {%for video in owner_videos.data%}<option value="{{video.url}}">{{video.title}}</option>{%endfor%}
+                    </select>
+                </div>
+                <button type="submit" name="home_section" value="add" class="yt-uix-button yt-uix-button-size-default yt-uix-button-primary"><span class="yt-uix-button-content">Add section</span></button>
+            </form>
+        </li>
+        {%endif%}
+        {%if sections|length == 0 and not owner and not (profile.c_featured == 1 and featured_video is defined)%}
         <p class="display-message">
             This profile has nothing to show.
         </p>

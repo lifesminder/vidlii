@@ -20,7 +20,7 @@
             {%elseif remove == "favorite"%}
             <a href="/ajax/df/favorite?v={{video.url}}"><button type="button">Remove from Favorites</button></a>
             {%elseif remove == "playlist"%}
-            <a href="/ajax/df/remove_playlist?v={{video.url}}&p={{video.purl}}"><button type="button">Remove from Playlist</button></a>
+            <a href="/ajax/df/remove_playlist?v={{video.url}}&p={{video.purl}}" data-vl-action="playlist.remove" data-vl-arg-v="{{video.url}}" data-vl-arg-p="{{video.purl}}" data-vl-done="remove:tr"><button type="button">Remove from Playlist</button></a>
             {%endif%}
         </td>
     </tr>

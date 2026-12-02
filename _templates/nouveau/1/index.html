@@ -147,7 +147,7 @@
                         </div>
                         {%for playlist in playlists.data%}
                         <div class="pl_row" id="pl_{{playlist.purl}}">
-                            <div class="playlist"><a href="/playlist?p={{playlist.purl}}"><img src="{{playlist.thumbnail_url}}" alt=""></a></div>
+                            <div class="playlist"><a href="/playlist?p={{playlist.purl}}"><img src="/vi/{{playlist.thumbnail}}/sqdefault.jpg" alt=""></a></div>
                             <div class="pl_info">
                                 <a href="/playlist?p={{playlist.purl}}">{{playlist.title}}</a>
                                 {%if playlist.description%}<em>{{playlist.description|slice(0, 120)}}</em>{%else%}<em>No Description...</em>{%endif%}

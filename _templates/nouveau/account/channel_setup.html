@@ -1,6 +1,55 @@
 {%extends "nouveau/account/frame.html"%}
 
+{%macro handle_rows(handles, cst, profile, standalone)%}
+        <tr>
+            <td align="right"><label for="address">Channel Address:</label></td>
+            <td>
+                {%if standalone%}<span data-vl-form="channel.handle_address" data-vl-reload data-vl-note="#vl-handle-note">{%endif%}
+                <select name="address" id="address"{%if standalone%} onchange="document.getElementById('vl-address-save').classList.add('show')"{%endif%}>
+                    <option value="">/user/{{profile.displayname}}</option>
+                    {%for h in handles%}<option value="{{h.alias_type}}:{{h.alias}}" data-h="{{h.alias_type}}:{{h.alias}}"{%if h.featured%} selected{%endif%}>{%if h.alias_type == 1%}/c/{%else%}@{%endif%}{{h.alias}}</option>{%endfor%}
+                </select>
+                {%if standalone%}<button type="button" id="vl-address-save" data-vl-send>Save</button>
+                </span>{%endif%}
+            </td>
+        </tr>
+        <tr>
+            <td class="vl-handles-label">Handles:</td>
+            <td>
+                <div class="vl-handle-add" data-vl-form="channel.handle_add" data-vl-into="#vl-handle-list, #address" data-vl-template="#vl-handle-row, #vl-handle-opt" data-vl-position="append" data-vl-remove="#vl-handle-none" data-vl-note="#vl-handle-note">
+                    <select name="handle_type"><option value="2">@</option><option value="1">/c/</option></select>
+                    <input type="text" name="handle" maxlength="30" size="24" placeholder="Add a handle" autocomplete="off">
+                    <button type="button" data-vl-send>Add</button>
+                    <span id="vl-handle-note"></span>
+                </div>
+                <div id="vl-handle-list">{%for h in handles%}
+                    <div class="vl-handle" data-h="{{h.alias_type}}:{{h.alias}}"><b>{%if h.alias_type == 1%}/c/{%else%}@{%endif%}{{h.alias}}</b>
+                        <button type="button" data-vl-form="channel.handle_remove" data-vl-send data-vl-value="{{h.alias_type}}:{{h.alias}}" data-vl-delete="[data-h='{{h.alias_type}}:{{h.alias}}']" data-vl-note="#vl-handle-note">Remove</button></div>{%endfor%}
+                </div>
+                <input type="hidden" name="cst" value="{{cst}}">
+                <template id="vl-handle-row"><div class="vl-handle" data-h="{value}"><b data-vl-f="name"></b>
+                    <button type="button" data-vl-form="channel.handle_remove" data-vl-send data-vl-value="{value}" data-vl-delete="[data-h='{value}']" data-vl-note="#vl-handle-note">Remove</button></div></template>
+                <template id="vl-handle-opt"><option value="{value}" data-h="{value}" data-vl-f="label"></option></template>
+            </td>
+        </tr>
+{%endmacro%}
+
 {%block content%}
+{%if can_handle%}
+<style>
+    .vl-handles-label { text-align: right; vertical-align: top; padding-top: 5px; }
+    .vl-handle { display: flex; align-items: center; margin: 0 0 4px 0; }
+    .vl-handle b { margin-right: 6px; }
+    .vl-handle-add { display: flex; align-items: center; gap: 4px; margin: 0 0 8px 0; }
+    #vl-handle-none { margin: 0 0 4px 0; color: #666; }
+    #vl-handle-note { margin-left: 2px; font-weight: bold; }
+    #vl-handle-note.vl-ok { color: #008000; }
+    #vl-handle-note.vl-err { color: #ff0000; }
+    #vl-address-save { display: none; }
+    #vl-address-save.show { display: inline-block; }
+    .vl-hidden { display: none; }
+</style>
+{%endif%}
 <form action="/channel_setup" method="POST" enctype="multipart/form-data">
     <div style="position: relative; font-weight: bold; text-align: center;overflow:hidden; padding: 0 0 10px 0; width:771px">
         <div style="float: left"><img src="/vi/ava/{{profile.displayname}}.jpg" width="100" height="100" class="avt" alt="{{profile.displayname}}">{%if has_avatar%}<a href="javascript:void(0)" onclick="filter_box()" style="display: block; font-weight: normal">Filters</a>{%endif%}</div>
@@ -102,10 +151,17 @@
                 </select>
             </td>
         </tr>
+        {%if can_handle%}{{_self.handle_rows(handles, cst, profile, false)}}{%endif%}
         <tr>
             <td colspan="2"><input type="submit" value="Update" name="update_channel"></td>
         </tr>
     </table>
 </form>
+{%elseif can_handle%}
+<div style="border-top:1px solid #ccc;margin-bottom:10px"></div>
+<h4>Channel Handles</h4>
+<table cellspacing="6">
+    {{_self.handle_rows(handles, cst, profile, true)}}
+</table>
 {%endif%}
 {%endblock%}

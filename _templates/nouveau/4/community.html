@@ -18,7 +18,7 @@
     <ul id="browse-items-primary">
         {% if owner %}
         <li id="channels-feeds-posting">
-            <form method="post" action="{{request_url}}" class="add-bulletin-form">
+            <form method="post" action="{{request_url}}" class="add-bulletin-form" data-vl-form="channel.status" data-vl-into="#browse-items-primary" data-vl-after="#channels-feeds-posting" data-vl-template="#vl-c4-post" data-vl-remove="#c4-no-posts">
                 <input type="hidden" name="cst" value="{{cst}}">
                 <h3 class="add-bulletin-form-title">Share an update with your subscribers</h3>
                 <textarea name="activity" maxlength="500" placeholder="Share what's new"></textarea>
@@ -41,7 +41,10 @@
             </div>
         </li>
         {% else %}
-        <li><p class="display-message">{% if shown %}This channel hasn't posted yet{% else %}This channel doesn't show its posts{% endif %}</p></li>
+        <li id="c4-no-posts"><p class="display-message">{% if shown %}This channel hasn't posted yet{% else %}This channel doesn't show its posts{% endif %}</p></li>
         {% endfor %}
     </ul>
+{% if owner %}
+    <template id="vl-c4-post"><li class="c4-post" id="post_{id}"><a href="{{handle}}" class="c4-post-avatar"><img src="/vi/ava/{{profile.displayname}}.jpg" alt="{{profile.displayname}}" width="48" height="48"></a><div class="c4-post-body"><div class="c4-post-header"><a href="{{handle}}" class="c4-post-author">{{profile.displayname}}</a><span class="c4-post-time">1 second ago</span><a class="c4-post-remove" href="{{handle}}/community?remove_post={id}">Delete</a></div><div class="c4-post-text" data-vl-h="html"></div></div></li></template>
+    {% endif %}
 {% endblock %}

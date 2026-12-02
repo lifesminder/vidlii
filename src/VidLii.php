@@ -16,16 +16,14 @@
             }
 
             $this->path = $path;
+            $this->api = new API($_SERVER["CONFIG_ROOT"]);
 
             if(empty($_ENV)) {
                 $env = \Dotenv\Dotenv::createImmutable($_SERVER["DOCUMENT_ROOT"]);
                 $env->safeLoad();
                 $_ENV["setup"] = (!file_exists($_SERVER["DOCUMENT_ROOT"]."/.env"));
             }
-
-            $this->api = new API($_SERVER["CONFIG_ROOT"]);
         }
-
 
         // Name of the active theme: the "theme" value of .env, "nouveau" when it's empty, invalid or the theme doesn't exist.
         public static function theme(): string {
@@ -153,6 +151,10 @@
                 if($seconds < 10) $seconds = "0$seconds";
                 return ($hours > 0) ? "$hours:$minutes:$seconds" : "$minutes:$seconds";
             });
+            // Subscribers of a user, straight from the database (the session only carries what was loaded at sign in)
+            $subscribers = new \Twig\TwigFunction("subscribers", function($username) {
+                return (int)($this->api->db("SELECT subscribers FROM users WHERE username = :u", false, ["u" => (string)$username])["data"]["subscribers"] ?? 0);
+            });
             $urlEncode = new \Twig\TwigFunction("urlencode", function($url) { return urlencode($url); });
             $urlDecode = new \Twig\TwigFunction("urldecode", function($url) { return urldecode($url); });
 
@@ -181,6 +183,7 @@
             $twig->addFunction($helpArticle);
             $twig->addFunction($secondsToTime);
             $twig->addFunction($ratings);
+            $twig->addFunction($subscribers);
             $twig->addFunction($urlEncode);
             $twig->addFunction($urlDecode);
             $parsedown = new \Parsedown();
@@ -208,7 +211,7 @@
             $LOGO_VALUE = $this->api->db("SELECT value FROM settings WHERE name = 'logo'", true)["value"] ?? 0;
             $LOGO_VALUE = ($LOGO_VALUE == "0") ? "/img/Vidlii6.png" : "/img/$LOGO_VALUE.png";
             $args["config"]["logo"] = $LOGO_VALUE;
-            $args["q"] = (isset($_GET["q"]) && $_GET["q"] != "") ? $_GET["q"] : null;
+            $args["q"] = (isset($_GET["q"]) && $_GET["q"] != "") ? $_GET["q"] : ((isset($_GET["search_query"]) && is_string($_GET["search_query"]) && $_GET["search_query"] != "") ? $_GET["search_query"] : null);
             $args["session"] = $this->api->session();
             $args["cookie"] = $_COOKIE;
 
@@ -218,13 +221,51 @@
             }
 
             if(!$return) {
-                if(file_exists($fullfile)) echo $twig->render($file, $args);
+                if(file_exists($fullfile)) echo self::spf($twig->render($file, $args));
                 else $this->template("error.html");
             } else {
                 if(file_exists($fullfile)) return $twig->render($file, $args);
                 else return -1;
             }
 		}
+
+        /**
+         * Dynamic loading (SPF), as YouTube did it in 2017-2018: a link with the "spf-link" class is requested with ?spf=navigate and answers with JSON fragments
+         * (title, head, and the content of the elements named in "body") instead of the whole page. Whatever can't be split (no markers in the theme, or pages
+         * with their own player or forms of their own) asks the browser to load the page normally ("reload").
+         */
+        public static function spf(string $html): string {
+            $type = (string)($_GET["spf"] ?? "");
+            if(!preg_match('/^(navigate|navigate-back|navigate-forward|load)$/', $type) || headers_sent()) return $html;
+
+            header("Content-Type: application/json; charset=utf-8");
+            header("Cache-Control: no-cache");
+            $path = strtolower((string)parse_url($_SERVER["REQUEST_URI"] ?? "/", PHP_URL_PATH));
+            $reload = json_encode(["reload" => true]);
+            if(preg_match('~^/(watch|login|logout|register|upload|admin|embed|api|special_videos)(/|$)~', $path)) return $reload;
+
+            $between = function(string $name) use ($html) {
+                $start = strpos($html, "<!--spf:$name-->");
+                $end = strpos($html, "<!--/spf:$name-->");
+                if($start === false || $end === false || $end < $start) return null;
+                $start += strlen("<!--spf:$name-->");
+                return substr($html, $start, $end - $start);
+            };
+            $content = $between("content");
+            if($content === null) return $reload;
+
+            $response = ["body" => ["content" => $content]];
+            if(($guide = $between("guide-toplevel")) !== null) $response["body"]["guide-toplevel"] = $guide;
+            if(($head = $between("head")) !== null && trim($head) != "") $response["head"] = $head;
+            if(preg_match('~<title>(.*?)</title>~si', $html, $title)) $response["title"] = html_entity_decode(trim($title[1]), ENT_QUOTES);
+            return json_encode($response, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES);
+        }
+
+        // Fetch configuration
+        function config(string $name) {
+            $configuration = $this->api->db("SELECT value from settings where name = :name", false, ["name" => $name]);
+            return $configuration;
+        }
 
         // Encrypt/Decrypt
         function encrypt(string $data, string $key = ""): string {

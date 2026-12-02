@@ -2,46 +2,99 @@
 
 {% block body %}
     <style>
-        .c4-comment-form { margin: 0 0 24px 0; }
-        .c4-comment-form textarea { width: 100%; box-sizing: border-box; min-height: 60px; padding: 8px; border: 1px solid #ccc; font: 13px Arial, sans-serif; }
-        .c4-comment-form .comment-simplebox-buttons { margin-top: 8px; text-align: right; }
-        .c4-comment-remove { margin-left: 8px; font-size: 11px; }
+        .comment-renderer-text-content { max-height: none; }
+        .comment-renderer-footer-link { color: #555; font-size: 11px; opacity: .75; }
+        .comment-renderer:hover .comment-renderer-footer-link { opacity: 1; }
+        .comment-simplebox-renderer .comment-author-thumbnail { margin-right: 0; }
+        .comment-simplebox-signin { padding: 14px 0; color: #767676; }
     </style>
     <div class="branded-page-box-padding">
-        <div id="comment-section-renderer" class="comment-section-renderer vve-check comment-section-renderer-constrained" data-child-tracking="">
+        <div id="comment-section-renderer" class="comment-section-renderer vve-check" data-child-tracking="">
             <div class="comments-header-renderer vve-check" data-visibility-types="0">
-                <h2 class="comment-section-header-renderer" tabindex="0">Discussion{% if comments.count > 0 %} <span class="comment-section-header-count">&bull; {{comments.count|number_format}}</span>{% endif %}</h2>
+                <h2 class="comment-section-header-renderer" tabindex="0">Comments{% if comments.count > 0 %} &bull; {{comments.count|number_format}}{% endif %}</h2>
             </div>
             {% if can_comment %}
-            <form method="post" action="{{request_url}}" class="c4-comment-form comment-simplebox-renderer">
+            <form method="post" action="{{request_url}}" class="comment-simplebox-renderer" id="c4-comment-form" data-vl-form="channel.comment" data-vl-into="#comment-section-renderer-items" data-vl-template="#vl-c4-comment" data-vl-remove="#c4-empty">
+                <input type="hidden" name="channel" value="{{profile.displayname}}">
                 <input type="hidden" name="cst" value="{{cst}}">
-                <textarea name="comment" maxlength="500" placeholder="Add a public comment..."></textarea>
-                <div class="comment-simplebox-buttons"><button type="submit" name="channel_comment" class="yt-uix-button yt-uix-button-size-default yt-uix-button-primary"><span class="yt-uix-button-content">Comment</span></button></div>
+                <input type="hidden" name="comment" id="c4-comment-value">
+                <input type="hidden" name="channel_comment" value="1">
+                <a class="comment-author-thumbnail" href="/user/{{viewer_name}}">
+                    <span class="video-thumb yt-thumb yt-thumb-48 g-hovercard"><span class="yt-thumb-square"><span class="yt-thumb-clip"><img src="/vi/ava/{{viewer_name}}.jpg" alt="{{viewer_name}}" width="48" height="48"><span class="vertical-align"></span></span></span></span>
+                </a>
+                <div class="comment-simplebox-content">
+                    <div class="comment-simplebox" id="c4-simplebox">
+                        <div class="comment-simplebox-arrow"><div class="arrow-outer"></div><div class="arrow-inner"></div></div>
+                        <div class="comment-simplebox-frame">
+                            <div class="comment-simplebox-prompt"></div>
+                            <div class="comment-simplebox-text" id="c4-comment-text" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Add a public comment..."></div>
+                        </div>
+                        <div class="comment-simplebox-controls">
+                            <div class="comment-simplebox-error-message" data-placeholder=""></div>
+                            <div class="comment-simplebox-buttons">
+                                <button type="button" id="c4-comment-cancel" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default"><span class="yt-uix-button-content">Cancel</span></button>
+                                <button type="submit" id="c4-comment-submit" class="yt-uix-button yt-uix-button-size-default yt-uix-button-primary" disabled><span class="yt-uix-button-content">Comment</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </form>
+            <script>
+            (function () {
+                var box = document.getElementById("c4-simplebox"), text = document.getElementById("c4-comment-text"), value = document.getElementById("c4-comment-value");
+                var submit = document.getElementById("c4-comment-submit"), form = document.getElementById("c4-comment-form");
+                function content() { return (text.innerText || text.textContent || "").replace(/^\s+|\s+$/g, ""); }
+                function sync() { submit.disabled = content() === ""; }
+                text.addEventListener("focus", function () { box.className += " focus"; });
+                text.addEventListener("blur", function () { box.className = box.className.replace(/\s*\bfocus\b/g, ""); });
+                text.addEventListener("input", function () { if (!content()) text.innerHTML = ""; sync(); });
+                text.addEventListener("paste", function (e) {
+                    var data = (e.clipboardData || window.clipboardData).getData("text");
+                    e.preventDefault(); document.execCommand("insertText", false, data);
+                });
+                form.addEventListener("vl:done", function () { text.innerHTML = ""; sync(); });
+                form.addEventListener("vl:idle", sync);
+                document.getElementById("c4-comment-cancel").addEventListener("click", function () { text.innerHTML = ""; sync(); text.blur(); });
+                form.addEventListener("submit", function (e) {
+                    value.value = content().substr(0, 500);
+                    if (value.value === "") e.preventDefault();
+                });
+            })();
+            </script>
             {% elseif shown and not authorized %}
-            <div class="display-message vve-check"><a href="/login?next={{handle}}/discussion">Sign in</a> to leave a comment</div>
+            <div class="comment-simplebox-renderer"><div class="comment-simplebox-signin"><a href="/login?next={{handle}}/discussion">Sign in</a> to add a public comment</div></div>
             {% endif %}
             <div class="comment-section-renderer-items" id="comment-section-renderer-items">
                 {% for comment in comments.data %}
+                {% set by_owner = comment.by_user == profile.username %}
                 <section class="comment-thread-renderer">
-                    <div class="comment-renderer{% if comment.by_user == profile.username or comment.by_user == profile.displayname %} channel-owner{% endif %}" id="cc_{{comment.id}}">
-                        <a class="comment-author-thumbnail" href="/user/{{comment.by_user}}">
-                            <span class="video-thumb yt-thumb yt-thumb-48 g-hovercard"><span class="yt-thumb-square"><span class="yt-thumb-clip"><img src="/vi/ava/{{comment.by_user}}.jpg" alt="{{comment.by_user}}" width="48" height="48"><span class="vertical-align"></span></span></span></span>
+                    <div class="comment-renderer{% if by_owner %} channel-owner{% endif %}" id="cc_{{comment.id}}">
+                        <a class="comment-author-thumbnail" href="/user/{{comment.author}}">
+                            <span class="video-thumb yt-thumb yt-thumb-48 g-hovercard"><span class="yt-thumb-square"><span class="yt-thumb-clip"><img src="/vi/ava/{{comment.author}}.jpg" alt="{{comment.author}}" width="48" height="48"><span class="vertical-align"></span></span></span></span>
                         </a>
                         <div class="comment-renderer-content">
                             <div class="comment-renderer-header">
-                                <a href="/user/{{comment.by_user}}" class="comment-author-text">{{comment.by_user}}</a>
+                                {% if by_owner %}
+                                <span class="comment-renderer-author-comment-badge creator"><a href="/user/{{comment.author}}" class="comment-author-text g-hovercard">{{comment.author}}</a></span>
+                                {% else %}
+                                <a href="/user/{{comment.author}}" class="comment-author-text g-hovercard">{{comment.author}}</a>
+                                {% endif %}
                                 <span class="comment-renderer-time">{{ago(comment.date)}}</span>
-                                {% if owner or comment.by_user == user %}<a class="c4-comment-remove" href="{{handle}}/discussion?remove_comment={{comment.id}}">Delete</a>{% endif %}
                             </div>
-                            <div class="comment-renderer-text" tabindex="0"><div class="comment-renderer-text-content">{{comment.comment|raw}}</div></div>
+                            <div class="comment-renderer-text" tabindex="0">
+                                <div class="comment-renderer-text-content">{{comment.comment|raw}}</div>
+                            </div>
+                            {% if owner or comment.by_user == user %}
+                            <div class="comment-renderer-footer"><a class="comment-renderer-footer-link" href="{{handle}}/discussion?remove_comment={{comment.id}}">Delete</a></div>
+                            {% endif %}
                         </div>
                     </div>
                 </section>
                 {% else %}
-                <div class="display-message vve-check">{% if shown %}No comments yet{% else %}This channel has disabled its discussion{% endif %}</div>
+                <div class="display-message vve-check" id="c4-empty">{% if not shown %}This channel has disabled its discussion{% endif %}</div>
                 {% endfor %}
             </div>
         </div>
     </div>
+<template id="vl-c4-comment"><section class="comment-thread-renderer"><div class="comment-renderer" id="cc_{id}"><a class="comment-author-thumbnail" href="{author_url}"><span class="video-thumb yt-thumb yt-thumb-48 g-hovercard"><span class="yt-thumb-square"><span class="yt-thumb-clip"><img src="{avatar}" alt="{author}" width="48" height="48"></span></span></span></a><div class="comment-renderer-content"><div class="comment-renderer-header"><a href="{author_url}" class="comment-author-text g-hovercard" data-vl-f="author"></a> <span class="comment-renderer-time">1 second ago</span></div><div class="comment-renderer-text" tabindex="0"><div class="comment-renderer-text-content" data-vl-h="html"></div></div><div class="comment-renderer-footer"><a class="comment-renderer-footer-link" href="{{handle}}/discussion?remove_comment={id}">Delete</a></div></div></div></section></template>
 {% endblock %}

@@ -44,7 +44,7 @@
                 foreach (array_reverse(explode(":", $time[1])) as $i => $part) $seconds += (int)$part * pow(60, $i);
                 return "<a href=\"#t=$seconds\" onclick=\"$(window).trigger('hashchange')\">$time[1]</a>";
             }, $text);
-            $text = preg_replace('/(?<!\S)@([0-9a-zA-Z]+)/', '<a href="/user/$1">@$1</a>', $text);
+            $text = preg_replace('/(?<!\S)@([\p{L}\p{N}_]+(?:[.\-][\p{L}\p{N}_]+)*)/u', '<a href="/@$1">@$1</a>', $text);
             $text = preg_replace('/(?<!\S)#([0-9a-zA-Z]+)/', '<a href="/results?q=$1">#$1</a>', $text);
             return preg_replace(['~\[b\](.*?)\[/b\]~s', '~\[i\](.*?)\[/i\]~s', '~\[u\](.*?)\[/u\]~s'], ['<b>$1</b>', '<i>$1</i>', '<span style="text-decoration:underline;">$1</span>'], $text);
         }

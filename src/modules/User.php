@@ -51,11 +51,7 @@
         /* Address of the channel: its featured handle (/c/name or /@name) or else /user/<display name> */
         public function handle(): string {
             $profile = $this->profile();
-            $featured = $this->api->db("SELECT type, handle FROM handles WHERE user = :id AND featured = 1", false, ["id" => $profile["id"] ?? 0]);
-            if (($featured["count"] ?? 0) == 1) {
-                if ($featured["data"]["type"] == 1) return "/c/".$featured["data"]["handle"];
-                if ($featured["data"]["type"] == 2) return "/@".$featured["data"]["handle"];
-            }
+            if ($address = $this->api->channelAddress((string)($profile["username"] ?? ""))) return $address;
             return "/user/".($profile["displayname"] ?? $this->username);
         }
 
@@ -76,9 +72,11 @@
                 "page" => $page,
                 "handle" => $this->handle(),
                 "authorized" => $signed,
+                "activated" => $signed && !empty($viewer["activated"]),
                 "owner" => $signed && $viewer["username"] === $profile["username"],
                 "user" => $signed ? $viewer["username"] : null,
-                "subscribed" => $signed && $this->count("SELECT count(*) AS c FROM subscriptions WHERE subscriber = :v AND subscription = :u", ["v" => $viewer["username"], "u" => $profile["username"]]) > 0,
+                "viewer_name" => $signed ? ($viewer["displayname"] ?? $viewer["username"]) : null,
+                "subscribed" => $signed && $this->count("SELECT count(*) AS c FROM subscriptions WHERE subscriber IN (:v, :w) AND subscription IN (:u, :t)", ["v" => $viewer["username"], "w" => $viewer["displayname"] ?? $viewer["username"], "u" => $profile["username"], "t" => $profile["displayname"]]) > 0,
                 "featured_title" => $profile["featured_title"] ?? null,
                 "featured_channels" => array_values(array_filter(array_map([$this, "card"], array_filter(explode(",", (string)($profile["featured_channels"] ?? "")))))),
                 "background" => strlen((string)($profile["cover"] ?? "")) > 0,
@@ -104,6 +102,16 @@
                 if ($args["videos"]["count"] > 0) {
                     $args["featured_video"] = $args["videos"]["data"][0] + ["autoplay" => 1];
                 }
+            }
+
+            $args["real_owner"] = $args["owner"];
+            $args["viewing_as"] = "yourself";
+            if ($args["owner"] && $version == 4) {
+                $mode = (string)($get["view_as"] ?? $_COOKIE["c4_viewas"] ?? "yourself");
+                if (!in_array($mode, ["yourself", "public", "subscriber"])) $mode = "yourself";
+                if (isset($get["view_as"]) && !headers_sent()) setcookie("c4_viewas", $mode, 0, "/");
+                $args["viewing_as"] = $mode;
+                if ($mode != "yourself") { $args["owner"] = false; $args["subscribed"] = $mode == "subscriber"; }
             }
 
             [$template, $args] = $this->channel($args, $page, $get);
@@ -216,6 +224,8 @@
             $args["style"] = $this->style($profile);
             $args["border"] = $this->rgbaOf($profile["n_head"], max(0, min(100, 100 - (int)$profile["n_trans"])) / 100);
             $args["banner"] = $this->banner($profile);
+            $args["snow"] = !empty($profile["snow"]);
+            $args["mondo"] = !empty($profile["mondo"]);
             $args["channel_url"] = (($_SERVER["HTTPS"] ?? "") === "on" ? "https" : "http")."://".($_SERVER["HTTP_HOST"] ?? "").preg_replace('~^/user/~', "/", $args["handle"]);
 
             // a channel view is counted once per visitor and session
@@ -290,7 +300,7 @@
             }
 
             $privacy = (int)$profile["channel_comment_privacy"];
-            $args["can_comment"] = $args["authorized"] && !$args["is_blocked"] && !$args["has_blocked"] && ($privacy == 0 || ($privacy == 1 && ($owner || $args["friend_status"] == 1)));
+            $args["can_comment"] = $args["authorized"] && $args["activated"] && !$args["is_blocked"] && !$args["has_blocked"] && ($privacy == 0 || ($privacy == 1 && ($owner || $args["friend_status"] == 1)));
             $args["honors"] = $this->honors($profile);
 
             // Boxes: the modules of each column in the owner's order, and the column (0 left, 1 right) each of them is in
@@ -587,6 +597,11 @@
                     if ($args["videos"]["count"] > 0) {
                         $args["featured_video"] = $args["videos"]["data"][0] + ["autoplay" => 1, "uploaded" => $args["videos"]["data"][0]["uploaded_on"]];
                     }
+                    $args["sections"] = $this->sections($profile, $args["handle"], $args["owner"]);
+                    if ($args["owner"]) {
+                        $args["all_playlists"] = $this->rows("SELECT purl, title FROM playlists WHERE created_by = :u ORDER BY created_on DESC", $me);
+                        $args["owner_videos"] = $this->videos("status > 1 AND uploaded_by = :u", $me, "uploaded_on DESC", 50, 0, "url, title");
+                    }
                     break;
                 }
                 case "videos": {
@@ -630,8 +645,8 @@
                     $args["featuredblock"] = "false";
                     $this->removeFeedItem($args, $get, $args["handle"]."/discussion");
                     $args["shown"] = $args["owner"] || $profile["c_comments"];
-                    $args["comments"] = $args["shown"] ? $this->rows("SELECT * FROM channel_comments WHERE on_channel = :u ORDER BY id DESC LIMIT 100", $me) : ["count" => 0, "data" => []];
-                    $args["can_comment"] = $args["shown"] && $args["authorized"] && !$args["is_blocked"] && !$args["has_blocked"];
+                    $args["comments"] = $args["shown"] ? $this->rows("SELECT channel_comments.*, COALESCE(users.displayname, channel_comments.by_user) AS author FROM channel_comments LEFT JOIN users ON users.username = channel_comments.by_user WHERE channel_comments.on_channel = :u ORDER BY channel_comments.id DESC LIMIT 100", $me) : ["count" => 0, "data" => []];
+                    $args["can_comment"] = $args["shown"] && $args["authorized"] && $args["activated"] && !$args["is_blocked"] && !$args["has_blocked"];
                     break;
                 }
                 case "channels": {
@@ -656,12 +671,22 @@
         }
 
         /* Channel card (name, subscribers, videos...) by username or display name, null if there is no such channel */
+        /* A channel as the lists of channels show it, with what the signed in viewer has to do with it (subscribed, own) */
         private function card(string $name): ?array {
+            $me = $this->api->session()["user"] ?? [];
+            $signed = (int)($me["id"] ?? -1) > 0;
             $card = $this->api->db("SELECT username, displayname, channel_title, video_views, channel_description, partner, is_admin, is_mod,
-                (SELECT count(*) FROM subscriptions s WHERE s.subscription = users.username) AS subscribers,
-                (SELECT count(*) FROM videos v WHERE v.uploaded_by = users.displayname AND v.status > 0) AS videos
-                FROM users WHERE username = :n OR displayname = :n", false, ["n" => $name]);
-            return ($card["count"] ?? 0) == 1 ? $card["data"] : null;
+                (SELECT count(*) FROM subscriptions s WHERE s.subscription IN (users.username, users.displayname)) AS subscribers,
+                (SELECT count(*) FROM videos v WHERE v.uploaded_by = users.displayname AND v.status > 0) AS videos,
+                (SELECT count(*) FROM subscriptions m WHERE m.subscriber IN (:a, :b) AND m.subscription IN (users.username, users.displayname)) AS subscribed,
+                (CASE WHEN users.username = :a THEN 1 ELSE 0 END) AS own
+                FROM users WHERE username = :n OR displayname = :n", false, ["n" => $name, "a" => $signed ? $me["username"] : "", "b" => $signed ? ($me["displayname"] ?? $me["username"]) : ""]);
+            if (($card["count"] ?? 0) != 1) return null;
+            $card = $card["data"];
+            $card["subscribed"] = (int)$card["subscribed"] > 0;
+            $card["own"] = (int)$card["own"] == 1;
+            $card["signed"] = $signed;
+            return $card;
         }
 
         /* Removes a bulletin (channel owner only) or a comment (owner or its author) and goes back to the channel */
@@ -679,6 +704,7 @@
             $profile = $this->profile();
             if (!$profile) return ["This channel doesn't exist", "error"];
             if ((int)($viewer["id"] ?? -1) <= 0) return ["You must be logged in", "error"];
+            if (empty($viewer["activated"])) return ["Please click on the activation link we sent to your email first", "error"];
             if (!hash_equals($this->token(), (string)($post["cst"] ?? ""))) return ["Your session has expired, please try again", "error"];
 
             $owner = $viewer["username"] === $profile["username"];
@@ -731,17 +757,51 @@
             }
 
             if (isset($post["save_featured_channels"]) && $owner) {
-                $channels = [];
+                $channels = $missing = [];
                 foreach (array_slice(array_filter(explode(",", (string)($post["featured_channels"] ?? ""))), 0, 8) as $channel) {
-                    $found = $this->api->db("SELECT displayname FROM users WHERE displayname = :n", false, ["n" => trim($channel)]);
-                    if (($found["count"] ?? 0) == 1 && !in_array($found["data"]["displayname"], $channels)) $channels[] = $found["data"]["displayname"];
+                    $channel = trim($channel);
+                    $found = $this->api->db("SELECT displayname FROM users WHERE displayname = :n", false, ["n" => $channel]);
+                    if (($found["count"] ?? 0) != 1) $found = $this->api->db("SELECT users.displayname FROM user_handles INNER JOIN users ON users.id = user_handles.user_id WHERE user_handles.alias = :n AND user_handles.alias_type > 0 AND (users.partner = 1 OR users.is_mod = 1 OR users.is_admin = 1)", false, ["n" => $channel]);
+                    if (($found["count"] ?? 0) != 1) $missing[] = $channel;
+                    else if (!in_array($found["data"]["displayname"], $channels)) $channels[] = $found["data"]["displayname"];
                 }
+                if ($missing) return ["The channel ".implode(", ", $missing)." doesn't exist", "error"];
                 return $update(["featured_title" => mb_substr(trim((string)($post["featured_title"] ?? "")), 0, 64), "featured_channels" => implode(",", $channels)] + ($channels ? ["c_featured_channels" => 1] : []));
+            }
+
+            if (isset($post["home_section"]) && $owner) {
+                $sections = $this->homepage($profile);
+                $action = (string)$post["home_section"];
+                $at = (int)($post["at"] ?? -1);
+                if ($action == "add") {
+                    $type = (string)($post["type"] ?? "");
+                    if (!in_array($type, ["uploads", "popular", "playlist", "videos"])) return ["Choose the type of the section", "error"];
+                    if (count($sections) >= 10) return ["Your home page can have up to 10 sections", "error"];
+                    $section = ["type" => $type, "title" => mb_substr(trim((string)($post["title"] ?? "")), 0, 60)];
+                    if ($type == "playlist") {
+                        $found = $this->api->db("SELECT purl FROM playlists WHERE purl = :p AND created_by = :u", false, ["p" => (string)($post["playlist"] ?? ""), "u" => $name]);
+                        if (($found["count"] ?? 0) != 1) return ["Choose one of your playlists", "error"];
+                        $section["playlist"] = $found["data"]["purl"];
+                    } else if ($type == "videos") {
+                        $section["videos"] = [];
+                        foreach (array_slice(array_unique(array_filter((array)($post["videos"] ?? []), "is_string")), 0, 12) as $url) {
+                            $found = $this->api->db("SELECT url FROM videos WHERE url = :v AND uploaded_by = :u", false, ["v" => $url, "u" => $name]);
+                            if (($found["count"] ?? 0) == 1) $section["videos"][] = $found["data"]["url"];
+                        }
+                        if (!$section["videos"]) return ["Choose at least one of your videos", "error"];
+                    }
+                    $sections[] = $section;
+                } else if (isset($sections[$at])) {
+                    if ($action == "remove") array_splice($sections, $at, 1);
+                    else if ($action == "up" && $at > 0) [$sections[$at - 1], $sections[$at]] = [$sections[$at], $sections[$at - 1]];
+                    else if ($action == "down" && $at < count($sections) - 1) [$sections[$at + 1], $sections[$at]] = [$sections[$at], $sections[$at + 1]];
+                }
+                return $update(["channel_homepage" => json_encode(["sections" => array_values($sections)])]);
             }
 
             if (isset($post["save_home"]) && $owner) {
                 return $update([
-                    "c_featured" => $on("c_featured"), "c_videos" => $on("c_videos"), "c_favorites" => $on("c_favorites"), "c_subscription" => $on("c_subscription"),
+                    "c_featured" => $on("c_featured"), "c_favorites" => $on("c_favorites"), "c_subscription" => $on("c_subscription"),
                     "c_recent" => $on("c_recent"), "c_comments" => $on("c_comments"), "c_featured_channels" => $on("c_featured_channels"),
                     "a_last" => $on("a_last"), "a_age" => $on("a_age"), "a_country" => $on("a_country"),
                 ]);
@@ -783,7 +843,7 @@
             if ($this->count("SELECT count(*) AS c FROM $table WHERE id = :id AND $scope", $params) == 0) return;
 
             $removed = $this->api->db("DELETE FROM $table WHERE id = :id", false, ["id" => $id]);
-            $to = $to ?: "/user/$name";
+            $to = $to ?: ($this->api->channelAddress($name) ?? "/user/$name");
             if ($removed["status"] == 1) notification("$what removed successfully", $to, "success");
             else notification($removed["message"], $to, "error");
         }
@@ -810,6 +870,50 @@
         /* ORDER BY of the sort keys used in channels: da - oldest, p - most viewed, anything else - newest */
         private function order(string $sort, bool $popular = false): string {
             return $sort == "da" ? "uploaded_on ASC" : ($sort == "p" && $popular ? "displayviews DESC" : "uploaded_on DESC");
+        }
+
+        /* Sections of the home page of a One layout channel: users.channel_homepage is {"sections":[{type, title, playlist, videos}]}, and a channel without it opens with its Uploads */
+        private function homepage(array $profile): array {
+            $data = json_decode((string)($profile["channel_homepage"] ?? ""), true);
+            $list = is_array($data["sections"] ?? null) ? $data["sections"] : [["type" => "uploads"]];
+            return array_values(array_filter($list, fn($section) => is_array($section) && in_array($section["type"] ?? "", ["uploads", "popular", "playlist", "videos"])));
+        }
+
+        /* The sections with their videos; visitors only get the ones that have something to show */
+        private function sections(array $profile, string $handle, bool $owner): array {
+            $me = ["u" => $profile["displayname"]];
+            $shown = [];
+            foreach ($this->homepage($profile) as $at => $section) {
+                $type = $section["type"];
+                $title = trim((string)($section["title"] ?? ""));
+                $link = $handle."/videos?view=0&sort=dd&shelf_id=".($at + 1);
+                if ($type == "uploads") {
+                    $videos = $this->videos("status > 1 AND uploaded_by = :u", $me, "uploaded_on DESC", 6);
+                    $title = $title ?: "Uploads";
+                } else if ($type == "popular") {
+                    $videos = $this->videos("status > 1 AND uploaded_by = :u", $me, "displayviews DESC", 6);
+                    $title = $title ?: "Popular uploads";
+                    $link = $handle."/videos?view=0&sort=p&shelf_id=".($at + 1);
+                } else if ($type == "playlist") {
+                    $playlist = $this->rows("SELECT purl, title FROM playlists WHERE purl = :p AND created_by = :u", ["p" => (string)($section["playlist"] ?? ""), "u" => $profile["displayname"]]);
+                    if ($playlist["count"] == 0) continue;
+                    $purl = $playlist["data"][0]["purl"];
+                    $videos = $this->videos("status > 1 AND url IN (SELECT url FROM playlists_videos WHERE purl = :p)", ["p" => $purl], "(SELECT position FROM playlists_videos WHERE purl = :p AND playlists_videos.url = videos.url)", 6);
+                    $title = $title ?: $playlist["data"][0]["title"];
+                    $link = "/playlist?p=".$purl;
+                } else {
+                    $urls = array_slice(array_values(array_filter((array)($section["videos"] ?? []), "is_string")), 0, 12);
+                    $marks = [];
+                    $params = [];
+                    foreach ($urls as $i => $url) { $marks[] = ":v$i"; $params["v$i"] = $url; }
+                    $videos = $urls ? $this->videos("status > 1 AND url IN (".implode(", ", $marks).")", $params, "uploaded_on DESC", 12) : ["count" => 0, "data" => []];
+                    $title = $title ?: "Videos";
+                    $link = "";
+                }
+                if (!$owner && $videos["count"] == 0) continue;
+                $shown[] = ["at" => $at, "type" => $type, "title" => $title, "link" => $link, "videos" => $videos["data"]];
+            }
+            return $shown;
         }
 
         /* Videos of the channel; the templates format length and age themselves (secondsToTime, ago) */

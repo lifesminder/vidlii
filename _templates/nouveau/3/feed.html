@@ -30,14 +30,13 @@
                 <div class="feed-list-container">
                 {%if filter == 2%}
                     {% if owner %}
-                    <form action="{{handle}}/feed?filter=2" method="POST" style="display: flex; margin: 8px 0 8px 0;">
+                    <form action="{{handle}}/feed?filter=2" method="POST" style="display: flex; margin: 8px 0 8px 0;" data-vl-form="channel.status" data-vl-into="#feed-bulletins" data-vl-template="#vl-feed-status" data-vl-remove="#feed-empty">
                         <input type="hidden" name="cst" value="{{cst}}">
                         <textarea name="activity" id="activity" placeholder="Write your thoughts"></textarea>
                         <button type="submit" name="activity_post" class="yt-uix-button yt-uix-button-default yt-uix-button-short">Post!</button>
                     </form>
                     {% endif %}
-                    {%if bulletins.count > 0%}
-                    <div class="feed-item-list">
+                    <div class="feed-item-list" id="feed-bulletins">
                         {%for bulletin in bulletins.data%}
                         <div id="bulletin_{{bulletin.id}}">
                             <div class="feed-item-container yt-uix-expander yt-uix-expander-collapsed">
@@ -84,21 +83,26 @@
                         </div>
                         {%endfor%}
                     </div>
-                    {%else%}
-                    <p class="feed-unavailable-message">No recent activity.</p>
+                    {%if bulletins.count == 0%}<p class="feed-unavailable-message" id="feed-empty">No recent activity.</p>{%endif%}
+                    {%if owner%}
+                    <template id="vl-feed-status"><div id="bulletin_{id}"><div class="feed-item-container yt-uix-expander yt-uix-expander-collapsed"><div class="feed-item-outer"><div class="feed-item-main">
+                        <div class="feed-item-thumb"><span class="feed-item-author"><a href="{{handle}}" class="yt-user-photo"><span class="video-thumb ux-thumb yt-thumb-square-46"><span class="yt-thumb-clip"><span class="yt-thumb-clip-inner"><img src="/vi/ava/{{profile.displayname}}.jpg" alt="Thumbnail" style="margin-left: 4px;" width="46"><span class="vertical-align"></span></span></span></span></a></span></div>
+                        <div class="feed-item-time">1 second ago · <a href="{{handle}}/feed?remove_post={id}">Delete</a></div>
+                        <div class="feed-item-content"><div class="feed-item-actions-line user"><div class="feed-item-attribution feed-avatar-first"><span class="feed-item-owner"><a href="{{handle}}" class="yt-user-name">{{profile.displayname}}</a></span> posted:</div><div class="feed-item-target"><p data-vl-h="html"></p></div></div></div>
+                    </div></div></div></div></template>
                     {%endif%}
                 {%elseif filter == 1%}
                     {% if owner or (authorized and profile.c_comments == 1 and session.session != -1) %}
-                    <form action="{{handle}}/feed?filter=1" method="POST" style="display: flex; margin: 8px 0 8px 0;">
+                    <form action="{{handle}}/feed?filter=1" method="POST" style="display: flex; margin: 8px 0 8px 0;" data-vl-form="channel.comment" data-vl-into="#feed-comments" data-vl-template="#vl-feed-comment" data-vl-remove="#feed-no-comments">
+                        <input type="hidden" name="channel" value="{{profile.displayname}}">
                         <input type="hidden" name="cst" value="{{cst}}">
                         <textarea name="comment" id="comment" placeholder="Write your comment"></textarea>
                         <button type="submit" name="channel_comment" class="yt-uix-button yt-uix-button-default yt-uix-button-short">Publish</button>
                     </form>
                     {% endif %}
-                    {%if comments.count > 0%}
                     <span class="yt-uix-c3-load-more">
                         <span class="yt-uix-c3-load-more-list-container">
-                            <ul class="post-item-list">
+                            <ul class="post-item-list" id="feed-comments">
                                 {%for comment in comments.data%}
                                 <li class="post-item comment-post" data-comment-id="{{comment.id}}">
                                     <div class="post-item-heading">
@@ -140,8 +144,9 @@
                             </ul>
                         </span>
                     </span>
-                    {%else%}
-                    <p class="feed-unavailable-message">No channel comments.</p>
+                    {%if comments.count == 0%}<p class="feed-unavailable-message" id="feed-no-comments">No channel comments.</p>{%endif%}
+                    {%if authorized%}
+                    <template id="vl-feed-comment"><li class="post-item comment-post" data-comment-id="{id}"><div class="post-item-heading"><div class="heading-main"><a href="{author_url}" class="yt-user-photo"><span class="video-thumb ux-thumb yt-thumb-square-23"><span class="yt-thumb-clip"><span class="yt-thumb-clip-inner"><img src="{avatar}" alt="{author}" style="margin-left: 5px;" width="27" height="23"><span class="vertical-align"></span></span></span></span></a><div class="post-item-info"><a href="{author_url}" class="yt-user-name" dir="ltr" data-vl-f="author"></a> posted a comment</div><span class="post-item-timestamp">1 second ago</span></div><div class="post-item-actions"><button onclick="remove_comment('{id}')" class="remove-comment" title="Remove Comment">Remove Comment</button></div></div><div class="yt-tile-visible"><p class="comment-text" data-vl-h="html"></p></div></li></template>
                     {%endif%}
                 {%endif%}
                 </div>

@@ -129,10 +129,10 @@ if ($Validation) {
 				$Select["by_user"]  = $_USER->displayname;
 
                 if (strpos($Comment, "@") !== false) {
-                    preg_match_all("/(?<!\S)@([0-9a-zA-Z]+)/", $Comment, $Mentions);
+                    preg_match_all("/(?<!\S)@([\p{L}\p{N}_]+(?:[.\-][\p{L}\p{N}_]+)*)/u", $Comment, $Mentions);
                     foreach ($Mentions[1] as $Mention) {
-						$Exist = $DB->execute("SELECT username FROM users WHERE displayname = :USER AND can_mention = 1 LIMIT 1", true, [":USER" => $Mention]);
-                        if (ctype_alnum($Mention) && $DB->RowNum > 0 && strtolower($_USER->username) !== strtolower($Mention)) {
+						$Exist = ["username" => $api->mentionTarget($Mention)];
+                        if (preg_match("/^[\p{L}\p{N}_]+(?:[.\-][\p{L}\p{N}_]+)*$/u", $Mention) && $Exist["username"] !== null && strtolower($_USER->username) !== strtolower($Mention)) {
 							$Exist = $Exist["username"];
 
 							$DB->execute("SELECT blocker FROM users_block WHERE (blocker = :USERNAME AND blocked = :OTHER) OR (blocker = :OTHER AND blocked = :USERNAME)", false,

@@ -283,13 +283,15 @@
                             <div class="channel-title outer-box-color" style="{%if profile.channel_title == ''%}display:none{%endif%}" id="channel_title">{{profile.channel_title}}</div>
                             <div class="channel-title outer-box-color" style="{%if profile.channel_title == ''%}padding:9px 0 0 0{%else%}font-size:11px{%endif%}" id="channel_base_title">{{profile.displayname}}'s Channel</div>
                         </div>
+                        {%if not owner%}
                         <div style="float:left;padding-top:10px;_display:inline" id="subscribe-buttons">
 							<div id="subscribe_user_playlist_navigator" class="subscribe-div">
-                                <a class="yt-button yt-button-urgent sub_button" id="" style="" href="#" onclick="">
-                                    <span>Subscribe</span>
+                                <a class="yt-button yt-button-urgent sub_button" id="" style="" href="#" user="{{profile.username}}">
+                                    <span>{%if subscribed%}Unsubscribe{%else%}Subscribe{%endif%}</span>
                                 </a>
                             </div>
 				        </div>
+                        {%endif%}
                     </div>
                     <div id="playnav-chevron">&nbsp;</div>
                 </div>
@@ -842,7 +844,7 @@
                             {%else%}
                             <div>
                                 <div id="subscribe_user_profile" class="subscribe-div">
-                                    <a class="yt-button yt-button-urgent" id="" style="" href="#" onclick=""><span>Subscribe</span></a>
+                                    <a class="yt-button yt-button-urgent sub_button" id="" style="" href="#" user="{{profile.username}}"><span>{%if subscribed%}Unsubscribe{%else%}Subscribe{%endif%}</span></a>
                                 </div>
                                 <div class="cb"></div>
                             </div>

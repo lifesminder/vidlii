@@ -13,6 +13,21 @@
                 <div class="branded-page-v2-container branded-page-base-bold-titles branded-page-v2-container-flex-width branded-page-v2-has-top-row">
                     <div class="branded-page-v2-top-row">
                         <div class="branded-page-v2-header channel-header yt-card">
+                            {% if real_owner %}
+                            <style>
+                                .c4-owner-bar { display: flex; gap: 16px; align-items: center; height: 34px; padding: 0 16px; background-color: #fff; border-bottom: 1px solid #e2e2e2; font-size: 12px; color: #666; }
+                                .c4-owner-bar a { color: #167ac6; text-decoration: none; }
+                                .c4-add-art { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3; }
+                                .c4-viewas { display: inline-block; position: relative; margin-right: 8px; vertical-align: middle; font-size: 12px; color: #666; }
+                                #c4-viewas-menu { display: none; position: absolute; right: 0; top: 100%; z-index: 20; min-width: 130px; margin: 2px 0 0; padding: 4px 0; list-style: none; background: #fff; border: 1px solid #ccc; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+                                #c4-viewas-menu a { display: block; padding: 6px 14px; color: #333; text-decoration: none; }
+                                #c4-viewas-menu a:hover, #c4-viewas-menu a.c4-viewas-on { background: #f1f1f1; }
+                            </style>
+                            <div class="c4-owner-bar">
+                                <span>{{profile.subscribers}} subscribers</span>
+                                <a href="/my_videos">Video Manager</a>
+                            </div>
+                            {% endif %}
                             <div id="gh-banner">
                                 {% if bg_cover == "" %}
                                 {% set bg_cover = "/img/one/default_banner-vfl7DRgTn.png" %}
@@ -67,6 +82,9 @@
                                     {% endif %}
                                     {% if owner %}
                                     <a href="/channel_theme" class="c4-editor-edit c4-visible-on-hover c4-banner-edit" title="Edit the channel art and appearance"></a>
+                                    {% if bg_size == "default" %}
+                                    <a href="/channel_theme" class="yt-uix-button yt-uix-button-size-default yt-uix-button-primary c4-add-art"><span class="yt-uix-button-content">Add channel art</span></a>
+                                    {% endif %}
                                     {% endif %}
                                     <a class="channel-header-profile-image-container spf-link" href="{{handle}}">
                                         <img class="channel-header-profile-image" src="/vi/ava/{{profile.displayname}}.jpg" title="{{profile.displayname}}" alt="{{profile.displayname}}">
@@ -98,28 +116,64 @@
                                         </div>
                                         <div class="primary-header-upper-section-block">
                                             <div class="primary-header-actions">
+                                                {% if real_owner %}
+                                                {% set c4_names = {"yourself": "Yourself", "public": "Public", "subscriber": "Subscriber"} %}
+                                                {% set c4_url = handle ~ (page == "index" ? "" : "/" ~ page) %}
+                                                <div class="c4-viewas">
+                                                    View as:
+                                                    <button type="button" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default" onclick="var m = document.getElementById('c4-viewas-menu'); m.style.display = m.style.display == 'block' ? 'none' : 'block'; return false;">
+                                                        <span class="yt-uix-button-content">{{c4_names[viewing_as]}}</span>
+                                                        <span class="yt-uix-button-arrow yt-sprite"></span>
+                                                    </button>
+                                                    <ul id="c4-viewas-menu">
+                                                        {% for key, label in c4_names %}
+                                                        <li><a href="{{c4_url}}?view_as={{key}}"{% if key == viewing_as %} class="c4-viewas-on"{% endif %}>{{label}}</a></li>
+                                                        {% endfor %}
+                                                    </ul>
+                                                    <script>document.addEventListener("click", function(e) { var m = document.getElementById("c4-viewas-menu"); if (m && !e.target.closest(".c4-viewas")) m.style.display = "none"; });</script>
+                                                </div>
+                                                {% endif %}
                                                 {% if owner %}
-                                                <a href="/my_videos" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default"><span class="yt-uix-button-content">Video Manager</span></a>
                                                 <a href="/channel_theme" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default yt-uix-button-empty yt-uix-button-has-icon channel-settings-link" title="Channel settings" aria-label="Channel settings">
                                                     <span class="yt-uix-button-icon-wrapper"><span class="yt-uix-button-icon yt-uix-button-icon-settings yt-sprite"></span></span>
                                                 </a>
                                                 {% else %}
-                                                <span class="channel-header-subscription-button-container yt-uix-button-subscription-container with-preferences">
-                                                    <button class="yt-uix-button yt-uix-button-size-default yt-uix-button-subscribe-branded yt-uix-button-has-icon no-icon-markup yt-uix-subscription-button yt-can-buffer" id="subscribe" type="button" onclick=";return false;" aria-live="polite" aria-busy="false" aria-role="button" data-style-type="branded" data-href="#">
+                                                <span class="channel-header-subscription-button-container yt-uix-button-subscription-container">
+                                                    <button class="yt-uix-button yt-uix-button-size-default yt-uix-button-{% if subscribed %}subscribed{% else %}subscribe{% endif %}-branded hover-enabled yt-uix-button-has-icon no-icon-markup yt-uix-subscription-button yt-can-buffer" id="subscribe" type="button" aria-live="polite" aria-busy="false" aria-role="button" data-style-type="branded" data-href="#">
                                                         <span class="yt-uix-button-content">
                                                             <span class="subscribe-label" aria-label="Subscribe">Subscribe</span>
                                                             <span class="subscribed-label" aria-label="Unsubscribe">Subscribed</span>
                                                             <span class="unsubscribe-label" aria-label="Unsubscribe">Unsubscribe</span>
                                                         </span>
                                                     </button>
-                                                    <button class="yt-uix-button yt-uix-button-size-default yt-uix-button-default yt-uix-button-empty yt-uix-button-has-icon yt-uix-subscription-preferences-button" type="button" onclick=";return false;" aria-live="polite" aria-label="Subscription preferences" aria-busy="false" aria-role="button">
-                                                        <span class="yt-uix-button-icon-wrapper">
-                                                            <span class="yt-uix-button-icon yt-uix-button-icon-subscription-preferences yt-sprite"></span>
-                                                        </span>
-                                                    </button>
-                                                    {% if profile.subscribers > 0 %}
-                                                    <span class="yt-subscription-button-subscriber-count-branded-horizontal subscribed yt-uix-tooltip" style="height: 24px; margin-left: -4px;" title="{{profile.subscribers}}" tabindex="0" aria-label="{{profile.subscribers}} subscribers">{{profile.subscribers}}</span>
-                                                    {% endif %}
+                                                    <span id="c4-sub-count" class="yt-subscription-button-subscriber-count-branded-horizontal subscribed yt-uix-tooltip" style="height: 24px; margin-left: -4px;{% if profile.subscribers < 1 %} display: none;{% endif %}" title="{{profile.subscribers}}" tabindex="0" aria-label="{{profile.subscribers}} subscribers">{{profile.subscribers}}</span>
+                                                    <script>
+                                                    (function () {
+                                                        var button = document.getElementById("subscribe"), count = document.getElementById("c4-sub-count"), busy = false;
+                                                        if (!button) return;
+                                                        button.onclick = function () {
+                                                            {% if not authorized %}
+                                                            window.location.href = "/login?next={{handle|e('js')}}";
+                                                            {% elseif real_owner %}
+                                                            /* the owner looking at the channel "as" a visitor: nothing to subscribe to */
+                                                            {% else %}
+                                                            if (busy) return false;
+                                                            busy = true; button.setAttribute("aria-busy", "true");
+                                                            fetch("/api/user/subscribe?to=" + encodeURIComponent("{{profile.displayname|e('js')}}"), {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(function (data) {
+                                                                busy = false; button.setAttribute("aria-busy", "false");
+                                                                if (data.status != 1) { alert(data.message); return; }
+                                                                var on = data.message.indexOf("Unsub") !== 0;
+                                                                button.className = button.className.replace(/yt-uix-button-subscribed?-branded/, on ? "yt-uix-button-subscribed-branded" : "yt-uix-button-subscribe-branded");
+                                                                if (count) {
+                                                                    var n = Math.max((parseInt(count.textContent, 10) || 0) + (on ? 1 : -1), 0);
+                                                                    count.textContent = n; count.title = n; count.setAttribute("aria-label", n + " subscribers"); count.style.display = n > 0 ? "" : "none";
+                                                                }
+                                                            }).catch(function () { busy = false; button.setAttribute("aria-busy", "false"); });
+                                                            {% endif %}
+                                                            return false;
+                                                        };
+                                                    })();
+                                                    </script>
                                                 </span>
                                                 {% endif %}
                                             </div>
@@ -218,6 +272,31 @@
                                 <div class="yt-card clearfix">
                                     <div class="branded-page-v2-body branded-page-v2-primary-column-content">
                                         {% block body %}{% endblock %}
+                                        <script>
+                                        /* Inline subscribe buttons of the lists of channels (nouveau/4/_subscribe.html): the same API call as the button of the header */
+                                        if (!window.c4InlineSubscribe) {
+                                            window.c4InlineSubscribe = true;
+                                            document.addEventListener("click", function (e) {
+                                                var button = e.target.closest ? e.target.closest(".c4-inline-subscribe") : null;
+                                                if (!button) return;
+                                                e.preventDefault(); e.stopPropagation();
+                                                if (button.getAttribute("data-login")) { window.location.href = "/login?next=" + encodeURIComponent(window.location.pathname + window.location.search); return; }
+                                                if (button.getAttribute("aria-busy") == "true") return;
+                                                button.setAttribute("aria-busy", "true");
+                                                fetch("/api/user/subscribe?to=" + encodeURIComponent(button.getAttribute("data-channel")), {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(function (data) {
+                                                    button.setAttribute("aria-busy", "false");
+                                                    if (data.status != 1) { alert(data.message); return; }
+                                                    var on = data.message.indexOf("Unsub") !== 0;
+                                                    button.className = button.className.replace(/yt-uix-button-subscribed?-unbranded/, on ? "yt-uix-button-subscribed-unbranded" : "yt-uix-button-subscribe-unbranded");
+                                                    var count = button.parentNode.querySelector(".c4-sub-count");
+                                                    if (count) {
+                                                        var n = Math.max((parseInt(count.textContent, 10) || 0) + (on ? 1 : -1), 0);
+                                                        count.textContent = n; count.title = n; count.setAttribute("aria-label", n + " subscribers"); count.style.display = n > 0 ? "" : "none";
+                                                    }
+                                                }).catch(function () { button.setAttribute("aria-busy", "false"); });
+                                            }, true);
+                                        }
+                                        </script>
                                     </div>
                                 </div>
                             </div>
@@ -247,16 +326,7 @@
                                                         <span class="accessible-description" id="description-id-514203"> - Channel</span>
                                                     </h3>
                                                     <div class="yt-lockup-meta spf-nolink">
-                                                        <span class=" yt-uix-button-subscription-container">
-                                                            <button class="yt-uix-button yt-uix-button-size-default yt-uix-button-subscribe-unbranded yt-uix-button-has-icon no-icon-markup yt-uix-subscription-button yt-can-buffer" type="button" onclick=";return false;" aria-busy="false" aria-live="polite" aria-role="button" data-clicktracking="ei=g5rHXaG9KqmGsfIPh76o-Aw&amp;feature=rc-rel&amp;ved=CLIBEJsrIhMI4YrQq-_e5QIVKUNMCB0HHwrPKJsc" data-channel-external-id="UCAiKrZDrrSJnLpDM-zEVyng" data-params="GAA%3D" data-style-type="unbranded" data-href="#">
-                                                                <span class="yt-uix-button-content">
-                                                                    <span class="subscribe-label" aria-label="Subscribe">Subscribe</span>
-                                                                    <span class="subscribed-label" aria-label="Unsubscribe">Subscribed</span>
-                                                                    <span class="unsubscribe-label" aria-label="Unsubscribe">Unsubscribe</span>
-                                                                </span>
-                                                            </button>
-                                                            <span class="yt-subscription-button-disabled-mask" title=""></span>
-                                                        </span>
+                                                        {% include "nouveau/4/_subscribe.html" %}
                                                     </div>
                                                 </div>
                                             </span>

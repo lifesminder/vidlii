@@ -16,6 +16,7 @@
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
     <script src="/vlPlayer/main19.js"></script>
     <script src="/js/main3.js"></script>
+    <script src="/js/vl.js"></script>
     <script src="/js/main.js"></script>
     {%block head%}{%endblock%}
 </head>
@@ -107,7 +108,9 @@
             </div>
         </header>
         {%endif%}
-        {%if message is defined and message != ""%}
+        {%if session.session != -1 and session.user.activated is defined and session.user.activated == 0%}
+        <div style="border: 1.5px solid red;padding:6px;text-align:center;margin:0 auto 11px;box-sizing:border-box;width:1000px;max-width:100%;font-size:14px;font-weight:bold">Click the activation link we sent to your email to use VidLii to its fullest! (Check the spam folder!)</div>
+        {%elseif message is defined and message != ""%}
         <div class="notification{%if messageColor is defined%} {{messageColor}}{%endif%}">{{message}}</div>
         {%endif%}
         {%block main%}
@@ -158,24 +161,10 @@
         <div id="copyright">&copy; {{t|date("Y")}} {{config.title}}</div>
         {%endblock%}
     </div>
-    {%if session.session != -1%}
-    <script>
-        let inbox = document.getElementById("inbox_hd");
-        if(inbox != null) {
-            let inbox_icon = document.getElementById("inbox_icon"), inbox_notifications = document.getElementById("inbox_notifications");
-            const checkInbox = setInterval(() => {
-                fetch("/api/user/inbox").then(resp => { return resp.json() }).then(data => {
-                    const notifications = data.notifications;
-                    if(notifications > 0) {
-                        inbox.style.paddingLeft = "34px !important";
-                        inbox_icon.style.bottom = "2px";
-                    }
-                    inbox_icon.setAttribute("src", `/img/amsg${notifications > 0 ? 1 : 0}.png`);
-                    inbox_notifications.innerText = `(${notifications})`;
-                });
-            }, 5000);
-        }
-    </script>
-    {%endif%}
+{%if snow is defined and snow%}<script src="/js/snowstorm.js"></script>{%endif%}
+{%if mondo is defined and mondo%}<canvas class="snow" height="100%" style="width:100%;z-index:1000000;position:fixed;top:0;left:0;height:100vh !important;pointer-events:none"></canvas>
+<script src="/js/let_it_mondo.js"></script>
+<script>$("canvas.snow").let_it_snow({speed: 0, interaction: true, size: 7, count: 50, opacity: 0, color: "#ffffff", windPower: 0, image: "/img/cursor2.png"});</script>
+{%endif%}
 </body>
 </html>

@@ -77,9 +77,9 @@
             }
         }
 
-        /** $get holds q (the search), f (1 = videos, 2 = channels, none = both) and p (page) */
+        /** $get holds q (the search; search_query, the name of the masthead box, works too), f (1 = videos, 2 = channels, none = both) and p (page) */
         public function show(array $get = []): array {
-            $term = trim((string)($get["q"] ?? ""));
+            $term = trim((string)($get["q"] ?? $get["search_query"] ?? ""));
             $filter = in_array((string)($get["f"] ?? ""), ["1", "2"], true) ? (int)$get["f"] : 0;
             $args = ["term" => $term, "filter" => $filter, "page_type" => $filter == 2 ? "Channels" : "Videos", "videos" => [], "channels" => [], "user" => null, "total" => 0, "pager" => ["current" => 1, "pages" => 1, "query" => ""], "message" => "", "messageColor" => "red"];
             if (mb_strlen($term) < 2) {

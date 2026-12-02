@@ -77,4 +77,16 @@ if ($Validation) {
                    ":URL"           => $URL,
                    ":USERNAME"      => $_USER->username
                ]);
+
+    //CONTEST: a video tagged "vidliibit" (the tag /upload?c=... pre-fills) joins the open contest
+    if ($Privacy != 1 && stripos($Tags, "vidliibit") !== false) {
+        $Open = $DB->execute("SELECT value FROM settings WHERE name = 'contest_open'", true);
+        if ($DB->RowNum == 0 || $Open["value"] !== "0") {
+            $DB->execute("SELECT url FROM videos WHERE url = :URL AND uploaded_by = :USERNAME", false, [":URL" => $URL, ":USERNAME" => $_USER->username]);
+            if ($DB->RowNum == 1) {
+                $DB->execute("SELECT url FROM contest_entries WHERE url = :URL", false, [":URL" => $URL]);
+                if ($DB->RowNum == 0) { $DB->modify("INSERT INTO contest_entries (url, votes) VALUES (:URL, 0)", [":URL" => $URL]); }
+            }
+        }
+    }
 }

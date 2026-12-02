@@ -14,9 +14,19 @@
             <td>{{u.email}}</td>{%if is_admin%}<td>{{u["1st_latest_ip"]}}</td>{%endif%}<td>{{u.reg_date}}</td>
             <td>{{u.videos}}</td><td>{{u.subscribers}}</td><td>{{u.strikes}}</td>
             <td>{%if u.banned%}<span class="adm_red">banned</span> {%endif%}{%if u.partner%}partner {%endif%}{%if u.is_admin%}admin {%elseif u.is_mod%}mod {%endif%}{%if not u.activated%}inactive{%endif%}</td>
-            <td><a href="/admin/users?u={{u.username}}">Edit</a></td></tr>{%endfor%}</table>
+            <td><a href="/admin/users?u={{u.username}}">Edit</a>{%if not u.is_admin and (is_admin or not u.is_mod)%} {{m.act(cst, "quick_delete", "Delete", {username: u.username}, "Delete " ~ u.username ~ " and everything they made? This cannot be undone.")}}{%endif%}</td></tr>{%endfor%}</table>
         {{m.pager(list, "/admin/users?q=" ~ q|url_encode ~ "&f=" ~ f ~ "&s=" ~ s)}}
     </div>
+    {%if is_admin%}<div class="adm_box" id="add"><strong>Add user</strong>
+        <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><table>
+            <tr><td>Username</td><td><input type="text" name="new_username" maxlength="20" autocomplete="off"></td></tr>
+            <tr><td>E-mail</td><td><input type="email" name="email" autocomplete="off"></td></tr>
+            <tr><td>Password</td><td><input type="password" name="password" autocomplete="new-password"></td></tr>
+            <tr><td>Country</td><td><select name="country">{%for code, cname in countries%}<option value="{{code}}"{%if code == "US"%} selected{%endif%}>{{cname}}</option>{%endfor%}</select></td></tr>
+            <tr><td>Birthday</td><td><input type="text" name="birthday" placeholder="1999-01-31"></td></tr>
+            <tr><td></td><td><label><input type="checkbox" name="is_mod" value="1"> Moderator</label></td></tr>
+        </table><button name="add_user" value="1">Create user</button></form>
+    </div>{%endif%}
     <div class="adm_box" id="apps"><strong>Partner applications</strong>
         {%if applications|length == 0%}<p class="adm_muted">No pending applications.</p>{%endif%}
         {%for a in applications%}<div style="margin-bottom:10px;border-bottom:1px solid #e3e3e3;padding-bottom:8px">

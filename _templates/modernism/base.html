@@ -53,7 +53,7 @@
         }
     </style>
     <!-- End of Postmodernism -->
-    {%block head%}{%endblock%}
+    <!--spf:head-->{%block head%}{%endblock%}<!--/spf:head-->
 </head>
 <body dir="ltr" class="visibility-logging-enabled ltr webkit webkit-537 exp-invert-logo exp-kevlar-settings exp-mouseover-img exp-responsive exp-search-big-thumbs site-center-aligned site-as-giant-card guide-pinning-enabled not-nirvana-dogfood flex-width-enabled flex-width-enabled-snap page-loaded">
     <div id="early-body"></div>
@@ -78,34 +78,34 @@
                     <div id="yt-masthead-signin">
                         {%if session.session != -1%}
                         {%set av = session.user.avatar|default("") %}
-                        {%set avatar_url = av starts with "u=" ? "/usfi/avt/" ~ (av|replace({"u=": ""})) ~ ".jpg" : (av != "" ? "/usfi/thmp/" ~ av ~ ".jpg" : "/img/no.png") %}
                         <a href="/upload" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default" title="Upload"><span class="yt-uix-button-content">Upload</span></a>
                         <a href="/inbox" id="sb-button-notify" class="yt-uix-button yt-uix-button-size-default yt-uix-button-empty yt-uix-button-has-icon sb-notif-off" title="Inbox" aria-label="Inbox"><span class="yt-uix-button-icon-wrapper"><span class="yt-uix-button-icon yt-uix-button-icon-bell yt-sprite"></span></span><span class="yt-uix-button-content">0</span></a>
+                        <style>.yt-masthead-picker-settings-button { position: relative; } .yt-masthead-picker-settings-button:hover:after { content: attr(data-tip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 6px; padding: 4px 8px; background: #333; color: #fff; font-size: 11px; line-height: 14px; white-space: nowrap; border-radius: 2px; z-index: 1000; pointer-events: none; }</style>
                         <div id="yt-masthead-user">
-                            <button class="yt-uix-button yt-uix-button-size-default yt-uix-button-empty yt-uix-button-has-icon yt-masthead-user-icon" type="button" aria-label="Account" aria-haspopup="true" aria-expanded="false" title="{{session.user.displayname}}"><span class="yt-uix-button-icon-wrapper"><span class="video-thumb yt-thumb yt-thumb-32"><span class="yt-thumb-square"><span class="yt-thumb-clip"><img src="{{avatar_url}}" width="32" height="32" alt="" onerror="this.onerror=null;this.src='/img/no.png'"><span class="vertical-align"></span></span></span></span></span></button>
+                            <button class="yt-uix-button yt-uix-button-size-default yt-uix-button-empty yt-uix-button-has-icon yt-masthead-user-icon" type="button" aria-label="Account" aria-haspopup="true" aria-expanded="false" title="{{session.user.displayname}}"><span class="yt-uix-button-icon-wrapper"><span class="video-thumb yt-thumb yt-thumb-32"><span class="yt-thumb-square"><span class="yt-thumb-clip"><img src="/vi/ava/{{session.user.displayname}}.jpg" width="32" height="32" alt="" onerror="this.onerror=null;this.src='/vi/ava/{{session.user.displayname}}.jpg'"><span class="vertical-align"></span></span></span></span></span></button>
                             <div class="yt-uix-clickcard-card yt-uix-clickcard-card-reverse" style="display: none;">
                                 <div class="yt-uix-clickcard-card-border">
                                     <div class="yt-uix-clickcard-card-body">
                                         <div class="yt-masthead-account-picker yt-uix-clickcard-card-content" role="menu">
                                             <div class="yt-masthead-picker-body">
-                                                <div class="yt-masthead-picker-photo-wrapper"><span class="video-thumb yt-thumb yt-thumb-64"><span class="yt-thumb-square"><span class="yt-thumb-clip"><img src="{{avatar_url}}" width="64" height="64" alt="" onerror="this.onerror=null;this.src='/img/no.png'"><span class="vertical-align"></span></span></span></span></div>
+                                                <div class="yt-masthead-picker-photo-wrapper">
+                                                    <span class="video-thumb yt-thumb yt-thumb-64">
+                                                        <span class="yt-thumb-square">
+                                                            <span class="yt-thumb-clip">
+                                                                <img src="/vi/ava/{{session.user.displayname}}.jpg" width="64" height="64" alt="" onerror="this.onerror=null;this.src='/vi/ava/{{session.user.displayname}}.jpg'">
+                                                                <span class="vertical-align"></span>
+                                                            </span>
+                                                        </span>
+                                                    </span>
+                                                </div>
                                                 <div class="yt-masthead-picker-info">
                                                     <div class="yt-masthead-picker-name">{{session.user.displayname}}</div>
-                                                    <div class="yt-masthead-picker-account-subtitle">{{session.user.username}}</div>
+                                                    <div class="yt-masthead-picker-account-subtitle">{{subscribers(session.user.username)}} subscribers</div>
                                                     <a href="/user/{{session.user.displayname}}" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default yt-masthead-picker-button yt-masthead-picker-button-primary" role="menuitem"><span class="yt-uix-button-content">My channel</span></a>
-                                                    <a href="/my_account" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default yt-masthead-picker-button yt-masthead-picker-settings-button" role="menuitem"><span class="yt-uix-button-content">Settings</span></a>
+                                                    <a href="/my_account" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default yt-uix-button-empty yt-uix-button-has-icon yt-masthead-picker-button yt-masthead-picker-settings-button" role="menuitem" aria-label="{{config.title}} settings" data-tip="{{config.title}} settings"><span class="yt-uix-button-icon-wrapper"><span class="yt-uix-button-icon yt-uix-button-icon-settings yt-sprite"></span></span></a>
                                                 </div>
                                             </div>
-                                            <a href="/my_videos" class="yt-masthead-account-picker-option" role="menuitem"><span class="yt-masthead-picker-info"><span class="yt-masthead-picker-name">Video Manager</span></span></a>
-                                            <a href="/my_favorites" class="yt-masthead-account-picker-option" role="menuitem"><span class="yt-masthead-picker-info"><span class="yt-masthead-picker-name">Favorites</span></span></a>
-                                            <a href="/my_subscriptions" class="yt-masthead-account-picker-option" role="menuitem"><span class="yt-masthead-picker-info"><span class="yt-masthead-picker-name">Subscriptions</span></span></a>
-                                            <a href="/friends" class="yt-masthead-account-picker-option" role="menuitem"><span class="yt-masthead-picker-info"><span class="yt-masthead-picker-name">Friends</span></span></a>
-                                            <a href="/inbox" class="yt-masthead-account-picker-option" role="menuitem"><span class="yt-masthead-picker-info"><span class="yt-masthead-picker-name">Inbox</span></span></a>
-                                            {%if session.user.is_admin == 1 or session.user.is_mod == 1%}
-                                            <a href="/admin/dashboard" class="yt-masthead-account-picker-option" role="menuitem"><span class="yt-masthead-picker-info"><span class="yt-masthead-picker-name">Admin panel</span></span></a>
-                                            {%endif%}
                                             <div class="yt-masthead-picker-footer">
-                                                <a href="/help" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default yt-masthead-picker-button" role="menuitem"><span class="yt-uix-button-content">Help</span></a>
                                                 <a href="/logout" class="yt-uix-button yt-uix-button-size-default yt-uix-button-default yt-masthead-picker-button" role="menuitem"><span class="yt-uix-button-content">Sign out</span></a>
                                             </div>
                                         </div>
@@ -135,7 +135,7 @@
                                 <span class="yt-uix-button-content">Search</span>
                             </button>
                             <div id="masthead-search-terms" class="masthead-search-terms-border" dir="ltr">
-                                <input id="masthead-search-term" autocomplete="off" autofocus="" onkeydown="if (!this.value &amp;&amp; (event.keyCode == 40 || event.keyCode == 32 || event.keyCode == 34)) {this.onkeydown = null; this.blur();}" class="search-term masthead-search-renderer-input yt-uix-form-input-bidi" name="search_query" value="" type="text" tabindex="1" placeholder="Search" title="Search" aria-label="Search" aria-haspopup="false" role="combobox" aria-autocomplete="list" dir="ltr" spellcheck="false" style="outline: none"/>
+                                <input id="masthead-search-term" autocomplete="off" autofocus="" onkeydown="if (!this.value &amp;&amp; (event.keyCode == 40 || event.keyCode == 32 || event.keyCode == 34)) {this.onkeydown = null; this.blur();}" class="search-term masthead-search-renderer-input yt-uix-form-input-bidi" name="search_query" value="{{q|default('')}}" type="text" tabindex="1" placeholder="Search" title="Search" aria-label="Search" aria-haspopup="false" role="combobox" aria-autocomplete="list" dir="ltr" spellcheck="false" style="outline: none"/>
                             </div>
                         </form>
                     </div>
@@ -163,12 +163,131 @@
                     <div id="appbar-guide-menu" class="appbar-menu appbar-guide-menu-layout appbar-guide-clickable-ancestor yt-uix-scroller yt-uix-tdl" role="navigation" style="top: 0px; margin-top: 51px;" data-scroller-mousewheel-listener="" data-scroller-scroll-listener="">
                         <div id="guide-container">
                             <div class="guide-module-content yt-scrollbar">
-                                <ul class="guide-toplevel">
+                                <ul class="guide-toplevel" id="guide-toplevel"><!--spf:guide-toplevel-->
+{% set g_url = config.url|replace({"https://": "", "http://": ""}) %}
+{% set g_path = "/" ~ ((g_url|split("/", 2)[1] ?? "")|split("?")[0]) %}
+{% set g_me = session.session != -1 ? "/user/" ~ session.user.displayname : "-" %}
+{%if session.session != -1%}
+                                    <li class="guide-section" data-visibility-tracking="">
+                                        <div class="guide-item-container personal-item">
+                                            <ul class="guide-user-links yt-uix-tdl yt-box" role="menu">
+                                                <li class="guide-channel guide-notification-item overflowable-list-item" data-visibility-tracking="" role="menuitem">
+                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link{%if g_path == "/"%} guide-item-selected{%endif%}" href="/" title="Home">
+                                                        <span class="yt-valign-container">
+                                                            <span class="thumb guide-what-to-watch-icon yt-sprite"></span>
+                                                            <span class="display-name no-count">
+                                                                <span> Home </span>
+                                                            </span>
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                                <li class="guide-channel guide-notification-item overflowable-list-item" data-visibility-tracking="" role="menuitem">
+                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link{%if g_path starts with g_me%} guide-item-selected{%endif%}" href="/user/{{session.user.displayname}}" title="My channel">
+                                                        <span class="yt-valign-container">
+                                                            <span class="thumb guide-my-channel-icon yt-sprite"></span>
+                                                            <span class="display-name no-count">
+                                                                <span> My channel </span>
+                                                            </span>
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                                <li class="guide-channel guide-notification-item overflowable-list-item" data-visibility-tracking="" role="menuitem">
+                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link{%if g_path == "/videos" and "o=mv" in g_url%} guide-item-selected{%endif%}" href="/videos?c=0&o=mv&t=2" title="Trending">
+                                                        <span class="yt-valign-container">
+                                                            <span class="thumb guide-trending-icon yt-sprite"></span>
+                                                            <span class="display-name no-count">
+                                                                <span> Trending </span>
+                                                            </span>
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                                <li class="guide-channel guide-notification-item overflowable-list-item" data-visibility-tracking="" role="menuitem">
+                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link{%if g_path == "/my_subscriptions"%} guide-item-selected{%endif%}" href="/my_subscriptions" title="Subscriptions">
+                                                        <span class="yt-valign-container">
+                                                            <span class="thumb guide-my-subscriptions-icon yt-sprite"></span>
+                                                            <span class="display-name no-count">
+                                                                <span> Subscriptions </span>
+                                                            </span>
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <hr class="guide-section-separator">
+                                    </li>
+                                    <li class="guide-section" data-visibility-tracking="">
+                                        <div class="guide-item-container personal-item">
+                                            <h3>Library</h3>
+                                            <ul class="guide-user-links yt-uix-tdl yt-box" role="menu">
+                                                <li class="guide-channel guide-notification-item overflowable-list-item" data-visibility-tracking="" role="menuitem">
+                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link{%if g_path == "/feed/history"%} guide-item-selected{%endif%}" href="/feed/history" title="History">
+                                                        <span class="yt-valign-container">
+                                                            <span class="thumb guide-history-icon yt-sprite"></span>
+                                                            <span class="display-name no-count">
+                                                                <span> History </span>
+                                                            </span>
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                                <li class="guide-channel guide-notification-item overflowable-list-item" data-visibility-tracking="" role="menuitem">
+                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link{%if g_path == "/playlist" and "pl=WL" in g_url%} guide-item-selected{%endif%}" href="/playlist?pl=WL" title="Watch later">
+                                                        <span class="yt-valign-container">
+                                                            <span class="thumb guide-watch-later-icon yt-sprite"></span>
+                                                            <span class="display-name no-count">
+                                                                <span> Watch later </span>
+                                                            </span>
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <hr class="guide-section-separator">
+                                    </li>
+                                    <li class="guide-section" data-visibility-tracking="">
+                                        <div class="guide-item-container personal-item">
+                                            <h3>Subscriptions</h3>
+                                            <div style="padding: 4px 16px 8px;"><a href="/channels" class="yt-uix-button yt-uix-button-size-default yt-uix-button-primary"><span class="yt-uix-button-content">Add channels</span></a></div>
+                                            <ul class="guide-user-links yt-uix-tdl yt-box" role="menu">
+{%if feed.recommended|length > 0%}
+{%for channel in feed.recommended%}
+{%set channel = channel[0]%}
+                                                <li class="guide-channel guide-notification-item overflowable-list-item" data-visibility-tracking="" role="menuitem">
+                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link" href="/user/{{channel.username}}" title="{%if channel.channel_title != ''%}{{channel.channel_title}}{%else%}{{channel.displayname}}{%endif%}">
+                                                        <span class="yt-valign-container">
+                                                            <span class="thumb"><span class="video-thumb yt-thumb yt-thumb-20"><span class="yt-thumb-square"><span class="yt-thumb-clip"><img width="20" alt="" height="20" src="/vi/ava/{{channel.username}}.jpg" aria-hidden="true"><span class="vertical-align"></span></span></span></span></span>
+                                                            <span class="display-name no-count"><span> {%if channel.channel_title != ''%}{{channel.channel_title}}{%else%}{{channel.displayname}}{%endif%} </span></span>
+                                                        </span>
+                                                    </a>
+                                                </li>
+{%endfor%}
+{%endif%}
+                                            </ul>
+                                        </div>
+                                        <hr class="guide-section-separator">
+                                    </li>
+                                    <li class="guide-section" data-visibility-tracking="">
+                                        <div class="guide-item-container personal-item">
+                                            <ul class="guide-user-links yt-uix-tdl yt-box" role="menu">
+                                                <li class="guide-channel guide-notification-item overflowable-list-item" data-visibility-tracking="" role="menuitem">
+                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link{%if g_path == "/channels"%} guide-item-selected{%endif%}" href="/channels" title="Browse channels">
+                                                        <span class="yt-valign-container">
+                                                            <span class="thumb guide-builder-icon yt-sprite"></span>
+                                                            <span class="display-name no-count">
+                                                                <span> Browse channels </span>
+                                                            </span>
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <hr class="guide-section-separator">
+                                    </li>
+{%else%}
                                     <li class="guide-section" data-visibility-tracking="">
                                         <div class="guide-item-container personal-item">
                                             <ul class="guide-user-links yt-uix-tdl yt-box" role="menu">
                                                 <li class="guide-channel guide-notification-item overflowable-list-item" id="what_to_watch-guide-item" data-visibility-tracking="" role="menuitem">
-                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link guide-item-selected" href="/" title="Home">
+                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link{%if g_path == "/"%} guide-item-selected{%endif%}" href="/" title="Home">
                                                         <span class="yt-valign-container">
                                                             <span class="thumb guide-what-to-watch-icon yt-sprite"></span>
                                                             <span class="display-name no-count">
@@ -178,7 +297,7 @@
                                                     </a>
                                                 </li>
                                                 <li class="guide-channel guide-notification-item overflowable-list-item" id="what_to_watch-guide-item" data-visibility-tracking="" role="menuitem">
-                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link" href="/videos?c=0&o=mv&t=2" title="Trending">
+                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link{%if g_path == "/videos" and "o=mv" in g_url%} guide-item-selected{%endif%}" href="/videos?c=0&o=mv&t=2" title="Trending">
                                                         <span class="yt-valign-container">
                                                             <span class="thumb guide-trending-icon yt-sprite"></span>
                                                             <span class="display-name no-count">
@@ -188,7 +307,7 @@
                                                     </a>
                                                 </li>
                                                 <li class="guide-channel guide-notification-item overflowable-list-item" id="what_to_watch-guide-item" data-visibility-tracking="" role="menuitem">
-                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link" href="/feed/history" title="History">
+                                                    <a class="guide-item yt-uix-sessionlink yt-valign spf-link{%if g_path == "/feed/history"%} guide-item-selected{%endif%}" href="/feed/history" title="History">
                                                         <span class="yt-valign-container">
                                                             <span class="thumb guide-history-icon yt-sprite"></span>
                                                             <span class="display-name no-count">
@@ -272,7 +391,8 @@
                                             </a>
                                         </div>
                                     </li>
-                                </ul>
+{%endif%}
+<!--/spf:guide-toplevel-->                                </ul>
                             </div>
                         </div>
                     </div>
@@ -280,7 +400,7 @@
                 <div class="alerts-wrapper">
                     <div id="alerts" class="content-alignment"></div>
                 </div>
-                <div id="content" class="content-alignment" role="main">
+                <div id="content" class="content-alignment" role="main"><!--spf:content-->
                     {%block header%}
                         {%if message is defined and message != ""%}
                         <div class="notification{%if messageColor is defined%} {{messageColor}}{%endif%}">{{message}}</div>
@@ -288,7 +408,7 @@
                     {%endblock%}
                     {%block main%}{%endblock%}
                     {%block body%}{%endblock%}
-                </div>
+                <!--/spf:content--></div>
                 {%if config.header is defined and config.header == 2%}
                 <div id="masthead-container">
                     <div id="masthead" dir="ltr">
@@ -399,6 +519,7 @@
     </script>
     {%endif%}
     
+    <script>var ytspf = {"enabled": true, "config": {"cache-max": 50, "navigate-limit": 50, "navigate-lifetime": 64800000}};</script>
     <script src="/js/one/spf.js" type="text/javascript" name="spf/spf" class="js-httpswwwyoutubecomytsjsbinspfvflRfjT3bspfjs"></script>
     <script src="/js/one/base.js" name="www/base" class="js-httpswwwyoutubecomytsjsbinwwwen_USvfle_h60hbasejs"></script>
     <script>spf.script.path({'www/': 'https://youtube.com/yts/jsbin/www-en_US-vfle_h60h/'});var ytdepmap = {"www/base": null, "www/common": "www/base", "www/angular_base": "www/common", "www/channels_accountupload": "www/common", "www/channels": "www/common", "www/dashboard": "www/common", "www/downloadreports": "www/common", "www/experiments": "www/common", "www/feed": "www/common", "www/instant": "www/common", "www/legomap": "www/common", "www/promo_join_network": "www/common", "www/results_harlemshake": "www/common", "www/results": "www/common", "www/results_starwars": "www/common", "www/subscriptionmanager": "www/common", "www/unlimited": "www/common", "www/watch": "www/common", "www/ypc_bootstrap": "www/common", "www/ypc_core": "www/common", "www/channels_edit": "www/channels", "www/live_dashboard": "www/angular_base", "www/videomanager": "www/angular_base", "www/watch_autoplayrenderer": "www/watch", "www/watch_edit": "www/watch", "www/watch_editor": "www/watch", "www/watch_live": "www/watch", "www/watch_promos": "www/watch", "www/watch_speedyg": "www/watch", "www/watch_transcript": "www/watch", "www/watch_videoshelf": "www/watch", "www/ct_advancedsearch": "www/videomanager", "www/my_videos": "www/videomanager"};spf.script.declare(ytdepmap);</script><script>if (window.ytcsi) {window.ytcsi.tick("je", null, '');}</script>  

@@ -30,7 +30,7 @@
     <section class="lg_r">
         <div class="you_wnt" id="login_box">
             <div>
-                <form action="/login{%if next is defined%}?next={{next}}{%endif%}" method="POST">
+                <form action="/login{%if next is defined%}?next={{next}}{%elseif activate is defined%}?activate={{activate|url_encode}}{%endif%}" method="POST">
                     <img src="/img/vidlii.png" height="37" width="92" alt="{{config.title}}" title="{{config.title}} - Display Yourself.">
                     {%if message is defined%}
                     <div style="color:red;text-align: center">{{message}}</div>
