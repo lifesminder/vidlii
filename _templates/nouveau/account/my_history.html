@@ -1,0 +1,22 @@
+{%extends "nouveau/account/library_frame.html"%}
+{%import "nouveau/account/_library.html" as library%}
+
+{%block content%}
+<form action="/my_history{%if pager.current > 1%}?p={{pager.current}}{%endif%}" method="POST">
+    <div style="background: #e2e2e2;padding: 12px">{%if videos%}<input type="submit" name="clear" value="Clear Watch History" onclick="return confirm('Remove every video from your watch history?')">{%else%}&nbsp;{%endif%}</div>
+    <div style="border: 2px solid #e2e2e2; border-top: 0;padding: 10px;">
+        {%if videos%}
+        {%for video in videos%}
+        <div class="mv_div">
+            {{library.row(video, "")}}
+            <span style="color:gray">Watched {{video.watched_on|date("M d, Y")}} | {{video.watched_on|date("H:i")}}</span>
+            <button type="submit" name="remove" value="{{video.url}}">Remove from History</button>
+        </div>
+        {%endfor%}
+        {{library.pager(pager)}}
+        {%else%}
+        <center style="font-size: 20px;color:gray">Your watch history is empty!<br><span style="font-size:16px">The videos you <a href="/videos">watch</a> will show up here.</span></center>
+        {%endif%}
+    </div>
+</form>
+{%endblock%}

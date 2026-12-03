@@ -65,7 +65,15 @@
                 </nav>
                 <nav id="sm_nav">
                     {%if session.session != -1%}
-                    <a href="/user/{{session.user.displayname}}" id="hd_name">{{session.user.displayname}}<img id="n_ar" src="/img/dar.png"></a><a href="/my_account">Account</a><a href="/inbox" id="inbox_hd"><img id="inbox_icon" src="/img/amsg0.png"><span id="inbox_notifications">(0)</span></a><a href="/help">Help</a><a href="/logout">Log Out</a>
+                    <a href="/user/{{session.user.displayname}}" id="hd_name">{{session.user.displayname}}<img id="n_ar" src="/img/dar.png"></a>
+                    <a href="/my_account">Account</a>
+                    <a href="/inbox" id="inbox_hd">
+                        <img id="inbox_icon" src="/img/amsg0.png">
+                        <span id="inbox_notifications">(0)</span>
+                    </a>
+                    <a href="/my_quicklist" id="quicklist_hd">QuickList</a>&nbsp;<span id="quicklist_notifications" data-vl-init="{{({quicklist_count: quicklist_count ?? 0}|merge(quicklist_map ?? {}))|json_encode|e('html_attr')}}">(<span data-vl-text="quicklist_count">{{quicklist_count ?? 0}}</span>)</span>
+                    <a href="/help">Help</a>
+                    <a href="/logout">Log Out</a>
                     <div id="name_nav">
                         <div>
                         <a href="/user/{{session.user.displayname}}">My Channel</a>
@@ -81,6 +89,7 @@
                     </div>
                     {%else%}
                     <a href="/signup">Sign Up</a>
+                    <a href="/my_quicklist" id="quicklist_hd">QuickList</a>&nbsp;<span id="quicklist_notifications" data-vl-init="{{({quicklist_count: quicklist_count ?? 0}|merge(quicklist_map ?? {}))|json_encode|e('html_attr')}}">(<span data-vl-text="quicklist_count">{{quicklist_count ?? 0}}</span>)</span>
                     <a href="/help">Help</a>
                     <a href="/login">Sign In</a>
                     <div id="login_modal">

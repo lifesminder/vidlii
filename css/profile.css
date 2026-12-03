@@ -1187,3 +1187,172 @@
     margin-bottom: 2px;
     font-size: 12px !important
 }
+
+/* Inline channel editor of channel 2 (BitView css/main_channel_new.css) */
+.confirmBox {
+    padding: 6px; text-align: center; margin-top: 6px;
+}
+.edit_controls_top_border {
+    height: 4px; _line-height: 4px; margin-bottom: 2px; background: transparent url(/img/channel-bg-sprites-vfl91176.png) repeat-x scroll 0 -60px;
+}
+.edit_controls_bottom_border {
+    height: 4px; _line-height: 4px; margin-top: 2px; background: transparent url(/img/channel-bg-sprites-vfl91176.png) repeat-x scroll 0 -64px;
+}
+.channel_tabs {
+    width: 960px; margin: auto; z-index: 11; width: 960px; margin-left: auto; margin-right: auto; display: table;
+}
+.channel_tabs_inner {
+    float: left; position: relative;
+}
+.channel_settings_tab_spacer {
+    float: left; border-right: 1px solid #aaa; width: 8px; height: 30px; position: relative; top: 1px;
+}
+.channel_settings_tab {
+    float: left;
+    border: 1px solid #aaa;
+    border-width: 1px 1px 0 0;
+    padding: 8px 12px 0 12px;
+    height: 30px;
+    background: transparent url(/img/channel-bg-sprites-vfl91176.png) repeat-x scroll 0 0;
+    cursor: pointer;
+    color: #444;
+    font-weight: bold;
+    position: relative;
+    top: 1px;
+    font-family: Arial, sans-serif;
+}
+.channel_settings_tab_active {
+    background: transparent url(/img/channel-bg-sprites-vfl91176.png) repeat-x scroll 0 -30px; color: #333;
+}
+.channel_tabs_inner .yt-button {
+    padding: 4px 10px; margin-right: 9px; margin-top: 4px; color: #000!important; margin-left: 30px;
+}
+.floatR {
+    float: right;
+}
+.hLink {
+    text-decoration: none;
+}
+#edit_controls {
+    font-family: Arial, sans-serif;
+}
+.channel_tab_content {
+    background-color: #fff; border: 1px solid #aaa; margin: -1px; zoom: 1; width: 960px;
+}
+.save_overlay {
+    position: absolute; top: 0; left: 0; height: 1.5em; width: 100%; opacity: 0.65; filter: alpha(opacity=65); background: #fff; padding: 0.75em; visibility: hidden;
+}
+.channel_settings_save {
+    padding: 5px 6px 6px; line-height: 26px;
+}
+.theme_selector_div {
+    float: left; width: 6em; padding: 0.25em; margin: 0.5em; cursor: pointer; height: 85px;
+}
+.theme_selected {
+    background-color: #ddd;
+}
+.save_overlay {
+    position: absolute; top: 0; left: 0; height: 1.5em; width: 100%; opacity: 0.65; filter: alpha(opacity=65); background: #fff; padding: 0.75em; visibility: hidden;
+}
+.popup_color_grid {
+    position: absolute; width: 128px; border: 1px solid #bbb; background-color: white; z-index: 100;
+}
+.color_selector {
+    border: 1px solid #aaa; padding: 2px; background-color: #fff; float: right; cursor: pointer; border-radius: 2px; -moz-border-radius: 2px; -webkit-border-radius: 2px;
+}
+#playnav_settings #display_settings {
+    width: 30%; padding: 1em; float: left; zoom: 1;
+}
+#playnav_settings #featured_content {
+    width: 30%; padding: 1em; border-left: 1px dotted #bbb; border-right: 1px dotted #bbb; float: left; zoom: 1;
+}
+.playnav-edit-field {
+    width: 225px;
+}
+#position-edit-subscription-in-channel {
+    float: left; width: 276px;
+}
+.edit_info {
+    display: none;
+}
+#feed_success, #feed_success_custom, #feed_error, #feed_error_custom {
+    padding: 5px; text-align: center; color: #000;
+}
+#feed_success, #feed_success_custom {
+    background-color: #dfd;
+}
+.updown_arrows {
+    display: block; float: right; padding-left: 1em;
+}
+.updown_arrows img {
+    cursor: pointer; width: 15px; height: 15px; padding: 0; border: 0; margin: 0 1px; background: transparent url(/img/channel-sprites-vfl115627.gif) repeat-x scroll;
+}
+img.module-up-arrow {
+    background-position: 0 -40px
+}
+img.module-down-arrow {
+    background-position: -15px -40px
+}
+.updown_arrows img.module-left-arrow,.updown_arrows.rtl img.module-right-arrow {
+    background-position: -30px -40px
+}
+.updown_arrows img.module-right-arrow,.updown_arrows.rtl img.module-left-arrow {
+    background-position: -45px -40px
+}
+img.module-up-arrow.disabled {
+    background-position: 0 -55px
+}
+img.module-down-arrow.disabled {
+    background-position: -15px -55px
+}
+.updown_arrows img.module-left-arrow.disabled,.updown_arrows.rtl img.module-right-arrow.disabled {
+    background-position: -30px -55px
+}
+.updown_arrows img.module-right-arrow.disabled,.updown_arrows.rtl img.module-left-arrow.disabled {
+    background-position: -45px -55px
+}
+.edit_mode .edit_info {
+    display: block;
+}
+#channel-body .edit_top_box {
+    border: 1px solid #ccc; background: #fff; color: #666; padding: 6px; margin-bottom: 5px; border-radius: 3px; -moz-border-radius: 3px; -webkit-border-radius: 3px; box-sizing: border-box; -webkit-box-sizing: border-box; -moz-box-sizing: border-box; zoom: 1; margin-top: 2px;
+}
+.edit_separator {
+    border-top: 1px solid #aaa; margin-top: 6px; padding-top: 5px; line-height: 1px; height: 0; font-size: 0; clear: both;
+}
+#playnav-channel-header.edit_mode {
+    height: 229px;
+}
+.save_overlay {
+    position: absolute; top: 0; left: 0; height: 1.5em; width: 100%; opacity: 0.65; filter: alpha(opacity=65); background: #fff; padding: 0.75em; visibility: hidden;
+}
+.user_play_save_cancel {
+    line-height: 27px;
+}
+.edit_mode img.edit-widget {
+    display: block;
+}
+.edit_profile_separator {
+    border-bottom: 1px dotted #999; padding-top: 4px; margin: 0 0 4px;
+}
+.edit_controls_outer {
+    background-color: #cee3ff; transition: background-color 1s linear .5s;
+}
+td.feed_icon img {
+    background: transparent url(/img/channel_iconset-vfl65968.gif) no-repeat scroll 0 0;
+    height: 18px;
+    width: 18px;
+    margin-right: 4px;
+}
+.feed_icon .icon-BUL { background-position: -140px 0; }
+.feed_icon .icon-C { background-position: -80px 0; }
+.feed_icon .icon-E { background-position: -20px 0; }
+.feed_icon .icon-F { background-position: 0 0; }
+.feed_icon .icon-FRI { background-position: -60px 0; }
+.feed_icon .icon-S { background-position: -40px 0; }
+.feed_icon .icon-U { background-position: -100px 0; }
+#feed_table .timestamp {
+    background: none;
+    height: auto;
+    width: auto;
+}

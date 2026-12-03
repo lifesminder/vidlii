@@ -107,7 +107,7 @@
                 {%if profile.videos > 0 and profile.c_videos%}
                 <section>
                     <div class="prbx_hd nm_hd">Videos (<a href="{{handle}}/videos">{{profile.videos|number_format}}</a>)</div>
-                    {{m.videos(videos, false)}}
+                    {{m.videos(videos, false, handle, "videos", "", "")}}
                 </section>
                 {%elseif owner and profile.c_videos%}
                 <section>
@@ -121,7 +121,7 @@
                 {%if profile.favorites > 0 and profile.c_favorites%}
                 <section>
                     <div class="prbx_hd nm_hd">Favorites (<a href="{{handle}}/favorites">{{profile.favorites|number_format}}</a>)</div>
-                    {{m.videos(favorites, false)}}
+                    {{m.videos(favorites, false, handle, "favorites", "", "")}}
                 </section>
                 {%elseif owner and profile.c_favorites%}
                 <section>

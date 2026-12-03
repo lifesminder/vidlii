@@ -9,15 +9,15 @@
             {%for key, label in pages%}<a href="/admin/{{key}}"{%if admin_page == key%} id="nav_sel"{%endif%}>{{label}}</a>{%endfor%}
         </div>
         <style>
-            .adm_box{border:1px solid #ccc;background:#fafafa;border-radius:4px;padding:10px 12px;margin-bottom:12px}
+            .adm_box{border:1px solid #ccc;background-color:#fafafa;border-radius:4px;padding:10px 12px;margin-bottom:12px}
             .adm_box>strong:first-child,.adm_box>h3{display:block;margin:0 0 8px;font-size:14px}
             .adm_cols{display:flex;gap:12px;flex-wrap:wrap}.adm_cols>div{flex:1 1 360px;min-width:0}
             table.adm{width:100%;border-collapse:collapse;font-size:12px}
             table.adm th,table.adm td{border-bottom:1px solid #e3e3e3;padding:4px 6px;text-align:left;vertical-align:top}
-            table.adm th{background:#eee}
+            table.adm th{background-color:#eee}
             .adm_btn{padding:2px 8px;font-size:11px;cursor:pointer}
             .adm_pager{margin:8px 0;font-size:12px}.adm_pager a{margin:0 8px}
-            .adm_stat{display:inline-block;width:150px;margin:2px 6px 2px 0;padding:6px;background:#fff;border:1px solid #ddd;border-radius:3px;text-align:center}
+            .adm_stat{display:inline-block;width:150px;margin:2px 6px 2px 0;padding:6px;background-color:#fff;border:1px solid #ddd;border-radius:3px;text-align:center}
             .adm_stat b{display:block;font-size:17px}
             .adm_form td{padding:3px 8px 3px 0;vertical-align:top;font-size:12px}
             .adm_form table{width:100%}.adm_form td:first-child{width:118px;white-space:nowrap;padding-top:6px}
@@ -26,8 +26,11 @@
             .adm_box>.adm_btn,.adm_box>form .adm_btn{margin:0 2px 4px 0}
             .adm_box select{max-width:100%}
             .adm_search{margin-bottom:10px}.adm_search input[type=search],.adm_search input[type=text]{width:240px}
-            .adm_tabs{margin:0 0 12px;border-bottom:1px solid #ccc}.adm_tabs a{display:inline-block;padding:5px 14px;margin-bottom:-1px;border:1px solid transparent;border-radius:3px 3px 0 0;text-decoration:none}.adm_tabs a.sel{border-color:#ccc;border-bottom-color:#fff;background:#fff;font-weight:bold}
-            .adm_ok{color:#080}.adm_bad{color:#b00}.adm_log{background:#222;color:#ddd;padding:6px;font:11px/1.4 monospace;white-space:pre-wrap;max-height:160px;overflow:auto}
+            .adm_tabs{margin:0 0 12px;border-bottom:1px solid #ccc}
+            .adm_tabs a{display:inline-block;padding:5px 14px;margin-bottom:-1px;border:1px solid transparent;border-radius:3px 3px 0 0;text-decoration:none}
+            .adm_tabs a:hover { background-color: #f0f0f0; border-bottom: 1px solid #ccc; }
+            .adm_tabs a.sel{border-color:#ccc;border-bottom-color:#fff;background-color:#fff;}
+            .adm_ok{color:#080}.adm_bad{color:#b00}.adm_log{background-color:#222;color:#ddd;padding:6px;font:11px/1.4 monospace;white-space:pre-wrap;max-height:160px;overflow:auto}
             .adm_muted{color:#777}.adm_red{color:#b00}.adm_green{color:#080}
         </style>
         <div class="subpage"><div class="subpage-content">{%block content%}{%endblock%}</div></div>

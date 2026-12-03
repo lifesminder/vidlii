@@ -367,6 +367,14 @@
                 ],
                 "primary" => ["id"],
             ],
+            "captcha_challenges" => [
+                "columns" => [
+                    "token" => ["string", 32],
+                    "answer" => ["string", 16],
+                    "created" => ["integer"],
+                ],
+                "primary" => ["token"],
+            ],
             "settings" => [
                 "columns" => [
                     "name" => ["string", 64],
@@ -787,6 +795,34 @@
                     "ip" => ["string", 128],
                     "submit_date" => ["datetime_immutable"],
                     "channel" => ["string", 32],
+                ],
+            ],
+            "quicklist_videos" => [
+                "columns" => [
+                    "id" => ["integer", "auto" => true],
+                    "viewer" => ["integer", "default" => 0],
+                    "session" => ["string", 255, "default" => ""],
+                    "video" => ["string", 11],
+                    "position" => ["integer", "default" => 0],
+                ],
+                "primary" => ["id"],
+                "indexes" => [
+                    "owner" => [["viewer", "session", "video"], "unique"],
+                ],
+            ],
+            "history" => [
+                "columns" => [
+                    "id" => ["integer", "auto" => true],
+                    "video" => ["string", 11],
+                    "viewer" => ["integer", "default" => 0],
+                    "session" => ["string", 255, "default" => ""],
+                    "rating" => ["integer", "default" => 0],
+                    "watched_on" => ["datetime_immutable", "default" => "CURRENT_TIMESTAMP"],
+                ],
+                "primary" => ["id"],
+                "indexes" => [
+                    "owner" => [["viewer", "session", "video"], "unique"],
+                    "recent" => [["viewer", "watched_on"]],
                 ],
             ],
         ];

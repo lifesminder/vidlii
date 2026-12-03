@@ -393,6 +393,27 @@
         }
         $api->point($query, $_SERVER['REQUEST_METHOD'], ($_SERVER['REQUEST_METHOD'] == "POST") ? $_POST : $_GET, $_FILES);
     });
+    /* Backend of the Playnav of channel 2 (videos lists, panels and the data of the played video) */
+    $router->post("/profile", function() use($engine) {
+        if(!isset($_GET["action_ajax"], $_GET["user"])) { http_response_code(404); exit(); }
+        $module = new \VidLii\Modules\User(rawurldecode((string)$_GET["user"]));
+        require_once "_includes/init.php";
+        while(ob_get_level()) ob_end_clean();
+        header("Content-Type: text/javascript; charset=utf-8");
+        echo $module->ajax((string)file_get_contents("php://input"), $engine->api->session(), fn($template, $args) => $engine->template($template, $args, true));
+        exit();
+    });
+    /* Inline channel editor of channel 2 (BitView's /a/profile_new/*): saves and fragments, for the owner of the channel */
+    $router->all("/a/profile_new/(\w+)", function($action) use($engine) {
+        $session = $engine->api->session();
+        $module = new \VidLii\Modules\User((string)($session["user"]["username"] ?? ""));
+        require_once "_includes/init.php";
+        while(ob_get_level()) ob_end_clean();
+        [$type, $body] = $module->editor($action, $_GET, $_POST, $_FILES, $session, fn($template, $args) => $engine->template($template, $args, true));
+        header("Content-Type: ".$type."; charset=utf-8");
+        echo $body;
+        exit();
+    });
     $router->mount("/user", function() use($router, $engine) {
         $channel = function($user, $page) use($engine) {
             if($renamed = $engine->api->renamedTo($user)) { header("Location: /user/".rawurlencode($renamed).($page != "index" ? "/".$page : "")); exit(); }
@@ -426,6 +447,9 @@
     });
     $router->all("/login", function() use($api, $engine) {
         $args = []; $session = $api->session();
+        $captcha = new \VidLii\Modules\Captcha($api);
+        $ip = function_exists("user_ip") ? (string)user_ip() : (string)($_SERVER["REMOTE_ADDR"] ?? "");
+        $needCaptcha = $captcha->loginNeeded($ip);
         if(isset($_GET["next"]) && $_GET["next"] != "") $args["next"] = $_GET["next"];
         if(isset($_GET["activate"]) && $_GET["activate"] != "") $args["activate"] = $_GET["activate"];
         if($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -438,6 +462,8 @@
 
                 if($username == "" || $password == "") {
                     $args["message"] = "All fields are required";
+                } else if($needCaptcha && !$captcha->verify((string)($_POST["captcha_token"] ?? ""), (string)($_POST["captcha_answer"] ?? ""))) {
+                    $args["message"] = "The captcha is wrong, please try again";
                 } else {
                     $auth = new \VidLii\API\Auth($_SERVER["DOCUMENT_ROOT"]);
                     $result = $auth->login([
@@ -456,6 +482,8 @@
                         }
                     } else {
                         $args["message"] = $result["message"];
+                        $captcha->failedLogin($ip, $username);
+                        $needCaptcha = $captcha->loginNeeded($ip);
                     }
                 }
             }
@@ -463,9 +491,24 @@
             header("Location: /");
         }
 
+        $args["captcha"] = $needCaptcha ? $captcha->challenge() : null;
         $engine->template("nouveau/login.html", $args);
     });
+    // Captcha picture (/captcha?t=TOKEN) and new challenges (/captcha?new=1), module: src/modules/Captcha.php
+    $router->get("/captcha", function() use($api) {
+        $captcha = new \VidLii\Modules\Captcha($api);
+        header("Cache-Control: no-store");
+        if(isset($_GET["new"])) {
+            header("Content-Type: application/json");
+            echo json_encode($captcha->enabled() ? $captcha->challenge() : new \stdClass()); exit();
+        }
+        $picture = $captcha->enabled() ? $captcha->image((string)($_GET["t"] ?? "")) : null;
+        if($picture === null) { http_response_code(404); exit(); }
+        header("Content-Type: image/png");
+        echo $picture; exit();
+    });
     $router->all("/signup", function() use($api, $engine) {
+        $captcha = new \VidLii\Modules\Captcha($api);
         $args = [
             "countries" => $engine->countries(),
             "months" => $engine->months()
@@ -489,6 +532,8 @@
                     $args["message"] = "You must agree with terms";
                 } else if(strtolower($password) != strtolower($password2)) {
                     $args["message"] = "Passwords don't match";
+                } else if($captcha->enabled() && !$captcha->verify((string)($_POST["captcha_token"] ?? ""), (string)($_POST["captcha_answer"] ?? ""))) {
+                    $args["message"] = "The captcha is wrong, please try again";
                 } else {
                     $birthDate = new DateTime(\VidLii\VidLii::datetime($birthday));
                     $currentDate = new DateTime("today");
@@ -515,6 +560,7 @@
                                 if(!$mailer->activation($name, htmlspecialchars($email), $site)) {
                                     $api->db("DELETE FROM users WHERE username = :u", false, ["u" => $name]);
                                     $args["message"] = "We couldn't send the verification e-mail: ".htmlspecialchars($mailer->error);
+                                    $args["captcha"] = $captcha->enabled() ? $captcha->challenge() : null;
                                     $engine->template("nouveau/signup.html", $args); exit();
                                 }
                             }
@@ -538,6 +584,7 @@
             header("Location: /");
         }
 
+        $args["captcha"] = $captcha->enabled() ? $captcha->challenge() : null;
         $engine->template("nouveau/signup.html", $args);
     });
     $router->get("/logout", function() {
@@ -617,12 +664,13 @@
     // Library pages (module: src/modules/Library.php)
     $library = function(string $page) use($engine) {
         $module = new \VidLii\Modules\Library();
-        if(!$module->signedIn()) { header("Location: /login?next=/$page"); exit(); }
+        if(!$module->signedIn() && !in_array(strtolower($page), ["my_quicklist", "my_history"])) { header("Location: /login?next=/$page"); exit(); }
         [$template, $args] = match(strtolower(preg_replace('/^my_/', "", $page))) {
             "favorites" => $module->favorites($_GET),
             "subscriptions" => $module->subscriptions($_GET),
             "playlists" => $module->playlists($_GET, $_POST),
             "quicklist" => $module->quicklist($_POST),
+            "history" => $module->history($_GET, $_POST),
             default => $module->videos($_GET)
         };
         if($template == "redirect") { header("Location: ".$args["to"]); exit(); }
@@ -632,7 +680,7 @@
     $router->all("/my_(\w+)", function($action) use($api, $engine, $account, $library) {
         if(in_array(strtolower($action), ["account", "profile", "playback"])) {
             $account("my_$action");
-        } else if(in_array(strtolower($action), ["videos", "favorites", "subscriptions", "playlists", "quicklist"])) {
+        } else if(in_array(strtolower($action), ["videos", "favorites", "subscriptions", "playlists", "quicklist", "history"])) {
             $library("my_$action");
         } else if(file_exists("my_$action.php")) {
             include_once "my_$action.php";

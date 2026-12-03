@@ -1,0 +1,9 @@
+<div id="playnav-panel-favorite" style="margin: -2px 0; float: left; font-size: 13px">
+    {%if session.user.id != -1%}
+    <h2>Favorite this video</h2>
+    <p><input type="button" id="vl-fav-button" value="{{favorited ? "Remove from favorites" : "Add to favorites"}}" onclick="var b=this;$.post('/ajax/favorite_video',{id:'{{video.url}}'},function(r){b.value=r.response=='added'?'Remove from favorites':'Add to favorites';},'json')"></p>
+    {%else%}
+    <h2>Would you like to favorite this video?</h2>
+    <p><a href="/login?next={{handle|url_encode}}">Sign in</a> or <a href="/signup">join {{config.title}}</a> to add it to your favorites.</p>
+    {%endif%}
+</div>

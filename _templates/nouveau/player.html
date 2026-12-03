@@ -65,7 +65,7 @@
 	var viValues = {
 		variable: "vlp",
 		src: "/usfi/v/{{player_video.url}}.mp4",
-		hdsrc: "/usfi/v/{{player_video.url}}.720.mp4",
+		hdsrc: "/usfi/v/{{player_video.url}}.hd.mp4",
 		img: "/vi/{{player_video.url}}/hqresdefault.jpg",
 		url: "{{player_video.url}}",
 		duration: "{{player_video.length}}",
@@ -92,7 +92,7 @@
 					url: videoInfo.url,
 					id: videoInfo.id,
 					src: videoInfo.src,
-					hdsrc: "",
+					hdsrc: videoInfo.hdsrc,
 					preview: videoInfo.img,
 					videoUrl: "/watch?v="+videoInfo.url,
 					duration: videoInfo.duration,
@@ -124,7 +124,7 @@
 				duration: videoInfo.duration,
 				videoUrl: "/watch?v="+videoInfo.url,
 				src: videoInfo.src,
-				hdsrc: "null",
+				hdsrc: videoInfo.hdsrc,
 				startinhd: "{%if cookie.vlphd is null or cookie.vlphd != 1%}false{%endif%}",
 				preview: videoInfo.img,
 				autoplay: videoInfo.autoplay,
@@ -149,8 +149,7 @@
 			</style>
 	{%endif%}
 {%else%}
-	{%if player_video.status != 1%}
-	<div style="display:table;background:black;width:100%;height:100%;color:white;font-size:17px;">
+	<div style="display:table;background-color:black;width:100%;height:100%;color:white;font-size:17px;">
 		<div style="display:table-cell;text-align:center;vertical-align:middle;">
 			{%if status >= 0 and status <= 1%}
 			This video is still converting.....
@@ -163,9 +162,4 @@
 			{%endif%}
 		</div>
 	</div>
-	{%else%}
-	<video width="320" height="240" style="width:100%;height:100%" autoplay loop>
-	<source src="/img/Untitled.mp4" type="video/mp4">
-	</video>
-	{%endif%}
 {%endif%}

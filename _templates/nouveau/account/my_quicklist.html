@@ -9,6 +9,9 @@
         {%for video in videos%}
         <div class="mv_div">
             {{library.row(video, "")}}
+            <button type="submit" name="move" value="top:{{video.url}}"{%if loop.first%} disabled{%endif%}>Move to top</button>
+            <button type="submit" name="move" value="up:{{video.url}}"{%if loop.first%} disabled{%endif%}>&#9650; Up</button>
+            <button type="submit" name="move" value="down:{{video.url}}"{%if loop.last%} disabled{%endif%}>&#9660; Down</button>
             <button type="submit" name="remove" value="{{video.url}}">Remove from Quicklist</button>
         </div>
         {%endfor%}

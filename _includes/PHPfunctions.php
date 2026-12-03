@@ -1,6 +1,4 @@
 <?php
-	require_once $_SERVER["DOCUMENT_ROOT"]."/_includes/_libs/kaptcha_client.php";
-
 	use Symfony\Component\Translation\Translator;
 	use Symfony\Component\Translation\Loader\ArrayLoader;
 

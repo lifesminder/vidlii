@@ -25,8 +25,8 @@
     <script src="https://cdn.jsdelivr.net/npm/google-closure-library/closure/goog/dom/query.js"></script>
     <script src="/js/2010/google.js"></script>
     <script id="www-core-js" src="/js/2010/core.js"></script>
-    <script src="/js/2010/channel.js"></script>
     <script src="/js/2010/channelLegacy.js"></script>
+    <script src="/js/2010/channel.js"></script>
     <style>
         .n_head {
             z-index: 999 !important;
@@ -52,6 +52,7 @@
 			display: none;
 		}
 	</style>
+    {%if style%}<style type="text/css" id="channel-theme-dynamic">{{style|raw}}</style>{%endif%}
     <script type="text/javascript">
 		window.channel_new_ui = true;
         yt.setMsg({

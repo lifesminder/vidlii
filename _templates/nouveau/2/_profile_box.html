@@ -1,0 +1,411 @@
+                <div class="inner-box" id="user_profile">
+                    <div style="float:left;" class="box-title title-text-color">Profile</div>
+                    <div style="float:right;;_display:inline;white-space:nowrap">
+                        <div style="float:right;padding:0 4px;position:relative">
+                        {%if owner%}
+                        <a class="channel-cmd" href="#" onclick="document.getElementById('user_profile').classList.add('edit_mode');document.getElementById('user_profile-body').style.display = 'none';return false;" id="user_profile_edit_link">edit</a>
+                        {%endif%}
+                        </div>
+                    </div>
+                    <div class="cb"></div>
+                    {%if owner%}
+                    <img src="/img/pixel.gif" class="edit-widget" style="left: auto; top: auto; right: 9px;">
+<div class="edit_info">
+    <form action="{{handle}}" method="POST">
+    <div class="edit_top_box" style="padding: 5px;">
+        <div class="user_profile_save_cancel" style="position:relative;line-height: 27px;">
+        <button type="button" onclick="save_profile_info();" class=" yt-uix-button yt-uix-button-primary" name="save_settings_user_profile"><span class="yt-uix-button-content">Save Changes</span></button>
+or
+        <a href="#" onclick="document.getElementById('user_profile').classList.remove('edit_mode');document.getElementById('user_profile-body').style.display = 'block';return false;">Cancel</a>
+        <div class="save_overlay" style="padding:0.4em;padding-left:3em;width:60%"><img src="/img/icn_loading_animated.gif"></div>
+        </div>
+    <div class="edit_profile_separator spacer">&nbsp;</div>
+    <div class="spacer">&nbsp;</div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_name_chk" id="first_name" type="checkbox" {%if profile.a_name%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('first_name');"></div>
+        <div id="edit_info_first_name" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_name%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Name:</div>
+        <div style="float:right;text-align:right;">
+                    <input type="text" name="i_name" id="profile_edit_first_name" maxlength="30" value="{{profile.i_name}}" style="border: 1px solid #ccc;width: 133px;padding: 2px;box-sizing: border-box;float: right;" class="edit_text">
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_age_chk" id="age" type="checkbox" {%if profile.a_age%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('age');"></div>
+        <div id="edit_info_age" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_age%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Age:</div>
+        <div style="float:right;text-align:right;">
+                    {{profile.age}}
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_joined_chk" id="joined" type="checkbox" {%if profile.a_reg%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('joined');"></div>
+        <div id="edit_info_joined" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_reg%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Joined:</div>
+        <div style="float:right;text-align:right;">
+                    {{profile.reg_date|date("M d, Y")}}
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_last_login_chk" id="last_login" type="checkbox" {%if profile.a_last%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('last_login');"></div>
+        <div id="edit_info_last_login" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_last%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Last Sign In:</div>
+        <div style="float:right;text-align:right;">
+                    {{ago(profile.last_login)}}
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_subscribers_chk" id="subscribers" type="checkbox" {%if profile.a_subs%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('subscribers');"></div>
+        <div id="edit_info_subscribers" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_subs%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Subscribers:</div>
+        <div style="float:right;text-align:right;">
+                    {{profile.subscribers}}
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_subscriptions_chk" id="subscriptions" type="checkbox" {%if profile.a_subs2%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('subscriptions');"></div>
+        <div id="edit_info_subscriptions" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_subs2%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Subscriptions:</div>
+        <div style="float:right;text-align:right;">
+                    {{profile.subscriptions}}
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_website_chk" id="website" type="checkbox" {%if profile.a_website%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('website');"></div>
+        <div id="edit_info_website" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_website%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Website:</div>
+        <div style="float:right;text-align:right;">
+                    <input type="text" name="i_website" id="profile_edit_website" maxlength="128" value="{{profile.website}}" style="border: 1px solid #ccc;width: 133px;padding: 2px;box-sizing: border-box;float: right;" class="edit_text">
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_description_chk" id="description" type="checkbox" {%if profile.a_description%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('description');"></div>
+        <div id="edit_info_description" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_description%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Description:</div>
+        <div style="float:right;text-align:right;">
+                    <textarea maxlength="1000" type="text" name="i_desc" id="profile_edit_description" class="edit_text" style="width: 100%; box-sizing: border-box; height: 45px; border: 1px solid #ccc; resize: vertical;">{{profile.channel_description}}</textarea>
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left;width:20px">&nbsp;</div>
+        <div id="edit_info_about_me" style="float:left;padding-left:4px;width:calc(100% - 25px);">
+        <div style="float:left;font-weight:bold">About me:</div>
+        <div style="float:right;text-align:right;">
+                    <textarea maxlength="500" type="text" name="i_about" id="profile_edit_about_me" class="edit_text" style="width: 100%; box-sizing: border-box; height: 45px; border: 1px solid #ccc; resize: vertical;">{{profile.about}}</textarea>
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_country_chk" id="country" type="checkbox" {%if profile.a_country%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('country');"></div>
+        <div id="edit_info_country" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_country%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Country:</div>
+        <div style="float:right;text-align:right;">
+                    <select name="i_country" id="profile_edit_country" style="width: 133px;">{%for code, name in countries%}<option value="{{code}}"{%if code == profile.country_code%} selected{%endif%}>{{name}}</option>{%endfor%}</select>
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_occupation_chk" id="occupation" type="checkbox" {%if profile.a_occupation%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('occupation');"></div>
+        <div id="edit_info_occupation" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_occupation%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Occupation:</div>
+        <div style="float:right;text-align:right;">
+                    <input type="text" name="i_occupation" id="profile_edit_occupation" maxlength="128" value="{{profile.i_occupation}}" style="border: 1px solid #ccc;width: 133px;padding: 2px;box-sizing: border-box;float: right;" class="edit_text">
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_schools_chk" id="schools" type="checkbox" {%if profile.a_schools%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('schools');"></div>
+        <div id="edit_info_schools" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_schools%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Schools:</div>
+        <div style="float:right;text-align:right;">
+                    <input type="text" name="i_schools" id="profile_edit_schools" maxlength="128" value="{{profile.i_schools}}" style="border: 1px solid #ccc;width: 133px;padding: 2px;box-sizing: border-box;float: right;" class="edit_text">
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_interests_chk" id="interests" type="checkbox" {%if profile.a_interests%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('interests');"></div>
+        <div id="edit_info_interests" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_interests%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Interests:</div>
+        <div style="float:right;text-align:right;">
+                    <input type="text" name="i_interests" id="profile_edit_interests" maxlength="128" value="{{profile.i_interests}}" style="border: 1px solid #ccc;width: 133px;padding: 2px;box-sizing: border-box;float: right;" class="edit_text">
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_movies_chk" id="movies" type="checkbox" {%if profile.a_movies%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('movies');"></div>
+        <div id="edit_info_movies" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_movies%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Movies:</div>
+        <div style="float:right;text-align:right;">
+                    <input type="text" name="i_movies" id="profile_edit_movies" maxlength="128" value="{{profile.i_movies}}" style="border: 1px solid #ccc;width: 133px;padding: 2px;box-sizing: border-box;float: right;" class="edit_text">
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_music_chk" id="music" type="checkbox" {%if profile.a_music%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('music');"></div>
+        <div id="edit_info_music" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_music%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Music:</div>
+        <div style="float:right;text-align:right;">
+                    <input type="text" name="i_music" id="profile_edit_music" maxlength="128" value="{{profile.i_music}}" style="border: 1px solid #ccc;width: 133px;padding: 2px;box-sizing: border-box;float: right;" class="edit_text">
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_info">
+        <div class="edit_profile_separator spacer">&nbsp;</div>
+        <div class="spacer">&nbsp;</div>
+        <div style="float:left"><input name="i_books_chk" id="books" type="checkbox" {%if profile.a_books%}checked=""{%endif%} style="vertical-align:text-bottom" onclick="bv_update_hidden_field('books');"></div>
+        <div id="edit_info_books" style="float:left;padding-left:4px;width:calc(100% - 25px);{%if not profile.a_books%}opacity: 0.4;{%endif%}">
+        <div style="float:left;font-weight:bold">Books:</div>
+        <div style="float:right;text-align:right;">
+                    <input type="text" name="i_books" id="profile_edit_books" maxlength="128" value="{{profile.i_books}}" style="border: 1px solid #ccc;width: 133px;padding: 2px;box-sizing: border-box;float: right;" class="edit_text">
+        </div>
+        </div>
+        <div class="spacer">&nbsp;</div>
+    </div>
+    <div class="edit_profile_separator spacer">&nbsp;</div>
+    <div class="user_profile_save_cancel" style="position:relative;line-height: 27px;">
+    <button type="button" onclick="save_profile_info();" class=" yt-uix-button yt-uix-button-primary"><span class="yt-uix-button-content">Save Changes</span></button>
+or
+    <a href="#" onclick="document.getElementById('user_profile').classList.remove('edit_mode');document.getElementById('user_profile-body').style.display = 'block';return false;">Cancel</a>
+    <div class="save_overlay" style="padding:0.4em;padding-left:3em;width:60%"><img src="/img/icn_loading_animated.gif"></div>
+    </div>
+    </div>
+    </form>
+</div>
+                    {%endif%}
+                    <div id="user_profile-body">
+                        <div id="user_profile-messages" style="color: #333; margin: 1em; padding: 1em; display: none;"></div>
+                        <div class="edit_info spacer">&nbsp;</div>
+                        <div class="profile_info">
+                            {%if profile.i_name != "" and profile.a_name%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Name:</div>
+                                <div style="float: right" id="profile_show_first_name">{{profile.i_name}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Channel Views:</div>
+                                <div style="float: right" id="profile_show_viewed_count">{{profile.channel_views}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            
+                            
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Total Upload Views:</div>
+                                <div style="float: right" id="profile_show_total_video_views">{{profile.video_views}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            
+                            {%if profile.channel_type%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Style:</div>
+                                <div style="float: right" id="profile_show_genre">
+                                    {%if profile.channel_type == 1%}
+                                    Director
+                                    {%elseif profile.channel_type == 2%}
+                                    Musician
+                                    {%elseif profile.channel_type == 3%}
+                                    Comedian
+                                    {%elseif profile.channel_type == 4%}
+                                    Gamer
+                                    {%elseif profile.channel_type == 5%}
+                                    Reporter
+                                    {%elseif profile.channel_type == 6%}
+                                    Guru
+                                    {%elseif profile.channel_type == 7%}
+                                    Animator
+                                    {%else%}
+                                    ---
+                                    {%endif%}
+                                </div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.a_age and profile.age is not null%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Age:</div>
+                                <div style="float: right" id="profile_show_age">{{profile.age}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.a_reg%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Joined:</div>
+                                <div style="float: right" id="profile_show_member_since">{{profile.reg_date|date("F d, Y")}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.a_last%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Last Sign In:</div>
+                                <div style="float: right" id="profile_show_last_login">{{ago(profile.last_login)}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.a_subs%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Subscribers:</div>
+                                <div style="float: right" id="profile_show_subscriber_count">{{profile.subscribers}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.a_subs2%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Subscriptions:</div>
+                                <div style="float: right" id="profile_show_subscription_count">{{profile.subscriptions}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if website and profile.a_website%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Website:</div>
+                                <div style="float: right">
+                                    <a href="{{website}}" target="_blank" rel="nofollow">{{website}}</a>
+                                </div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.channel_description != "" and profile.a_description%}
+                            <div class="show_info outer-box-bg-as-border" style="border-bottom-width: 1px; margin-bottom: 4px; line-height: 140%; overflow: hidden;">
+                                {{profile.channel_description_visible|raw}}
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.about != ""%}
+                            <div class="show_info outer-box-bg-as-border" style="border-bottom-width: 1px; margin-bottom: 4px; line-height: 140%; overflow: hidden;">
+                                <div style="float:left"><b>About me:</b></div>
+                                <div class="spacer">&nbsp;</div>
+                                {{profile.about|e|nl2br}}
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.a_country and profile.country_code != ""%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Country:</div>
+                                <div style="float: right" id="profile_show_country">{{profile.country}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.i_occupation != "" and profile.a_occupation%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Occupation:</div>
+                                <div style="float: right" id="profile_show_occupation">{{profile.i_occupation}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.i_schools != "" and profile.a_schools%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Schools:</div>
+                                <div style="float: right" id="profile_show_schools">{{profile.i_schools}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.i_interests != "" and profile.a_interests%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Interests:</div>
+                                <div style="float: right" id="profile_show_interests">{{profile.i_interests}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.i_movies != "" and profile.a_movies%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Movies:</div>
+                                <div style="float: right" id="profile_show_movies">{{profile.i_movies}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.i_music != "" and profile.a_music%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Music:</div>
+                                <div style="float: right" id="profile_show_music">{{profile.i_music}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if profile.i_books != "" and profile.a_books%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left; font-weight: bold">Books:</div>
+                                <div style="float: right" id="profile_show_books">{{profile.i_books}}</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                            {%if honors|length > 0%}
+                            <div class="show_info" style="padding-top: 8px;border:0">
+                                <div class="padT10">
+                                    <table cellspacing="0" cellpadding="0"><tbody><tr>
+                                        <td width="20" valign="top"><img src="/img/icn_award_17x24-vfl10931.gif" border="0"></td>
+                                        <td valign="top">
+                                            <span id="BeginvidDeschonors" style="display:block">{%for honor in honors|slice(0, 3)%}<a href="{{honor.href}}">#{{honor.rank}} - {{honor.text}}</a><br>{%endfor%}</span>
+                                            <span id="RemainvidDeschonors" style="display:none">{%for honor in honors%}<a href="{{honor.href}}">#{{honor.rank}} - {{honor.text}}</a><br>{%endfor%}</span>
+                                            {%if honors|length > 3%}
+                                            <span id="MorevidDeschonors" style="display: block;font-size:11px;">(<a href="#" class="eLink" style="border-bottom: 1px dotted;text-decoration: none;" onclick="showhidehonors(); return false;">more</a>)</span>
+                                            <span id="LessvidDeschonors" class="smallText" style="display: none;font-size: 11px;">(<a href="#" class="eLink" style="border-bottom: 1px dotted;text-decoration: none;" onclick="showhidehonors(); return false;">less</a>)</span>
+                                            {%endif%}
+                                        </td>
+                                    </tr></tbody></table>
+                                </div>
+                            </div>
+                            <script>function showhidehonors() { var g = function(i) { return document.getElementById(i); }, open = g("BeginvidDeschonors").style.display === "block"; g("BeginvidDeschonors").style.display = g("MorevidDeschonors").style.display = open ? "none" : "block"; g("RemainvidDeschonors").style.display = g("LessvidDeschonors").style.display = open ? "block" : "none"; }</script>
+                            {%endif%}
+                            {%if session.user.username != -1 and profile.avatar|length > 0%}
+                            <div class="show_info outer-box-bg-as-border">
+                                <div style="float: left;"><a href="javascript:void(0);" onclick="report(this, '{{profile.displayname}}', 'pfp')">Report</a> profile image violation</div>
+                                <div class="cb"></div>
+                            </div>
+                            {%endif%}
+                        </div>
+                    </div>
+                    <div class="cb"></div>
+                </div>

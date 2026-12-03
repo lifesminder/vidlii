@@ -1,0 +1,17 @@
+<div id="playnav-play-playlists-scrollbox" class="scrollbox-wrapper inner-box-colors">
+    <div class="scrollbox-content playnav-playlist-non-all">
+        <div class="scrollbox-body" style="height: 516px; zoom: 1;">
+            <div class="outer-scrollbox">
+                <div id="playnav-play-playlists-items" class="inner-scrollbox">
+                    <div id="playnav-play-playlists-page-0" class="scrollbox-page loaded" style="visibility: visible; padding: 8px; font-size: 13px">
+                        {%for playlist in playlists%}
+                        <div style="margin-bottom:10px"><a href="/playlist?p={{playlist.purl}}" style="font-weight:bold">{{playlist.title}}</a><br><span>{{playlist.description}}</span></div>
+                        {%else%}
+                        No playlists yet.
+                        {%endfor%}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

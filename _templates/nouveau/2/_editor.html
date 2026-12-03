@@ -1,0 +1,752 @@
+<script>
+var vl_cst = {{ cst|json_encode|raw }};
+var profile_username = {{ profile.displayname|json_encode|raw }};
+var langs_somethingwentwrong = "Something went wrong";
+var langs_profilechangessaved = "Your changes were saved";
+</script>
+<script src="/js/channel2.js"></script>
+<script>
+    
+function bv_set_theme_obj(e) {
+    {% if custom_theme %}
+    {% for cu in custom_theme %}
+    if (document.getElementsByClassName('theme_selected')[0] > 1 && document.getElementsByClassName('theme_selected')[0].id == "custom" && (_gel('background_color').value != "#{{cu.background_color}}" || _gel('wrapper_color').value != "#{{cu.wrapper_color}}" || _gel('wrapper_text_color').value != "#{{cu.wrapper_text_color}}" || _gel('wrapper_link_color').value != "#{{cu.wrapper_link_color}}" || (_gel('wrapper_opacity').value / 100) != "{{cu.wrapper_opacity}}" || _gel('background_repeat_check').checked != "{{bv.c_background_image_repeat ? 1 : 0}}" || _gel('box_background_color').value != "#{{cu.box_background_color}}" || _gel('title_text_color').value != "#{{cu.title_text_color}}" || _gel('link_color').value != "#{{cu.link_color}}" || _gel('body_text_color').value != "#{{cu.body_text_color}}" || (_gel('box_opacity').value / 100) != "{{cu.box_opacity}}") && theme_saved == false) {
+        var confirmation = confirm("Are you sure do you want to change the theme? Unsaved changes will be lost.");
+    }
+    else {
+        var confirmation = true;
+    }
+    {% endfor %}
+    {% else %}
+    var confirmation = true;
+    {% endif %}
+    if (confirmation == true) {
+    document.getElementsByClassName("theme_selected")[0].classList.remove("theme_selected");
+    _gel(e).classList.add("theme_selected")
+    if (e == "default") {
+        bv_select_popup_color("#CCCCCC","background_color","no");
+        _gel('background_color-preview').style.backgroundColor = "#CCCCCC";
+        _gel('background_color').value = "#CCCCCC";
+
+        bv_select_popup_color("#999999","wrapper_color","no");
+        _gel('wrapper_color-preview').style.backgroundColor = "#999999";
+        _gel('wrapper_color').value = "#999999";
+
+        bv_select_popup_color("#000000","wrapper_text_color","no");
+        _gel('wrapper_text_color-preview').style.backgroundColor = "#000000";
+        _gel('wrapper_text_color').value = "#000000";
+
+        bv_select_popup_color("#0000cc","wrapper_link_color","no");
+        _gel('wrapper_link_color-preview').style.backgroundColor = "#0000cc";
+        _gel('wrapper_link_color').value = "#0000cc";
+
+        bv_select_popup_color("#eeeeff","box_background_color","no");
+        _gel('box_background_color-preview').style.backgroundColor = "#eeeeff";
+        _gel('box_background_color').value = "#eeeeff";
+
+        bv_select_popup_color("#000000","title_text_color","no");
+        _gel('title_text_color-preview').style.backgroundColor = "#000000";
+        _gel('title_text_color').value = "#000000";
+
+        bv_select_popup_color("#0000cc","link_color","no");
+        _gel('link_color-preview').style.backgroundColor = "#0000cc";
+        _gel('link_color').value = "#0000cc";
+
+        bv_select_popup_color("#333333","body_text_color","no");
+        _gel('body_text_color-preview').style.backgroundColor = "#333333";
+        _gel('body_text_color').value = "#333333";
+
+        _gel('wrapper_opacity').value = "100";
+        _gel('box_opacity').value = "100";
+
+        var style = 'body, #channel-body {font-family: Arial, sans-serif !important;} .outer-box .inner-box a, .outer-box .inner-box-colors a {font-family: Arial, sans-serif !important;}';
+        var styleSheet = document.createElement("style");
+        styleSheet.innerText = style;
+        document.body.appendChild(styleSheet);
+        _gel('theme_edit_name').value = "Grey";
+        _gel('theme_display_name').innerHTML = "Grey";
+        _gel("background_repeat_check").checked = 0;
+    }
+    if (e == "blue") {
+        bv_select_popup_color("#003366","background_color","no");
+        _gel('background_color-preview').style.backgroundColor = "#003366";
+        _gel('background_color').value = "#003366";
+
+        bv_select_popup_color("#0066CC","wrapper_color","no");
+        _gel('wrapper_color-preview').style.backgroundColor = "#0066CC";
+        _gel('wrapper_color').value = "#0066CC";
+
+        bv_select_popup_color("#ffffff","wrapper_text_color","no");
+        _gel('wrapper_text_color-preview').style.backgroundColor = "#ffffff";
+        _gel('wrapper_text_color').value = "#ffffff";
+
+        bv_select_popup_color("#0000CC","wrapper_link_color","no");
+        _gel('wrapper_link_color-preview').style.backgroundColor = "#0000CC";
+        _gel('wrapper_link_color').value = "#0000CC";
+
+        bv_select_popup_color("#3D8BD8","box_background_color","no");
+        _gel('box_background_color-preview').style.backgroundColor = "#3D8BD8";
+        _gel('box_background_color').value = "#3D8BD8";
+
+        bv_select_popup_color("#ffffff","title_text_color","no");
+        _gel('title_text_color-preview').style.backgroundColor = "#ffffff";
+        _gel('title_text_color').value = "#ffffff";
+
+        bv_select_popup_color("#99C2EB","link_color","no");
+        _gel('link_color-preview').style.backgroundColor = "#99C2EB";
+        _gel('link_color').value = "#99C2EB";
+
+        bv_select_popup_color("#ffffff","body_text_color","no");
+        _gel('body_text_color-preview').style.backgroundColor = "#ffffff";
+        _gel('body_text_color').value = "#ffffff";
+
+        _gel('wrapper_opacity').value = "100";
+        _gel('box_opacity').value = "100";
+
+        var style = 'body, #channel-body {font-family: Arial, sans-serif !important;} .outer-box .inner-box a, .outer-box .inner-box-colors a {font-family: Arial, sans-serif !important;}';
+        var styleSheet = document.createElement("style");
+        styleSheet.innerText = style;
+        document.body.appendChild(styleSheet);
+        _gel('theme_edit_name').value = "Blue";
+        _gel('theme_display_name').innerHTML = "Blue";
+        _gel("background_repeat_check").checked = 0;
+    }
+    if (e == "scary") {
+        bv_select_popup_color("#660000","background_color","no");
+        _gel('background_color-preview').style.backgroundColor = "#660000";
+        _gel('background_color').value = "#660000";
+
+        bv_select_popup_color("#990000","wrapper_color","no");
+        _gel('wrapper_color-preview').style.backgroundColor = "#990000";
+        _gel('wrapper_color').value = "#990000";
+
+        bv_select_popup_color("#ffffff","wrapper_text_color","no");
+        _gel('wrapper_text_color-preview').style.backgroundColor = "#ffffff";
+        _gel('wrapper_text_color').value = "#ffffff";
+
+        bv_select_popup_color("#FF0000","wrapper_link_color","no");
+        _gel('wrapper_link_color-preview').style.backgroundColor = "#FF0000";
+        _gel('wrapper_link_color').value = "#FF0000";
+
+        bv_select_popup_color("#660000","box_background_color","no");
+        _gel('box_background_color-preview').style.backgroundColor = "#660000";
+        _gel('box_background_color').value = "#660000";
+
+        bv_select_popup_color("#ffffff","title_text_color","no");
+        _gel('title_text_color-preview').style.backgroundColor = "#ffffff";
+        _gel('title_text_color').value = "#ffffff";
+
+        bv_select_popup_color("#FF0000","link_color","no");
+        _gel('link_color-preview').style.backgroundColor = "#FF0000";
+        _gel('link_color').value = "#FF0000";
+
+        bv_select_popup_color("#ffffff","body_text_color","no");
+        _gel('body_text_color-preview').style.backgroundColor = "#ffffff";
+        _gel('body_text_color').value = "#ffffff";
+
+        _gel('wrapper_opacity').value = "100";
+        _gel('box_opacity').value = "100";
+
+        var style = 'body, #channel-body {font-family: Arial, sans-serif !important;} .outer-box .inner-box a, .outer-box .inner-box-colors a {font-family: Arial, sans-serif !important;}';
+        var styleSheet = document.createElement("style");
+        styleSheet.innerText = style;
+        document.body.appendChild(styleSheet);
+        _gel('theme_edit_name').value = "Red";
+        _gel('theme_display_name').innerHTML = "Red";
+        _gel("background_repeat_check").checked = 0;
+    }
+    if (e == "sunlight") {
+        bv_select_popup_color("#FFE599","background_color","no");
+        _gel('background_color-preview').style.backgroundColor = "#FFE599";
+        _gel('background_color').value = "#FFE599";
+
+        bv_select_popup_color("#E69138","wrapper_color","no");
+        _gel('wrapper_color-preview').style.backgroundColor = "#E69138";
+        _gel('wrapper_color').value = "#E69138";
+
+        bv_select_popup_color("#ffffff","wrapper_text_color","no");
+        _gel('wrapper_text_color-preview').style.backgroundColor = "#ffffff";
+        _gel('wrapper_text_color').value = "#ffffff";
+
+        bv_select_popup_color("#FFD966","wrapper_link_color","no");
+        _gel('wrapper_link_color-preview').style.backgroundColor = "#FFD966";
+        _gel('wrapper_link_color').value = "#FFD966";
+
+        bv_select_popup_color("#FFD966","box_background_color","no");
+        _gel('box_background_color-preview').style.backgroundColor = "#FFD966";
+        _gel('box_background_color').value = "#FFD966";
+
+        bv_select_popup_color("#E69138","title_text_color","no");
+        _gel('title_text_color-preview').style.backgroundColor = "#E69138";
+        _gel('title_text_color').value = "#E69138";
+
+        bv_select_popup_color("#E69138","link_color","no");
+        _gel('link_color-preview').style.backgroundColor = "#E69138";
+        _gel('link_color').value = "#E69138";
+
+        bv_select_popup_color("#E69138","body_text_color","no");
+        _gel('body_text_color-preview').style.backgroundColor = "#E69138";
+        _gel('body_text_color').value = "#E69138";
+
+        _gel('wrapper_opacity').value = "100";
+        _gel('box_opacity').value = "100";
+
+        var style = 'body, #channel-body {font-family: Arial, sans-serif !important;} .outer-box .inner-box a, .outer-box .inner-box-colors a {font-family: Arial, sans-serif !important;}';
+        var styleSheet = document.createElement("style");
+        styleSheet.innerText = style;
+        document.body.appendChild(styleSheet);
+        _gel('theme_edit_name').value = "Sunlight";
+        _gel('theme_display_name').innerHTML = "Sunlight";
+        _gel("background_repeat_check").checked = 0;
+    }
+    if (e == "forest") {
+        bv_select_popup_color("#274E13","background_color","no");
+        _gel('background_color-preview').style.backgroundColor = "#274E13";
+        _gel('background_color').value = "#274E13";
+
+        bv_select_popup_color("#38761D","wrapper_color","no");
+        _gel('wrapper_color-preview').style.backgroundColor = "#38761D";
+        _gel('wrapper_color').value = "#38761D";
+
+        bv_select_popup_color("#ffffff","wrapper_text_color","no");
+        _gel('wrapper_text_color-preview').style.backgroundColor = "#ffffff";
+        _gel('wrapper_text_color').value = "#ffffff";
+
+        bv_select_popup_color("#ffffff","wrapper_link_color","no");
+        _gel('wrapper_link_color-preview').style.backgroundColor = "#ffffff";
+        _gel('wrapper_link_color').value = "#ffffff";
+
+        bv_select_popup_color("#6AA84F","box_background_color","no");
+        _gel('box_background_color-preview').style.backgroundColor = "#6AA84F";
+        _gel('box_background_color').value = "#6AA84F";
+
+        bv_select_popup_color("#274E13","title_text_color","no");
+        _gel('title_text_color-preview').style.backgroundColor = "#274E13";
+        _gel('title_text_color').value = "#274E13";
+
+        bv_select_popup_color("#38761D","link_color","no");
+        _gel('link_color-preview').style.backgroundColor = "#38761D";
+        _gel('link_color').value = "#38761D";
+
+        bv_select_popup_color("#274E13","body_text_color","no");
+        _gel('body_text_color-preview').style.backgroundColor = "#274E13";
+        _gel('body_text_color').value = "#274E13";
+
+        _gel('wrapper_opacity').value = "100";
+        _gel('box_opacity').value = "100";
+
+        var style = 'body, #channel-body {font-family: Arial, sans-serif !important;} .outer-box .inner-box a, .outer-box .inner-box-colors a {font-family: Arial, sans-serif !important;}';
+        var styleSheet = document.createElement("style");
+        styleSheet.innerText = style;
+        document.body.appendChild(styleSheet);
+        _gel('theme_edit_name').value = "Forest";
+        _gel('theme_display_name').innerHTML = "Forest";
+        _gel("background_repeat_check").checked = 0;
+    }
+    if (e == "8bit") {
+        bv_select_popup_color("#666666","background_color","no");
+        _gel('background_color-preview').style.backgroundColor = "#666666";
+        _gel('background_color').value = "#666666";
+
+        bv_select_popup_color("#444444","wrapper_color","no");
+        _gel('wrapper_color-preview').style.backgroundColor = "#444444";
+        _gel('wrapper_color').value = "#444444";
+
+        bv_select_popup_color("#FFFFFF","wrapper_text_color","no");
+        _gel('wrapper_text_color-preview').style.backgroundColor = "#FFFFFF";
+        _gel('wrapper_text_color').value = "#FFFFFF";
+
+        bv_select_popup_color("#FF0000","wrapper_link_color","no");
+        _gel('wrapper_link_color-preview').style.backgroundColor = "#FF0000";
+        _gel('wrapper_link_color').value = "#FF0000";
+
+        bv_select_popup_color("#000000","box_background_color","no");
+        _gel('box_background_color-preview').style.backgroundColor = "#000000";
+        _gel('box_background_color').value = "#000000";
+
+        bv_select_popup_color("#AAAAAA","title_text_color","no");
+        _gel('title_text_color-preview').style.backgroundColor = "#AAAAAA";
+        _gel('title_text_color').value = "#AAAAAA";
+
+        bv_select_popup_color("#FF0000","link_color","no");
+        _gel('link_color-preview').style.backgroundColor = "#FF0000";
+        _gel('link_color').value = "#FF0000";
+
+        bv_select_popup_color("#666666","body_text_color","no");
+        _gel('body_text_color-preview').style.backgroundColor = "#666666";
+        _gel('body_text_color').value = "#666666";
+
+        _gel('wrapper_opacity').value = "100";
+        _gel('box_opacity').value = "100";
+
+        var style = 'body, #channel-body {font-family: Courier New, monospaced !important;} .outer-box .inner-box a, .outer-box .inner-box-colors a {font-family: Arial, sans-serif !important;}';
+        var styleSheet = document.createElement("style");
+        styleSheet.innerText = style;
+        document.body.appendChild(styleSheet);
+        _gel('theme_edit_name').value = "8-bit";
+        _gel('theme_display_name').innerHTML = "8-bit";
+        _gel("background_repeat_check").checked = 0;
+    }
+    if (e == "princess") {
+        bv_select_popup_color("#FF99CC","background_color","no");
+        _gel('background_color-preview').style.backgroundColor = "#FF99CC";
+        _gel('background_color').value = "#FF99CC";
+
+        bv_select_popup_color("#aa66cc","wrapper_color","no");
+        _gel('wrapper_color-preview').style.backgroundColor = "#aa66cc";
+        _gel('wrapper_color').value = "#aa66cc";
+
+        bv_select_popup_color("#FFFFFF","wrapper_text_color","no");
+        _gel('wrapper_text_color-preview').style.backgroundColor = "#FFFFFF";
+        _gel('wrapper_text_color').value = "#FFFFFF";
+
+        bv_select_popup_color("#351C75","wrapper_link_color","no");
+        _gel('wrapper_link_color-preview').style.backgroundColor = "#351C75";
+        _gel('wrapper_link_color').value = "#351C75";
+
+        bv_select_popup_color("#FFFFFF","box_background_color","no");
+        _gel('box_background_color-preview').style.backgroundColor = "#FFFFFF";
+        _gel('box_background_color').value = "#FFFFFF";
+
+        bv_select_popup_color("#8a2c87","title_text_color","no");
+        _gel('title_text_color-preview').style.backgroundColor = "#8a2c87";
+        _gel('title_text_color').value = "#8a2c87";
+
+        bv_select_popup_color("#351C75","link_color","no");
+        _gel('link_color-preview').style.backgroundColor = "#351C75";
+        _gel('link_color').value = "#351C75";
+
+        bv_select_popup_color("#333366","body_text_color","no");
+        _gel('body_text_color-preview').style.backgroundColor = "#333366";
+        _gel('body_text_color').value = "#333366";
+
+        _gel('wrapper_opacity').value = "100";
+        _gel('box_opacity').value = "100";
+
+        var style = 'body, #channel-body {font-family: Arial, sans-serif !important;} .outer-box .inner-box a, .outer-box .inner-box-colors a {font-family: Arial, sans-serif !important;}';
+        var styleSheet = document.createElement("style");
+        styleSheet.innerText = style;
+        document.body.appendChild(styleSheet);
+        _gel('theme_edit_name').value = "Princess";
+        _gel('theme_display_name').innerHTML = "Princess";
+        _gel("background_repeat_check").checked = 0;
+    }
+    if (e == "fire") {
+        bv_select_popup_color("#660000","background_color","no");
+        _gel('background_color-preview').style.backgroundColor = "#660000";
+        _gel('background_color').value = "#660000";
+
+        bv_select_popup_color("#FF0000","wrapper_color","no");
+        _gel('wrapper_color-preview').style.backgroundColor = "#FF0000";
+        _gel('wrapper_color').value = "#FF0000";
+
+        bv_select_popup_color("#FFFFFF","wrapper_text_color","no");
+        _gel('wrapper_text_color-preview').style.backgroundColor = "#FFFFFF";
+        _gel('wrapper_text_color').value = "#FFFFFF";
+
+        bv_select_popup_color("#FFFF00","wrapper_link_color","no");
+        _gel('wrapper_link_color-preview').style.backgroundColor = "#FFFF00";
+        _gel('wrapper_link_color').value = "#FFFF00";
+
+        bv_select_popup_color("#FF9900","box_background_color","no");
+        _gel('box_background_color-preview').style.backgroundColor = "#FF9900";
+        _gel('box_background_color').value = "#FF9900";
+
+        bv_select_popup_color("#FFFF00","title_text_color","no");
+        _gel('title_text_color-preview').style.backgroundColor = "#FFFF00";
+        _gel('title_text_color').value = "#FFFF00";
+
+        bv_select_popup_color("#FFDBA6","link_color","no");
+        _gel('link_color-preview').style.backgroundColor = "#FFDBA6";
+        _gel('link_color').value = "#FFDBA6";
+
+        bv_select_popup_color("#FFFFFF","body_text_color","no");
+        _gel('body_text_color-preview').style.backgroundColor = "#FFFFFF";
+        _gel('body_text_color').value = "#FFFFFF";
+
+        _gel('wrapper_opacity').value = "100";
+        _gel('box_opacity').value = "100";
+
+        var style = 'body, #channel-body {font-family: Arial, sans-serif !important;} .outer-box .inner-box a, .outer-box .inner-box-colors a {font-family: Arial, sans-serif !important;}';
+        var styleSheet = document.createElement("style");
+        styleSheet.innerText = style;
+        document.body.appendChild(styleSheet);
+        _gel('theme_edit_name').value = "Fire";
+        _gel('theme_display_name').innerHTML = "Fire";
+        _gel("background_repeat_check").checked = 0;
+    }
+    if (e == "stealth") {
+        bv_select_popup_color("#000000","background_color","no");
+        _gel('background_color-preview').style.backgroundColor = "#000000";
+        _gel('background_color').value = "#000000";
+
+        bv_select_popup_color("#444444","wrapper_color","no");
+        _gel('wrapper_color-preview').style.backgroundColor = "#444444";
+        _gel('wrapper_color').value = "#444444";
+
+        bv_select_popup_color("#000000","wrapper_text_color","no");
+        _gel('wrapper_text_color-preview').style.backgroundColor = "#000000";
+        _gel('wrapper_text_color').value = "#000000";
+
+        bv_select_popup_color("#CCCCCC","wrapper_link_color","no");
+        _gel('wrapper_link_color-preview').style.backgroundColor = "#CCCCCC";
+        _gel('wrapper_link_color').value = "#CCCCCC";
+
+        bv_select_popup_color("#666666","box_background_color","no");
+        _gel('box_background_color-preview').style.backgroundColor = "#666666";
+        _gel('box_background_color').value = "#666666";
+
+        bv_select_popup_color("#000000","title_text_color","no");
+        _gel('title_text_color-preview').style.backgroundColor = "#000000";
+        _gel('title_text_color').value = "#000000";
+
+        bv_select_popup_color("#444444","link_color","no");
+        _gel('link_color-preview').style.backgroundColor = "#444444";
+        _gel('link_color').value = "#444444";
+
+        bv_select_popup_color("#444444","body_text_color","no");
+        _gel('body_text_color-preview').style.backgroundColor = "#444444";
+        _gel('body_text_color').value = "#444444";
+
+        _gel('wrapper_opacity').value = "100";
+        _gel('box_opacity').value = "100";
+
+        var style = 'body, #channel-body {font-family: Arial, sans-serif !important;} .outer-box .inner-box a, .outer-box .inner-box-colors a {font-family: Arial, sans-serif !important;}';
+        var styleSheet = document.createElement("style");
+        styleSheet.innerText = style;
+        document.body.appendChild(styleSheet);
+        _gel('theme_edit_name').value = "Stealth";
+        _gel('theme_display_name').innerHTML = "Stealth";
+        _gel("background_repeat_check").checked = 0;
+    }
+    if (e == "clean") {
+        bv_select_popup_color("#FFFFFF","background_color","no");
+        _gel('background_color-preview').style.backgroundColor = "#FFFFFF";
+        _gel('background_color').value = "#FFFFFF";
+
+        bv_select_popup_color("#D6D6D6","wrapper_color","no");
+        _gel('wrapper_color-preview').style.backgroundColor = "#D6D6D6";
+        _gel('wrapper_color').value = "#D6D6D6";
+
+        bv_select_popup_color("#666666","wrapper_text_color","no");
+        _gel('wrapper_text_color-preview').style.backgroundColor = "#666666";
+        _gel('wrapper_text_color').value = "#666666";
+
+        bv_select_popup_color("#0033CC","wrapper_link_color","no");
+        _gel('wrapper_link_color-preview').style.backgroundColor = "#0033CC";
+        _gel('wrapper_link_color').value = "#0033CC";
+
+        bv_select_popup_color("#FFFFFF","box_background_color","no");
+        _gel('box_background_color-preview').style.backgroundColor = "#FF9900";
+        _gel('box_background_color').value = "#FF9900";
+
+        bv_select_popup_color("#666666","title_text_color","no");
+        _gel('title_text_color-preview').style.backgroundColor = "#666666";
+        _gel('title_text_color').value = "#666666";
+
+        bv_select_popup_color("#0033CC","link_color","no");
+        _gel('link_color-preview').style.backgroundColor = "#0033CC";
+        _gel('link_color').value = "#0033CC";
+
+        bv_select_popup_color("#000000","body_text_color","no");
+        _gel('body_text_color-preview').style.backgroundColor = "#000000";
+        _gel('body_text_color').value = "#000000";
+
+        _gel('wrapper_opacity').value = "100";
+        _gel('box_opacity').value = "100";
+
+        var style = 'body, #channel-body {font-family: Arial, sans-serif !important;} .outer-box .inner-box a, .outer-box .inner-box-colors a {font-family: Arial, sans-serif !important;}';
+        var styleSheet = document.createElement("style");
+        styleSheet.innerText = style;
+        document.body.appendChild(styleSheet);
+        _gel('theme_edit_name').value = "Clean";
+        _gel('theme_display_name').innerHTML = "Clean";
+        _gel("background_repeat_check").checked = 0;
+    }
+    if (e == "my_old_theme") {
+        bv_select_popup_color("#{{bv.c_background}}","background_color","no");
+        _gel('background_color-preview').style.backgroundColor = "#{{bv.c_background}}";
+        _gel('background_color').value = "#{{bv.c_background}}";
+
+        bv_select_popup_color("#{{bv.c_highlight_inner}}","wrapper_color","no");
+        _gel('wrapper_color-preview').style.backgroundColor = "#{{bv.c_highlight_inner}}";
+        _gel('wrapper_color').value = "#{{bv.c_highlight_inner}}";
+
+        bv_select_popup_color("#{{bv.c_link_color}}","wrapper_text_color","no");
+        _gel('wrapper_text_color-preview').style.backgroundColor = "#{{bv.c_link_color}}";
+        _gel('wrapper_text_color').value = "#{{bv.c_link_color}}";
+
+        bv_select_popup_color("#{{bv.c_link_color}}","wrapper_link_color","no");
+        _gel('wrapper_link_color-preview').style.backgroundColor = "#{{bv.c_link_color}}";
+        _gel('wrapper_link_color').value = "#{{bv.c_link_color}}";
+
+        bv_select_popup_color("#{{bv.c_normal_inner}}","box_background_color","no");
+        _gel('box_background_color-preview').style.backgroundColor = "#{{bv.c_normal_inner}}";
+        _gel('box_background_color').value = "#{{bv.c_normal_inner}}";
+
+        bv_select_popup_color("#{{bv.c_title_font}}","title_text_color","no");
+        _gel('title_text_color-preview').style.backgroundColor = "#{{bv.c_title_font}}";
+        _gel('title_text_color').value = "#{{bv.c_title_font}}";
+
+        bv_select_popup_color("#{{bv.c_link_color}}","link_color","no");
+        _gel('link_color-preview').style.backgroundColor = "#{{bv.c_link_color}}";
+        _gel('link_color').value = "#{{bv.c_link_color}}";
+
+        bv_select_popup_color("#{{bv.c_normal_font}}","body_text_color","no");
+        _gel('body_text_color-preview').style.backgroundColor = "#{{bv.c_normal_font}}";
+        _gel('body_text_color').value = "#{{bv.c_normal_font}}";
+
+        _gel('wrapper_opacity').value = "100";
+        _gel('box_opacity').value = "100";
+
+        var style = 'body, #channel-body {font-family: {{bv.c_font}} !important;} .outer-box .inner-box a, .outer-box .inner-box-colors a {font-family: Arial, sans-serif !important;}';
+        var styleSheet = document.createElement("style");
+        styleSheet.innerText = style;
+        document.body.appendChild(styleSheet);
+        _gel('theme_edit_name').value = "My Old Theme";
+        _gel('theme_display_name').innerHTML = "My Old Theme";
+        _gel("background_repeat_check").checked = {{bv.c_background_image_repeat ? 1 : 0}};
+    }
+    if (e == "custom") {
+        {% for cu in custom_theme %}
+        bv_select_popup_color("#{{cu.background_color}}","background_color");
+        _gel('background_color-preview').style.backgroundColor = "#{{cu.background_color}}";
+        _gel('background_color').value = "#{{cu.background_color}}";
+
+        bv_select_popup_color("#{{cu.wrapper_color}}","wrapper_color");
+        _gel('wrapper_color-preview').style.backgroundColor = "#{{cu.wrapper_color}}";
+        _gel('wrapper_color').value = "#{{cu.wrapper_color}}";
+
+        bv_select_popup_color("#{{cu.wrapper_text_color}}","wrapper_text_color");
+        _gel('wrapper_text_color-preview').style.backgroundColor = "#{{cu.wrapper_text_color}}";
+        _gel('wrapper_text_color').value = "#{{cu.wrapper_text_color}}";
+
+        bv_select_popup_color("#{{cu.wrapper_text_color}}","wrapper_link_color");
+        _gel('wrapper_link_color-preview').style.backgroundColor = "#{{cu.wrapper_link_color}}";
+        _gel('wrapper_link_color').value = "#{{cu.wrapper_link_color}}";
+
+        bv_select_popup_color("#{{cu.box_background_color}}","box_background_color");
+        _gel('box_background_color-preview').style.backgroundColor = "#{{cu.box_background_color}}";
+        _gel('box_background_color').value = "#{{cu.box_background_color}}";
+
+        bv_select_popup_color("#{{cu.title_text_color}}","title_text_color");
+        _gel('title_text_color-preview').style.backgroundColor = "#{{cu.title_text_color}}";
+        _gel('title_text_color').value = "#{{cu.title_text_color}}";
+
+        bv_select_popup_color("#{{cu.link_color}}","link_color");
+        _gel('link_color-preview').style.backgroundColor = "#{{cu.link_color}}";
+        _gel('link_color').value = "#{{cu.link_color}}";
+
+        bv_select_popup_color("#{{cu.body_text_color}}","body_text_color");
+        _gel('body_text_color-preview').style.backgroundColor = "#{{cu.body_text_color}}";
+        _gel('body_text_color').value = "#{{cu.body_text_color}}";
+
+        _gel('wrapper_opacity').value = "{{(cu.wrapper_opacity * 100)|round}}";
+        _gel('box_opacity').value = "{{(cu.box_opacity * 100)|round}}";
+
+        var style = 'body, #channel-body {font-family: {{cu.font}} !important;} .outer-box .inner-box a, .outer-box .inner-box-colors a {font-family: {{cu.font}} !important;}';
+        var styleSheet = document.createElement("style");
+        styleSheet.innerText = style;
+        document.body.appendChild(styleSheet);
+        _gel('theme_edit_name').value = "Custom";
+        _gel('theme_display_name').innerHTML = "Custom";
+        _gel("background_repeat_check").checked = {{bv.c_background_image_repeat ? 1 : 0}};
+        edit_wrapper_opacity();
+        edit_box_opacity();
+        {% endfor %}
+    }
+}
+}
+</script>
+<div id="edit_controls" class="edit_controls_outer" style="background-color: #cee3ff;">
+                <div class="edit_controls_top_border">&nbsp;</div>
+                <div class="channel_tabs">
+                        <div class="channel_tabs_inner" dir="ltr">
+        <div style="float: left;display: inline-block;height: 31px;line-height: 32px;font-weight: bold;color: #999;padding: 0 10px;">Edit Channel</div>
+                                        <div class="channel_settings_tab_spacer">&nbsp;</div>
+                                        <div id="channel_tab_info" class="channel_settings_tab" onclick="bv_channel_edit_tab('info')" dir="ltr">
+                Settings
+        </div>
+
+                                        <div id="channel_tab_colors" class="channel_settings_tab" onclick="bv_channel_edit_tab('colors')" dir="ltr">
+                Themes and Colors
+        </div>
+
+                                        <div id="channel_tab_layout" class="channel_settings_tab" onclick="bv_channel_edit_tab('layout')" dir="ltr">
+                Modules
+        </div>
+
+                                        <div id="channel_tab_playnav" class="channel_settings_tab" onclick="bv_channel_edit_tab('playnav')" dir="ltr">
+                Videos and Playlists
+        </div>
+        <div class="hLink floatR" onclick="bv_channel_edit_tab('close')" id="channel_edit_close" style="padding-top: 0.75em; font-size: 11px; display: none;">close</div>
+        <div class="spacer">&nbsp;</div>
+                <div id="tab_contents_info" style="display: none;" class="channel_tab_content">
+                <div id="info-messages" style="display:none"></div>
+
+        <form action="{{handle}}" method="POST"><input type="hidden" name="cst" value="{{cst}}">
+        <table width="100%"><tbody><tr>
+                <td width="50%" style="padding: 10px 10px 7px 10px;border-right:1px dotted #bbb" valign="top">
+                        <div class="settings_label">URL:</div>
+                        <div class="settings_control"><a href="{{handle}}">{{handle}}</a></div>
+                        <div class="settings_separator">&nbsp;</div>
+                        <div class="settings_label">Title:</div>
+                        <div class="settings_control"><input name="title" value="{{bv.i_title}}" id="channel_title_input" value="" style="width:200px" maxlength="50"></div>
+                        <div class="settings_separator">&nbsp;</div>
+                        <div class="settings_label">Channel Type:</div>
+                        <div class="settings_control">  <span>
+                <select id="channel_type" name="channel_type" onchange="">
+                        {% for value, item in channel_types %}
+                        <option value="{{value}}"{% if bv.type == value %} selected{% endif %}>{{item}}</option>
+                    {% endfor %}
+                </select>
+        </span>
+</div>
+                </td>
+                <td width="50%" style="padding: 10px 10px 7px 10px" valign="top">
+                        <div class="settings_label">Channel Tags:
+                                <div style="font-size:80%;color:#666">(comma separated)</div>
+                        </div>
+                        <div class="settings_control"><textarea name="keywords" rows="4" cols="250" style="width:350px" maxlength="256">{{bv.i_tags}}</textarea><br>
+                                <span style="font-size:90%;color:#333">Tags are keywords used to help people find your channel.</span>
+                        </div>
+                </td>
+        </tr></tbody></table>
+        <div class="settings_separator_save">&nbsp;</div>
+        <div class="channel_settings_save">
+                                <button type="sumbit" name="channel_settings_save" class="yt-uix-button yt-uix-button-primary"><span class="yt-uix-button-content">Save Changes</span></button>
+or
+                                <a href="#" onclick="bv_channel_edit_tab('close', true);return false">cancel</a>
+                <div class="save_overlay">
+<center><img src="/img/icn_loading_animated.gif"></center>
+</div>
+
+
+        </div>
+        <div class="cb">&nbsp;</div>
+        </form>
+                </div>
+                {% include "nouveau/2/_colors.html" %}
+<div id="tab_contents_layout" style="display: none;" class="channel_tab_content">
+                <div id="layout-messages" style="display:none"></div>
+
+        <form action="{{handle}}" method="POST"><input type="hidden" name="cst" value="{{cst}}">
+                        <div style="font-size:110%;padding: 5px;float:left;width:300px">
+                                <label>
+                                <input name="user_comments" value="user_comments" type="checkbox" {% if bv.c_comments_box == 1 %}checked=""{% endif %} onclick="bv_add_or_remove_box(this)">
+                                Comments &nbsp;&nbsp;
+                                </label>
+                        </div>
+                        <div style="font-size:110%;padding: 5px;float:left;width:300px">
+                                <label>
+                                <input name="user_friends" value="user_friends" type="checkbox" {% if bv.c_friends_box == 1 %}checked=""{% endif %} onclick="bv_add_or_remove_box(this)">
+                                Friends &nbsp;&nbsp;
+                                </label>
+                        </div>
+                        <div style="font-size:110%;padding: 5px;float:left;width:300px">
+                                <label>
+                                <input name="user_hubber_links" value="user_hubber_links" type="checkbox" {% if bv.c_bulletins_box == 1 %}checked=""{% endif %} onclick="bv_add_or_remove_box(this)">
+                                Featured Channels &nbsp;&nbsp;
+                                </label>
+                        </div>
+                        <div style="font-size:110%;padding: 5px;float:left;width:300px">
+                                <label>
+                                <input name="user_recent_activity" value="user_recent_activity" type="checkbox" {% if bv.c_ratings_box == 1 %}checked=""{% endif %} onclick="bv_add_or_remove_box(this)">
+                                Recent Activity &nbsp;&nbsp;
+                                </label>
+                        </div>
+                        <div style="font-size:110%;padding: 5px;float:left;width:300px">
+                                <label>
+                                <input name="user_subscribers" value="user_subscribers" type="checkbox" {% if bv.c_subscribers_box == 1 %}checked=""{% endif %} onclick="bv_add_or_remove_box(this)">
+                                Subscribers &nbsp;&nbsp;
+                                </label>
+                        </div>
+                        <div style="font-size:110%;padding: 5px;float:left;width:300px">
+                                <label>
+                                <input name="user_subscriptions" value="user_subscriptions" type="checkbox" {% if bv.c_subscriptions_box == 1 %}checked=""{% endif %} onclick="bv_add_or_remove_box(this)">
+                                Subscriptions &nbsp;&nbsp;
+                                </label>
+                        </div>
+                {% if profile.partner == 1 %}<div style="font-size:110%;padding: 5px;float:left;width:300px">
+                                <label>
+                                <input name="user_branding" value="user_branding" type="checkbox" {% if bv.c_custom_box == 1 %}checked=""{% endif %} onclick="bv_add_or_remove_box(this)">
+                                Custom Box &nbsp;&nbsp;
+                                </label>
+                        </div>{% endif %}
+                <div class="cb"></div>
+                <div class="cb">&nbsp;</div>
+                <div class="settings_separator_save">&nbsp;</div>
+                <div class="channel_settings_save">
+                                        <button type="submit" class=" yt-uix-button yt-uix-button-primary" name="save_modules"><span class="yt-uix-button-content">Save Changes</span></button>
+or
+                                <a href="#" onclick="bv_channel_edit_tab('close', true);return false">cancel</a>
+                <div class="save_overlay">
+<center><img src="/img/icn_loading_animated.gif"></center>
+</div>
+
+
+                </div>
+                <div class="cb">&nbsp;</div>
+        </form>
+                </div>
+                <div id="tab_contents_playnav" style="display: none;" class="channel_tab_content">
+                <div id="playnav-messages" style="display:none"></div>
+
+
+        <form action="{{handle}}" method="POST"><input type="hidden" name="cst" value="{{cst}}">
+        <div id="playnav_settings">
+                <div id="display_settings">
+                        <div>Which content would you like to display?</div>
+                        <div style="width:92%;padding:0.5em;border:1px solid #ccc;overflow:auto;background-color:#fff">
+                <label>
+                    <input id="display_uploads" type="checkbox" name="uploads" {% if bv.c_videos_box == 1 %}checked=""{% endif %}>My Uploaded Videos</label><br>
+                <label>
+                    <input id="display_favorites" type="checkbox" name="favorites" {% if bv.c_favorites_box == 1 %}checked=""{% endif %}>My Favorites</label><br>
+                <label>
+                    <input id="display_playlists" type="checkbox"name="playlists" {% if bv.c_playlists_box == 1 %}checked=""{% endif %}>Playlists</label>
+            </div>
+                        <div style="padding:0.25em" id="display_all_container">
+                                <label>
+                                        <input id="display_all" type="checkbox" name="all" {% if bv.c_all == 1 %}checked=""{% endif %}>Also show "All" view                               </label>
+                        </div>
+                </div>
+
+                <div id="featured_content">
+                        <div style="padding-top: 1em">
+Featured video<br>
+                                <div id="featured_vid_select_box">
+                                        <select name="featured_video_id" style="width:200px">
+                                                <option value="00000000000">Use the most recent video from my featured set</option>
+                                                {% for video in videos_list %}
+                                                <option value="{{video.url}}" {% if video.url == bv.c_featured_video %}selected = ""{% endif %}>{{video.title}}</option>
+                                                {% endfor %}
+                                        </select>
+                                </div>
+                                <br>
+                                <input type="text" id="featured_video_url" name="featured_video_url" value="Copy and paste a video URL here" style="color:#999;margin-top:6px" class="playnav-edit-field hid">
+                        </div>
+                                <div style="padding-top:0.6em">
+                                        <label><input type="checkbox" name="autoplay" {% if bv.c_autoplay == 1 %}checked=""{% endif %}>Autoplay featured video
+                                        </label>
+                                </div>
+                </div>
+                <div class="cb">&nbsp;</div>
+                <div class="settings_separator_save">&nbsp;</div>
+                <div class="channel_settings_save">
+                                        <button type="submit" class=" yt-uix-button yt-uix-button-primary" name="save_settings_user_play"><span class="yt-uix-button-content">Save Changes</span></button>
+or
+                                <a href="#" onclick="bv_channel_edit_tab('close', true);return false">cancel</a>
+                <div class="save_overlay">
+<center><img src="/img/icn_loading_animated.gif"></center>
+</div>
+
+
+                </div>
+                <div class="cb">&nbsp;</div>
+        </div>
+        </form>
+
+                </div>
+                        </div>
+                </div>
+                <div class="edit_controls_bottom_border">&nbsp;</div>

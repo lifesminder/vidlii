@@ -76,8 +76,9 @@
 
 		function manage(array $args = []) {
 			$data = [];
-			$session = $this->session($_COOKIE["session"]);
+			$session = $this->session($_COOKIE["session"] ?? "");
 			try {
+				if(strtolower($args["action"] ?? "") == "add_quicklist") return (new Library($this->dir))->addToQuicklist((string)($args["guid"] ?? ""));
 				if($session["session"] == -1) {
 					throw new \Exception();
 				}
@@ -85,20 +86,6 @@
 				$id = $session["user"]["id"];
 				if(isset($args["action"]) && trim($args["action"]) != "") {
 					switch(strtolower($args["action"])) {
-						case "add_quicklist": {
-							$videoGuid = !empty($args["guid"]) ? $args["guid"] : "";
-							if($videoGuid != "") {
-								$qlCheck = $this->db("SELECT count(*) from quicklist where user = $id and video = \"$videoGuid\"")["data"]["count(*)"];
-								if($qlCheck["count"] == 0) {
-									$sequence = $qlCheck + 1;
-									$qlAdd = $this->db("INSERT into quicklist (user, video, sequence) values ($id, \"$videoGuid\", $sequence)");
-									if($qlAdd["status"] == 1) {
-										$data = $this->api_message(1, "Added to QuickList");
-									} else throw new \Exception("This video is already in your QuickList");
-								}
-							} else throw new \Exception("Invalid Video");
-							break;
-						}
 						default: throw new \Exception("Invalid Action");
 					}
 				} else throw new \Exception("Invalid Action");

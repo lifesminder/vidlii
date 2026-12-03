@@ -107,6 +107,10 @@
             $staff = !empty($this->user["is_admin"]) || !empty($this->user["is_mod"]);
             if ((int)$video["privacy"] == 2 && !$owner) return ["redirect", ["to" => "/videos", "notice" => "You cannot watch this private video!"]];
 
+            // Watch history (guests have one too) and the quicklist button
+            $lists = new \VidLii\API\Library($_SERVER["DOCUMENT_ROOT"]);
+            if ((int)$video["status"] == 2 && ($_SERVER["REQUEST_METHOD"] ?? "GET") == "GET") $lists->record($url);
+
             $page = isset($get["p"]) && (int)$get["p"] >= 1 && (int)$get["p"] <= self::MAX_PAGES ? (int)$get["p"] : 1;
             $stars = [(int)$video["1_star"], (int)$video["2_star"], (int)$video["3_star"], (int)$video["4_star"], (int)$video["5_star"]];
             $ratings = array_sum($stars);

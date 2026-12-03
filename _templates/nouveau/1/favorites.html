@@ -19,7 +19,7 @@
                         </div>
                     </div>
                     {%if videos.count == 0%}<div class="prbx_in nm_in" style="text-align:center;font-size:14px;padding:12px">No favorites found.</div>{%endif%}
-                    {{m.videos(videos, true)}}
+                    {{m.videos(videos, true, handle, "favorites", sort, search)}}
                     {{m.pager(pager)}}
                 </div>
             </section>

@@ -59,7 +59,10 @@
             }
 
             $message = ""; $colour = "red";
-            if (isset($post["submit_forgot"])) {
+            $captcha = new Captcha($this->api);
+            if (isset($post["submit_forgot"]) && $captcha->enabled() && !$captcha->verify((string)($post["captcha_token"] ?? ""), (string)($post["captcha_answer"] ?? ""))) {
+                $message = "The captcha is wrong, please try again";
+            } elseif (isset($post["submit_forgot"])) {
                 $name = (string)($post["vl_username"] ?? "");
                 $user = ctype_alnum($name) && strlen($name) <= 20 ? $this->api->db("SELECT username, email FROM users WHERE username = :u", false, ["u" => $name]) : null;
                 if (!$user || ($user["count"] ?? 0) != 1) $message = "This user doesn't exist!";
@@ -72,6 +75,6 @@
                     $message = "Something went wrong while sending the e-mail, please try again later!";
                 }
             }
-            return ["nouveau/forgot_password.html", ["mode" => "request", "message" => $message, "messageColor" => $colour]];
+            return ["nouveau/forgot_password.html", ["mode" => "request", "message" => $message, "messageColor" => $colour, "captcha" => $captcha->enabled() ? $captcha->challenge() : null]];
         }
     }

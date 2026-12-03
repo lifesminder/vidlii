@@ -24,13 +24,14 @@
 {%endmacro%}
 
 {# Videos of the main page (small) and of the videos and favorites pages (big) #}
-{%macro videos(list, big)%}
+{%macro videos(list, big, handle, page, sort, search)%}
 <div class="prbx_in nm_in prbx_video">
     <div style="padding: 5px; display: block; margin-bottom: 30px;">
-        <div style="margin: 5px 0 5px 5px; float: left;"><span>Videos</span> | <a href="{{handle}}/videos?sort=v">Most Viewed</a> | <a href="{{handle}}/videos?sort=d">Most Discussed</a></div>
+        <div style="margin: 5px 0 5px 5px; float: left;">{%set q = search ? "&q=" ~ search|url_encode : ""%}{%if sort%}<a href="{{handle}}/{{page}}{{search ? "?q=" ~ search|url_encode}}">{{page|capitalize}}</a>{%else%}<span>{{page|capitalize}}</span>{%endif%} | {%if sort == "v"%}<span>Most Viewed</span>{%else%}<a href="{{handle}}/{{page}}?sort=v{{q}}">Most Viewed</a>{%endif%} | {%if sort == "d"%}<span>Most Discussed</span>{%else%}<a href="{{handle}}/{{page}}?sort=d{{q}}">Most Discussed</a>{%endif%}</div>
         <div style="margin: 5px 0 5px 5px; float: right;">
-            <form action="{{handle}}/videos" method="GET" style="position:relative;bottom:1px" id="searcher">
-                <input type="text" name="q" maxlength="64" id="search_input" style="width:200px;border-radius:0">
+            <form action="{{handle}}/{{page}}" method="GET" style="position:relative;bottom:1px" id="searcher">
+                {%if sort%}<input type="hidden" name="sort" value="{{sort}}">{%endif%}
+                <input type="text" name="q" maxlength="64" value="{{search}}" id="search_input" style="width:200px;border-radius:0">
                 <input type="submit" value="Search" class="search_button" style="border-radius:0;">
             </form>
         </div>

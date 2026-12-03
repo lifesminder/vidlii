@@ -55,6 +55,18 @@
         <p class="adm_muted">The password is stored in the settings table in plain text, because the server needs it to log in.</p>
     </div>
 
+    {%elseif tab == "captcha"%}
+    <div class="adm_box"><strong>Captcha</strong>
+        <p class="adm_muted">When enabled, visitors must solve a captcha to register and to ask for a password recovery e-mail.</p>
+        {%if not captcha.table%}<p class="adm_red">The <code>captcha_challenges</code> table doesn't exist yet. Run <code>php bin/vidlii migrate</code> in the project folder, then reload this page.</p>{%endif%}
+        {%if not captcha.gd%}<p class="adm_muted">The GD extension isn't installed in PHP, so letter pictures can't be drawn: visitors get a sum to solve instead.</p>{%endif%}
+        <form method="post" class="adm_form"><input type="hidden" name="cst" value="{{cst}}"><input type="hidden" name="tab" value="captcha"><table>
+            <tr><td>Enabled</td><td><label><input type="checkbox" name="captcha_enabled" value="1"{%if captcha.enabled%} checked{%endif%}> Ask for a captcha on registration and password recovery</label></td></tr>
+            <tr><td>Type</td><td><select name="captcha_mode"><option value="image"{%if captcha.mode == "image"%} selected{%endif%}>Letters in a picture</option><option value="math"{%if captcha.mode == "math"%} selected{%endif%}>A sum to solve</option></select></td></tr>
+            <tr><td>Letters</td><td><input type="number" name="captcha_length" value="{{captcha.length}}" min="3" max="8"> <span class="adm_muted">(letters pictures only)</span></td></tr>
+            <tr><td></td><td><button name="save_captcha" value="1">Save</button></td></tr>
+        </table></form>
+    </div>
     {%elseif tab == "cron"%}
     {%if cron_missing%}
         <div class="adm_box"><strong>Cron manager</strong><p>The <code>cron_jobs</code> table doesn't exist yet. Run <code>php bin/vidlii migrate</code> in the project folder, then reload this page.</p></div>

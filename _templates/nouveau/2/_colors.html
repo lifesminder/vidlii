@@ -1,0 +1,781 @@
+{% set cu = custom_theme[0] ?? {wrapper_opacity: 1, box_opacity: 1} %}<div id="tab_contents_colors" style="display: none;" class="channel_tab_content">
+                <div id="colors-messages" style="display:none"></div>
+
+        <div id="theme_container">      <div id="default" class="theme_selector_div {% if bv.c_theme == "Grey" %}theme_selected{% endif %}" style="font-family:arial" onclick="bv_set_theme_obj(this.id);"><div style="background-color: #CCCCCC;color:#333333;padding: 3px;line-height:120%"><div style="background-color: #999999;color: #000000;padding:3px;font-size:10px"><div style="float:right;width:4em;background-color:#eeeeff;font-size:9px;padding-left:1px;color:#333333"><span style="color:#000000;font-size:120%">A</span> &nbsp;<span style="color:#0000cc;text-decoration:underline">url</span><br>abc</div><span style="color:#0000cc;text-decoration:underline">url</span><br>abc</div></div><div style="text-align:center;"><span class="theme_title" style="padding:2px;height:2em;overflow:hidden">Grey</span><br><a href="#" class="hLink" onclick="delete_theme('default');return false;" style="font-size: 75%; visibility: hidden; display: none;" id="delete_default">delete</a></div></div><div id="blue" class="theme_selector_div {% if bv.c_theme == "Blue" %}theme_selected{% endif %}" style="font-family:arial" onclick="bv_set_theme_obj(this.id);"><div style="background-color: #003366;color:#ffffff;padding: 3px;line-height:120%"><div style="background-color: #0066CC;color: #ffffff;padding:3px;font-size:10px"><div style="float:right;width:4em;background-color:#3D8BD8;font-size:9px;padding-left:1px;color:#ffffff"><span style="color:#ffffff;font-size:120%">A</span> &nbsp;<span style="color:#99C2EB;text-decoration:underline">url</span><br>abc</div><span style="color:#0000CC;text-decoration:underline">url</span><br>abc</div></div><div style="text-align:center;"><span class="theme_title" style="padding:2px;height:2em;overflow:hidden">Blue</span><br><a href="#" class="hLink" onclick="delete_theme('blue');return false;" style="font-size:75%;visibility:hidden" id="delete_blue">delete</a></div></div><div id="scary" class="theme_selector_div {% if bv.c_theme == "Red" %}theme_selected{% endif %}" style="font-family:arial" onclick="bv_set_theme_obj(this.id);"><div style="background-color: #660000;color:#FFFFFF;padding: 3px;line-height:120%"><div style="background-color: #990000;color: #FFFFFF;padding:3px;font-size:10px"><div style="float:right;width:4em;background-color:#660000;font-size:9px;padding-left:1px;color:#FFFFFF"><span style="color:#FFFFFF;font-size:120%">A</span> &nbsp;<span style="color:#FF0000;text-decoration:underline">url</span><br>abc</div><span style="color:#FF0000;text-decoration:underline">url</span><br>abc</div></div><div style="text-align:center;"><span class="theme_title" style="padding:2px;height:2em;overflow:hidden">Red</span><br><a href="#" class="hLink" onclick="delete_theme('scary');return false;" style="font-size:75%;visibility:hidden" id="delete_scary">delete</a></div></div><div id="sunlight" class="theme_selector_div {% if bv.c_theme == "Sunlight" %}theme_selected{% endif %}" style="font-family:arial" onclick="bv_set_theme_obj(this.id);"><div style="background-color: #FFE599;color:#E69138;padding: 3px;line-height:120%"><div style="background-color: #E69138;color: #FFFFFF;padding:3px;font-size:10px"><div style="float:right;width:4em;background-color:#FFD966;font-size:9px;padding-left:1px;color:#E69138"><span style="color:#E69138;font-size:120%">A</span> &nbsp;<span style="color:#E69138;text-decoration:underline">url</span><br>abc</div><span style="color:#FFD966;text-decoration:underline">url</span><br>abc</div></div><div style="text-align:center;"><span class="theme_title" style="padding:2px;height:2em;overflow:hidden">Sunlight</span><br><a href="#" class="hLink" onclick="delete_theme('sunlight');return false;" style="font-size:75%;visibility:hidden" id="delete_sunlight">delete</a></div></div><div id="forest" class="theme_selector_div {% if bv.c_theme == "Forest" %}theme_selected{% endif %}" style="font-family:Arial" onclick="bv_set_theme_obj(this.id);"><div style="background-color: #274E13;color:#274E13;padding: 3px;line-height:120%"><div style="background-color: #38761D;color: #ffffff;padding:3px;font-size:10px"><div style="float:right;width:4em;background-color:#6AA84F;font-size:9px;padding-left:1px;color:#274E13"><span style="color:#274E13;font-size:120%">A</span> &nbsp;<span style="color:#38761D;text-decoration:underline">url</span><br>abc</div><span style="color:#FFFFFF;text-decoration:underline">url</span><br>abc</div></div><div style="text-align:center;"><span class="theme_title" style="padding:2px;height:2em;overflow:hidden">Forest</span><br><a href="#" class="hLink" onclick="delete_theme('forest');return false;" style="font-size:75%;visibility:hidden" id="delete_forest">delete</a></div></div><div id="8bit" class="theme_selector_div {% if bv.c_theme == "8-bit" %}theme_selected{% endif %}" style="font-family:Courier New" onclick="bv_set_theme_obj(this.id);"><div style="background-color: #666666;color:#666666;padding: 3px;line-height:120%"><div style="background-color: #444444;color: #FFFFFF;padding:3px;font-size:10px"><div style="float:right;width:4em;background-color:#000000;font-size:9px;padding-left:1px;color:#666666"><span style="color:#AAAAAA;font-size:120%">A</span> &nbsp;<span style="color:#FF0000;text-decoration:underline">url</span><br>abc</div><span style="color:#FF0000;text-decoration:underline">url</span><br>abc</div></div><div style="text-align:center;"><span class="theme_title" style="padding:2px;height:2em;overflow:hidden">8-bit</span><br><a href="#" class="hLink" onclick="delete_theme('8bit');return false;" style="font-size:75%;visibility:hidden" id="delete_8bit">delete</a></div></div><div id="princess" class="theme_selector_div {% if bv.c_theme == "Princess" %}theme_selected{% endif %}" style="font-family:arial" onclick="bv_set_theme_obj(this.id);"><div style="background-color: #ff99cc;color:#333366;padding: 3px;line-height:120%"><div style="background-color: #aa66cc;color: #ffffff;padding:3px;font-size:10px"><div style="float:right;width:4em;background-color:#ffffff;font-size:9px;padding-left:1px;color:#333366"><span style="color:#8a2c87;font-size:120%">A</span> &nbsp;<span style="color:#351C75;text-decoration:underline">url</span><br>abc</div><span style="color:#351C75;text-decoration:underline">url</span><br>abc</div></div><div style="text-align:center;"><span class="theme_title" style="padding:2px;height:2em;overflow:hidden">Princess</span><br><a href="#" class="hLink" onclick="delete_theme('princess');return false;" style="font-size:75%;visibility:hidden" id="delete_princess">delete</a></div></div><div id="fire" class="theme_selector_div {% if bv.c_theme == "Fire" %}theme_selected{% endif %}" style="font-family:arial" onclick="bv_set_theme_obj(this.id);"><div style="background-color: #660000;color:#ffffff;padding: 3px;line-height:120%"><div style="background-color: #FF0000;color: #ffffff;padding:3px;font-size:10px"><div style="float:right;width:4em;background-color:#FF9900;font-size:9px;padding-left:1px;color:#ffffff"><span style="color:#FFFF00;font-size:120%">A</span> &nbsp;<span style="color:#FFDBA6;text-decoration:underline">url</span><br>abc</div><span style="color:#FFFF00;text-decoration:underline">url</span><br>abc</div></div><div style="text-align:center;"><span class="theme_title" style="padding:2px;height:2em;overflow:hidden">Fire</span><br><a href="#" class="hLink" onclick="delete_theme('fire');return false;" style="font-size:75%;visibility:hidden" id="delete_fire">delete</a></div></div><div id="stealth" class="theme_selector_div {% if bv.c_theme == "Stealth" %}theme_selected{% endif %}" style="font-family:arial" onclick="bv_set_theme_obj(this.id);"><div style="background-color: #000000;color:#444444;padding: 3px;line-height:120%"><div style="background-color: #444444;color: #000000;padding:3px;font-size:10px"><div style="float:right;width:4em;background-color:#666666;font-size:9px;padding-left:1px;color:#444444"><span style="color:#000000;font-size:120%">A</span> &nbsp;<span style="color:#444444;text-decoration:underline">url</span><br>abc</div><span style="color:#CCCCCC;text-decoration:underline">url</span><br>abc</div></div><div style="text-align:center;"><span class="theme_title" style="padding:2px;height:2em;overflow:hidden">Stealth</span><br><a href="#" class="hLink" onclick="delete_theme('stealth');return false;" style="font-size:75%;visibility:hidden" id="delete_stealth">delete</a></div></div>
+        {% if bv.c_theme == "My Old Theme" %}
+        <div id="my_old_theme" class="theme_selector_div {% if bv.c_theme == "My Old Theme" %}theme_selected{% endif %}" style="font-family:arial" onclick="bv_set_theme_obj(this.id);"><div style="background-color: #{{bv.c_background}};color:#{{bv.c_normal_inner}};padding: 3px;line-height:120%"><div style="background-color: #{{bv.c_highlight_inner}};color: #{{bv.c_link_color}};padding:3px;font-size:10px"><div style="float:right;width:4em;background-color:#{{bv.c_normal_inner}};font-size:9px;padding-left:1px;color:#{{bv.c_normal_font}}"><span style="color:#{{bv.c_title_font}};font-size:120%">A</span> &nbsp;<span style="color:#{{bv.c_link_color}};text-decoration:underline">url</span><br>abc</div><span style="color:#{{bv.c_link_color}};text-decoration:underline">url</span><br>abc</div></div><div style="text-align:center;"><span class="theme_title" style="font-family: {{bv.c_font}},{% if bv.c_font == "Arial" or bv.c_font == "Verdana" %}sans-serif{% elseif bv.c_font == "Georgia" or bv.c_font == "Times New Roman" %}serif{% elseif bv.c_font == "Courier New" %}monospace{% endif %};padding:2px;height:2em;overflow:hidden">My Old Theme</span><br><a href="#" class="hLink" onclick="delete_theme('my_old_theme');return false;" style="font-size: 75%; visibility: hidden; display: none;" id="delete_my_old_theme">delete</a></div></div>{% endif %}
+        {% if custom_theme %}
+        {% for cu in custom_theme %}
+        <div id="custom" class="theme_selector_div {% if bv.c_theme == "Custom" %}theme_selected{% endif %}" style="font-family:arial" onclick="bv_set_theme_obj(this.id);"><div style="background-color: #{{cu.background_color}};color:#{{cu.wrapper_text_color}};padding: 3px;line-height:120%"><div style="background-color: #{{cu.wrapper_color}};color: #{{cu.wrapper_text_color}};padding:3px;font-size:10px"><div style="float:right;width:4em;background-color:#{{cu.box_background_color}};font-size:9px;padding-left:1px;color:#{{cu.body_text_color}}"><span style="color:#{{cu.title_text_color}};font-size:120%">A</span> &nbsp;<span style="color:#{{cu.link_color}};text-decoration:underline">url</span><br>abc</div><span style="color:#{{cu.wrapper_link_color}};text-decoration:underline">url</span><br>abc</div></div><div style="text-align:center;"><span class="theme_title" style="font-family: {{cu.font}},{% if cu.font == "Arial" or cu.font == "Verdana" %}sans-serif{% elseif cu.font == "Georgia" or cu.font == "Times New Roman" %}serif{% elseif cu.font == "Courier New" %}monospace{% endif %};padding:2px;height:2em;overflow:hidden">Custom</span><br><a href="#" class="hLink" onclick="delete_theme('custom');return false;" style="font-size: 75%; visibility: hidden; display: none;" id="delete_my_old_theme">delete</a></div></div>{% endfor %}{% endif %}</div>
+        <div class="cb">&nbsp;</div>
+        <div style="background-color:#eee;margin:0.5em;-moz-border-radius:3px;border-radius:3px;zoom:1;display:inline-block;width: 948px;">
+                <div style="float:right;padding:0.7em;position:relative;line-height: 26px;">
+                                        <button type="button" class=" yt-uix-button yt-uix-button-primary" onclick="bv_save_themes();return false;"><span class="yt-uix-button-content">Save Changes</span></button>
+or
+                                <a href="#" onclick="bv_channel_edit_tab('close', true);return false">cancel</a>
+                <div id="save_theme_overlay" class="save_overlay" style="top:8px;padding: 5px;left:7px;width:86%;">
+<center><img src="/img/icn_loading_animated.gif"></center>
+</div>
+
+
+                </div>
+                <div style="float:left;padding:0.6em;font-size:14pt">
+                        "<input type="text" size="30" style="width:8em;display:none;border:0;font-size:14pt" id="theme_edit_name" onkeypress="update_theme_name(this, event);" value="{{bv.c_theme}}"><span id="theme_display_name" style="display: inline;">{{bv.c_theme}}</span>"
+                </div>
+                <div id="theme_edit_link" style="float: left; padding: 1em;" class=""><a class="hLink" href="#" onclick="document.getElementById('theme_advanced_editor').style.display = 'block';document.getElementById('theme_edit_link').style.display = 'none';document.getElementById('theme_edit_link_hide').style.display = 'block';return false;">show advanced options</a></div>
+                <div id="delete_link_text" style="display:none">delete</div>
+                <div id="are_you_sure_you_want_to_delete_text" style="display:none">Are you sure you want to remove this?</div>
+                <div id="theme_edit_link_hide" style="float: left; padding: 1em; display: none;"><a class="hLink" href="#" onclick="document.getElementById('theme_advanced_editor').style.display = 'none';document.getElementById('theme_edit_link').style.display = 'block';document.getElementById('theme_edit_link_hide').style.display = 'none';return false;">hide advanced options</a></div>
+                <div style="float:left;padding:1.25em 0 0 1.5em;">
+                        <div id="theme_progress_bar" style="display:none;background-color:#f8f8f8;border:1px solid #ccc;height:8px;font-size:1px;line-height:1px;width:80px"><div id="theme_progress_inner" style="background-color: #d0d0f8;width:0%;font-size:1px;line-height:1px;height:8px"></div></div>
+                </div>
+                <div class="cb"></div>
+        </div>
+        <div>
+        <table id="theme_advanced_editor" style="display: none;"><tbody><tr>
+        <td width="460" align="left" valign="top" style="border-right:1px dotted #ddd;">
+                <div style="padding: 0.5em 2em">
+                        <div style="font-size:130%">General</div>
+                                <div id="font_option" style="padding:2px;">
+                <div style="float:left;padding:4px;">Channel Font</div>
+                <select name="font" id="font" style="float:right" onchange="change_channel_font();">
+                                <option value="Times New Roman" {% if c.font == "Times New Roman" and bv.c_theme == "Custom" %}selected {% endif %}>Times New Roman</option>
+                                <option value="Arial" {% if c.font == "Arial" or bv.c_theme != "Custom" %}selected {% endif %}>Arial</option>
+                                <option value="Verdana" {% if c.font == "Verdana" and bv.c_theme == "Custom" %}selected {% endif %}>Verdana</option>
+                                <option value="Georgia" {% if c.font == "Georgia" and bv.c_theme == "Custom" %}selected {% endif %}>Georgia</option>
+                                <option value="Courier New" {% if c.font == "Courier New" and (bv.c_theme == "Custom" or bv.c_theme == "8-bit") %}selected {% endif %}>Courier New</option>
+                </select>
+                <div class="settings_separator_light">&nbsp;</div>
+        </div>
+
+                                <div id="radius_option" style="padding:2px;">
+                <div style="float:left;padding:4px;">Channel Radius</div>
+                <select name="chn_radius" id="chn_radius" style="float:right" onchange="change_radius();"><option value="0"{% if bv.c_chn_radius == 0 %} selected{% endif %}>0 px</option><option value="1"{% if bv.c_chn_radius == 1 %} selected{% endif %}>1 px</option><option value="2"{% if bv.c_chn_radius == 2 %} selected{% endif %}>2 px</option><option value="3"{% if bv.c_chn_radius == 3 %} selected{% endif %}>3 px</option><option value="4"{% if bv.c_chn_radius == 4 %} selected{% endif %}>4 px</option><option value="5"{% if bv.c_chn_radius == 5 %} selected{% endif %}>5 px</option><option value="6"{% if bv.c_chn_radius == 6 %} selected{% endif %}>6 px</option><option value="7"{% if bv.c_chn_radius == 7 %} selected{% endif %}>7 px</option><option value="8"{% if bv.c_chn_radius == 8 %} selected{% endif %}>8 px</option><option value="9"{% if bv.c_chn_radius == 9 %} selected{% endif %}>9 px</option></select>
+                <div class="settings_separator_light">&nbsp;</div>
+        </div>
+        <div id="avatar_radius_option" style="padding:2px;">
+                <div style="float:left;padding:4px;">Avatar Radius</div>
+                <select name="avt_radius" id="avt_radius" style="float:right" onchange="change_radius();"><option value="0"{% if bv.c_avt_radius == 0 %} selected{% endif %}>0 px</option><option value="1"{% if bv.c_avt_radius == 1 %} selected{% endif %}>1 px</option><option value="2"{% if bv.c_avt_radius == 2 %} selected{% endif %}>2 px</option><option value="3"{% if bv.c_avt_radius == 3 %} selected{% endif %}>3 px</option><option value="4"{% if bv.c_avt_radius == 4 %} selected{% endif %}>4 px</option><option value="5"{% if bv.c_avt_radius == 5 %} selected{% endif %}>5 px</option><option value="6"{% if bv.c_avt_radius == 6 %} selected{% endif %}>6 px</option><option value="7"{% if bv.c_avt_radius == 7 %} selected{% endif %}>7 px</option><option value="8"{% if bv.c_avt_radius == 8 %} selected{% endif %}>8 px</option><option value="9"{% if bv.c_avt_radius == 9 %} selected{% endif %}>9 px</option></select>
+                <div class="settings_separator_light">&nbsp;</div>
+        </div>
+
+                                <div id="background_color_option" style="padding:2px;">
+                <div style="float:left;padding:4px;">Background Color</div>
+                <input type="text" maxlength="7" style="float:right;width:50px;font-size:10px;margin-left:2px" id="background_color" name="background_color" value="#{{c.backgroundColor}}" onblur="bv_color_picker_keypress(this);" oninput="bv_color_picker_keypress(this);" onpaste="bv_color_picker_keypress(this);">
+                <div class="color_selector" onclick="bv_popup_color_grid('background_color')">
+                        <div id="background_color-preview" style="width:13px;height:13px;background-color:#{{c.backgroundColor}}">&nbsp;</div>
+                </div>
+                <div class="settings_separator_light">&nbsp;</div>
+                <div id="popup_color_grid_background_color" class="popup_color_grid" style="display:none;right: 475px;margin-top: -3px;">
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#000000;cursor:pointer" onclick="bv_select_popup_color('#000000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#444444;cursor:pointer" onclick="bv_select_popup_color('#444444');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#666666;cursor:pointer" onclick="bv_select_popup_color('#666666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#999999;cursor:pointer" onclick="bv_select_popup_color('#999999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CCCCCC;cursor:pointer" onclick="bv_select_popup_color('#CCCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EEEEEE;cursor:pointer" onclick="bv_select_popup_color('#EEEEEE');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F3F3F3;cursor:pointer" onclick="bv_select_popup_color('#F3F3F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFFFF;cursor:pointer" onclick="bv_select_popup_color('#FFFFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF0000;cursor:pointer" onclick="bv_select_popup_color('#FF0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF9900;cursor:pointer" onclick="bv_select_popup_color('#FF9900');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFF00;cursor:pointer" onclick="bv_select_popup_color('#FFFF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FF00;cursor:pointer" onclick="bv_select_popup_color('#00FF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FFFF;cursor:pointer" onclick="bv_select_popup_color('#00FFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0000FF;cursor:pointer" onclick="bv_select_popup_color('#0000FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9900FF;cursor:pointer" onclick="bv_select_popup_color('#9900FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF00FF;cursor:pointer" onclick="bv_select_popup_color('#FF00FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFCCCC;cursor:pointer" onclick="bv_select_popup_color('#FFCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FCE5CD;cursor:pointer" onclick="bv_select_popup_color('#FCE5CD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFF2CC;cursor:pointer" onclick="bv_select_popup_color('#FFF2CC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9EAD3;cursor:pointer" onclick="bv_select_popup_color('#D9EAD3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D0E0E3;cursor:pointer" onclick="bv_select_popup_color('#D0E0E3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CFE2F3;cursor:pointer" onclick="bv_select_popup_color('#CFE2F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9D2E9;cursor:pointer" onclick="bv_select_popup_color('#D9D2E9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EAD1DC;cursor:pointer" onclick="bv_select_popup_color('#EAD1DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EA9999;cursor:pointer" onclick="bv_select_popup_color('#EA9999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F9CB9C;cursor:pointer" onclick="bv_select_popup_color('#F9CB9C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFE599;cursor:pointer" onclick="bv_select_popup_color('#FFE599');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B6D7A8;cursor:pointer" onclick="bv_select_popup_color('#B6D7A8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A2C4C9;cursor:pointer" onclick="bv_select_popup_color('#A2C4C9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9FC5E8;cursor:pointer" onclick="bv_select_popup_color('#9FC5E8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B4A7D6;cursor:pointer" onclick="bv_select_popup_color('#B4A7D6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D5A6BD;cursor:pointer" onclick="bv_select_popup_color('#D5A6BD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E06666;cursor:pointer" onclick="bv_select_popup_color('#E06666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F6B26B;cursor:pointer" onclick="bv_select_popup_color('#F6B26B');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFD966;cursor:pointer" onclick="bv_select_popup_color('#FFD966');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#93C47D;cursor:pointer" onclick="bv_select_popup_color('#93C47D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#76A5AF;cursor:pointer" onclick="bv_select_popup_color('#76A5AF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6FA8DC;cursor:pointer" onclick="bv_select_popup_color('#6FA8DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#8E7CC3;cursor:pointer" onclick="bv_select_popup_color('#8E7CC3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#C27BA0;cursor:pointer" onclick="bv_select_popup_color('#C27BA0');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CC0000;cursor:pointer" onclick="bv_select_popup_color('#CC0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E69138;cursor:pointer" onclick="bv_select_popup_color('#E69138');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F1C232;cursor:pointer" onclick="bv_select_popup_color('#F1C232');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6AA84F;cursor:pointer" onclick="bv_select_popup_color('#6AA84F');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#45818E;cursor:pointer" onclick="bv_select_popup_color('#45818E');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#3D85C6;cursor:pointer" onclick="bv_select_popup_color('#3D85C6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#674EA7;cursor:pointer" onclick="bv_select_popup_color('#674EA7');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A64D79;cursor:pointer" onclick="bv_select_popup_color('#A64D79');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#990000;cursor:pointer" onclick="bv_select_popup_color('#990000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B45F06;cursor:pointer" onclick="bv_select_popup_color('#B45F06');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#BF9000;cursor:pointer" onclick="bv_select_popup_color('#BF9000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#38761D;cursor:pointer" onclick="bv_select_popup_color('#38761D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#134F5C;cursor:pointer" onclick="bv_select_popup_color('#134F5C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0B5394;cursor:pointer" onclick="bv_select_popup_color('#0B5394');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#351C75;cursor:pointer" onclick="bv_select_popup_color('#351C75');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#741B47;cursor:pointer" onclick="bv_select_popup_color('#741B47');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#660000;cursor:pointer" onclick="bv_select_popup_color('#660000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#783F04;cursor:pointer" onclick="bv_select_popup_color('#783F04');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#7F6000;cursor:pointer" onclick="bv_select_popup_color('#7F6000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#274E13;cursor:pointer" onclick="bv_select_popup_color('#274E13');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0C343D;cursor:pointer" onclick="bv_select_popup_color('#0C343D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#073763;cursor:pointer" onclick="bv_select_popup_color('#073763');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#20124D;cursor:pointer" onclick="bv_select_popup_color('#20124D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#4C1130;cursor:pointer" onclick="bv_select_popup_color('#4C1130');">&nbsp;</div>
+                <div class="cb">&nbsp;</div>
+        </div>
+        </div>
+
+                                <div id="wrapper_color_option" style="padding:2px;">
+                <div style="float:left;padding:4px;">Wrapper color</div>
+                <input type="text" maxlength="7" style="float:right;width:50px;font-size:10px;margin-left:2px" id="wrapper_color" name="wrapper_color" value="#{{c.wrapperColor}}"onblur="bv_color_picker_keypress(this);" oninput="bv_color_picker_keypress(this);" onpaste="bv_color_picker_keypress(this);">
+                <div class="color_selector" onclick="bv_popup_color_grid('wrapper_color')">
+                        <div id="wrapper_color-preview" style="width:13px;height:13px;background-color:#{{c.wrapperColor}}">&nbsp;</div>
+                </div>
+                <div class="settings_separator_light">&nbsp;</div>
+                <div id="popup_color_grid_wrapper_color" class="popup_color_grid" style="display:none;right: 475px;margin-top: -3px;">
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#000000;cursor:pointer" onclick="bv_select_popup_color('#000000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#444444;cursor:pointer" onclick="bv_select_popup_color('#444444');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#666666;cursor:pointer" onclick="bv_select_popup_color('#666666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#999999;cursor:pointer" onclick="bv_select_popup_color('#999999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CCCCCC;cursor:pointer" onclick="bv_select_popup_color('#CCCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EEEEEE;cursor:pointer" onclick="bv_select_popup_color('#EEEEEE');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F3F3F3;cursor:pointer" onclick="bv_select_popup_color('#F3F3F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFFFF;cursor:pointer" onclick="bv_select_popup_color('#FFFFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF0000;cursor:pointer" onclick="bv_select_popup_color('#FF0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF9900;cursor:pointer" onclick="bv_select_popup_color('#FF9900');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFF00;cursor:pointer" onclick="bv_select_popup_color('#FFFF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FF00;cursor:pointer" onclick="bv_select_popup_color('#00FF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FFFF;cursor:pointer" onclick="bv_select_popup_color('#00FFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0000FF;cursor:pointer" onclick="bv_select_popup_color('#0000FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9900FF;cursor:pointer" onclick="bv_select_popup_color('#9900FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF00FF;cursor:pointer" onclick="bv_select_popup_color('#FF00FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFCCCC;cursor:pointer" onclick="bv_select_popup_color('#FFCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FCE5CD;cursor:pointer" onclick="bv_select_popup_color('#FCE5CD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFF2CC;cursor:pointer" onclick="bv_select_popup_color('#FFF2CC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9EAD3;cursor:pointer" onclick="bv_select_popup_color('#D9EAD3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D0E0E3;cursor:pointer" onclick="bv_select_popup_color('#D0E0E3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CFE2F3;cursor:pointer" onclick="bv_select_popup_color('#CFE2F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9D2E9;cursor:pointer" onclick="bv_select_popup_color('#D9D2E9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EAD1DC;cursor:pointer" onclick="bv_select_popup_color('#EAD1DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EA9999;cursor:pointer" onclick="bv_select_popup_color('#EA9999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F9CB9C;cursor:pointer" onclick="bv_select_popup_color('#F9CB9C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFE599;cursor:pointer" onclick="bv_select_popup_color('#FFE599');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B6D7A8;cursor:pointer" onclick="bv_select_popup_color('#B6D7A8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A2C4C9;cursor:pointer" onclick="bv_select_popup_color('#A2C4C9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9FC5E8;cursor:pointer" onclick="bv_select_popup_color('#9FC5E8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B4A7D6;cursor:pointer" onclick="bv_select_popup_color('#B4A7D6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D5A6BD;cursor:pointer" onclick="bv_select_popup_color('#D5A6BD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E06666;cursor:pointer" onclick="bv_select_popup_color('#E06666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F6B26B;cursor:pointer" onclick="bv_select_popup_color('#F6B26B');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFD966;cursor:pointer" onclick="bv_select_popup_color('#FFD966');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#93C47D;cursor:pointer" onclick="bv_select_popup_color('#93C47D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#76A5AF;cursor:pointer" onclick="bv_select_popup_color('#76A5AF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6FA8DC;cursor:pointer" onclick="bv_select_popup_color('#6FA8DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#8E7CC3;cursor:pointer" onclick="bv_select_popup_color('#8E7CC3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#C27BA0;cursor:pointer" onclick="bv_select_popup_color('#C27BA0');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CC0000;cursor:pointer" onclick="bv_select_popup_color('#CC0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E69138;cursor:pointer" onclick="bv_select_popup_color('#E69138');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F1C232;cursor:pointer" onclick="bv_select_popup_color('#F1C232');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6AA84F;cursor:pointer" onclick="bv_select_popup_color('#6AA84F');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#45818E;cursor:pointer" onclick="bv_select_popup_color('#45818E');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#3D85C6;cursor:pointer" onclick="bv_select_popup_color('#3D85C6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#674EA7;cursor:pointer" onclick="bv_select_popup_color('#674EA7');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A64D79;cursor:pointer" onclick="bv_select_popup_color('#A64D79');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#990000;cursor:pointer" onclick="bv_select_popup_color('#990000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B45F06;cursor:pointer" onclick="bv_select_popup_color('#B45F06');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#BF9000;cursor:pointer" onclick="bv_select_popup_color('#BF9000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#38761D;cursor:pointer" onclick="bv_select_popup_color('#38761D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#134F5C;cursor:pointer" onclick="bv_select_popup_color('#134F5C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0B5394;cursor:pointer" onclick="bv_select_popup_color('#0B5394');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#351C75;cursor:pointer" onclick="bv_select_popup_color('#351C75');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#741B47;cursor:pointer" onclick="bv_select_popup_color('#741B47');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#660000;cursor:pointer" onclick="bv_select_popup_color('#660000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#783F04;cursor:pointer" onclick="bv_select_popup_color('#783F04');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#7F6000;cursor:pointer" onclick="bv_select_popup_color('#7F6000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#274E13;cursor:pointer" onclick="bv_select_popup_color('#274E13');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0C343D;cursor:pointer" onclick="bv_select_popup_color('#0C343D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#073763;cursor:pointer" onclick="bv_select_popup_color('#073763');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#20124D;cursor:pointer" onclick="bv_select_popup_color('#20124D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#4C1130;cursor:pointer" onclick="bv_select_popup_color('#4C1130');">&nbsp;</div>
+                <div class="cb">&nbsp;</div>
+        </div>
+        </div>
+
+                                <div id="wrapper_text_color_option" style="padding:2px;">
+                <div style="float:left;padding:4px;">Wrapper text color</div>
+                <input type="text" maxlength="7" style="float:right;width:50px;font-size:10px;margin-left:2px" id="wrapper_text_color" name="wrapper_text_color" value="#{{c.wrapperTextColor}}"onblur="bv_color_picker_keypress(this);" oninput="bv_color_picker_keypress(this);" onpaste="bv_color_picker_keypress(this);">
+                <div class="color_selector" onclick="bv_popup_color_grid('wrapper_text_color')">
+                        <div id="wrapper_text_color-preview" style="width:13px;height:13px;background-color:#{{c.wrapperTextColor}}">&nbsp;</div>
+                </div>
+                <div class="settings_separator_light">&nbsp;</div>
+                <div id="popup_color_grid_wrapper_text_color" class="popup_color_grid" style="display:none;right: 475px;margin-top: -3px;">
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#000000;cursor:pointer" onclick="bv_select_popup_color('#000000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#444444;cursor:pointer" onclick="bv_select_popup_color('#444444');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#666666;cursor:pointer" onclick="bv_select_popup_color('#666666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#999999;cursor:pointer" onclick="bv_select_popup_color('#999999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CCCCCC;cursor:pointer" onclick="bv_select_popup_color('#CCCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EEEEEE;cursor:pointer" onclick="bv_select_popup_color('#EEEEEE');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F3F3F3;cursor:pointer" onclick="bv_select_popup_color('#F3F3F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFFFF;cursor:pointer" onclick="bv_select_popup_color('#FFFFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF0000;cursor:pointer" onclick="bv_select_popup_color('#FF0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF9900;cursor:pointer" onclick="bv_select_popup_color('#FF9900');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFF00;cursor:pointer" onclick="bv_select_popup_color('#FFFF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FF00;cursor:pointer" onclick="bv_select_popup_color('#00FF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FFFF;cursor:pointer" onclick="bv_select_popup_color('#00FFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0000FF;cursor:pointer" onclick="bv_select_popup_color('#0000FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9900FF;cursor:pointer" onclick="bv_select_popup_color('#9900FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF00FF;cursor:pointer" onclick="bv_select_popup_color('#FF00FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFCCCC;cursor:pointer" onclick="bv_select_popup_color('#FFCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FCE5CD;cursor:pointer" onclick="bv_select_popup_color('#FCE5CD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFF2CC;cursor:pointer" onclick="bv_select_popup_color('#FFF2CC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9EAD3;cursor:pointer" onclick="bv_select_popup_color('#D9EAD3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D0E0E3;cursor:pointer" onclick="bv_select_popup_color('#D0E0E3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CFE2F3;cursor:pointer" onclick="bv_select_popup_color('#CFE2F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9D2E9;cursor:pointer" onclick="bv_select_popup_color('#D9D2E9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EAD1DC;cursor:pointer" onclick="bv_select_popup_color('#EAD1DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EA9999;cursor:pointer" onclick="bv_select_popup_color('#EA9999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F9CB9C;cursor:pointer" onclick="bv_select_popup_color('#F9CB9C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFE599;cursor:pointer" onclick="bv_select_popup_color('#FFE599');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B6D7A8;cursor:pointer" onclick="bv_select_popup_color('#B6D7A8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A2C4C9;cursor:pointer" onclick="bv_select_popup_color('#A2C4C9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9FC5E8;cursor:pointer" onclick="bv_select_popup_color('#9FC5E8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B4A7D6;cursor:pointer" onclick="bv_select_popup_color('#B4A7D6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D5A6BD;cursor:pointer" onclick="bv_select_popup_color('#D5A6BD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E06666;cursor:pointer" onclick="bv_select_popup_color('#E06666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F6B26B;cursor:pointer" onclick="bv_select_popup_color('#F6B26B');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFD966;cursor:pointer" onclick="bv_select_popup_color('#FFD966');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#93C47D;cursor:pointer" onclick="bv_select_popup_color('#93C47D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#76A5AF;cursor:pointer" onclick="bv_select_popup_color('#76A5AF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6FA8DC;cursor:pointer" onclick="bv_select_popup_color('#6FA8DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#8E7CC3;cursor:pointer" onclick="bv_select_popup_color('#8E7CC3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#C27BA0;cursor:pointer" onclick="bv_select_popup_color('#C27BA0');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CC0000;cursor:pointer" onclick="bv_select_popup_color('#CC0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E69138;cursor:pointer" onclick="bv_select_popup_color('#E69138');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F1C232;cursor:pointer" onclick="bv_select_popup_color('#F1C232');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6AA84F;cursor:pointer" onclick="bv_select_popup_color('#6AA84F');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#45818E;cursor:pointer" onclick="bv_select_popup_color('#45818E');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#3D85C6;cursor:pointer" onclick="bv_select_popup_color('#3D85C6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#674EA7;cursor:pointer" onclick="bv_select_popup_color('#674EA7');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A64D79;cursor:pointer" onclick="bv_select_popup_color('#A64D79');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#990000;cursor:pointer" onclick="bv_select_popup_color('#990000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B45F06;cursor:pointer" onclick="bv_select_popup_color('#B45F06');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#BF9000;cursor:pointer" onclick="bv_select_popup_color('#BF9000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#38761D;cursor:pointer" onclick="bv_select_popup_color('#38761D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#134F5C;cursor:pointer" onclick="bv_select_popup_color('#134F5C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0B5394;cursor:pointer" onclick="bv_select_popup_color('#0B5394');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#351C75;cursor:pointer" onclick="bv_select_popup_color('#351C75');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#741B47;cursor:pointer" onclick="bv_select_popup_color('#741B47');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#660000;cursor:pointer" onclick="bv_select_popup_color('#660000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#783F04;cursor:pointer" onclick="bv_select_popup_color('#783F04');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#7F6000;cursor:pointer" onclick="bv_select_popup_color('#7F6000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#274E13;cursor:pointer" onclick="bv_select_popup_color('#274E13');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0C343D;cursor:pointer" onclick="bv_select_popup_color('#0C343D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#073763;cursor:pointer" onclick="bv_select_popup_color('#073763');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#20124D;cursor:pointer" onclick="bv_select_popup_color('#20124D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#4C1130;cursor:pointer" onclick="bv_select_popup_color('#4C1130');">&nbsp;</div>
+                <div class="cb">&nbsp;</div>
+        </div>
+        </div>
+
+                                <div id="wrapper_link_color_option" style="padding:2px;">
+                <div style="float:left;padding:4px;">Wrapper link color</div>
+                <input type="text" maxlength="7" style="float:right;width:50px;font-size:10px;margin-left:2px" id="wrapper_link_color" name="wrapper_link_color" value="#{{c.wrapperLinkColor}}"onblur="bv_color_picker_keypress(this);" oninput="bv_color_picker_keypress(this);" onpaste="bv_color_picker_keypress(this);">
+                <div class="color_selector" onclick="bv_popup_color_grid('wrapper_link_color')">
+                        <div id="wrapper_link_color-preview" style="width:13px;height:13px;background-color:#{{c.wrapperLinkColor}}">&nbsp;</div>
+                </div>
+                <div class="settings_separator_light">&nbsp;</div>
+                <div id="popup_color_grid_wrapper_link_color" class="popup_color_grid" style="display:none;right: 475px;margin-top: -3px;">
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#000000;cursor:pointer" onclick="bv_select_popup_color('#000000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#444444;cursor:pointer" onclick="bv_select_popup_color('#444444');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#666666;cursor:pointer" onclick="bv_select_popup_color('#666666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#999999;cursor:pointer" onclick="bv_select_popup_color('#999999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CCCCCC;cursor:pointer" onclick="bv_select_popup_color('#CCCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EEEEEE;cursor:pointer" onclick="bv_select_popup_color('#EEEEEE');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F3F3F3;cursor:pointer" onclick="bv_select_popup_color('#F3F3F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFFFF;cursor:pointer" onclick="bv_select_popup_color('#FFFFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF0000;cursor:pointer" onclick="bv_select_popup_color('#FF0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF9900;cursor:pointer" onclick="bv_select_popup_color('#FF9900');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFF00;cursor:pointer" onclick="bv_select_popup_color('#FFFF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FF00;cursor:pointer" onclick="bv_select_popup_color('#00FF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FFFF;cursor:pointer" onclick="bv_select_popup_color('#00FFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0000FF;cursor:pointer" onclick="bv_select_popup_color('#0000FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9900FF;cursor:pointer" onclick="bv_select_popup_color('#9900FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF00FF;cursor:pointer" onclick="bv_select_popup_color('#FF00FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFCCCC;cursor:pointer" onclick="bv_select_popup_color('#FFCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FCE5CD;cursor:pointer" onclick="bv_select_popup_color('#FCE5CD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFF2CC;cursor:pointer" onclick="bv_select_popup_color('#FFF2CC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9EAD3;cursor:pointer" onclick="bv_select_popup_color('#D9EAD3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D0E0E3;cursor:pointer" onclick="bv_select_popup_color('#D0E0E3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CFE2F3;cursor:pointer" onclick="bv_select_popup_color('#CFE2F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9D2E9;cursor:pointer" onclick="bv_select_popup_color('#D9D2E9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EAD1DC;cursor:pointer" onclick="bv_select_popup_color('#EAD1DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EA9999;cursor:pointer" onclick="bv_select_popup_color('#EA9999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F9CB9C;cursor:pointer" onclick="bv_select_popup_color('#F9CB9C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFE599;cursor:pointer" onclick="bv_select_popup_color('#FFE599');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B6D7A8;cursor:pointer" onclick="bv_select_popup_color('#B6D7A8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A2C4C9;cursor:pointer" onclick="bv_select_popup_color('#A2C4C9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9FC5E8;cursor:pointer" onclick="bv_select_popup_color('#9FC5E8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B4A7D6;cursor:pointer" onclick="bv_select_popup_color('#B4A7D6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D5A6BD;cursor:pointer" onclick="bv_select_popup_color('#D5A6BD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E06666;cursor:pointer" onclick="bv_select_popup_color('#E06666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F6B26B;cursor:pointer" onclick="bv_select_popup_color('#F6B26B');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFD966;cursor:pointer" onclick="bv_select_popup_color('#FFD966');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#93C47D;cursor:pointer" onclick="bv_select_popup_color('#93C47D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#76A5AF;cursor:pointer" onclick="bv_select_popup_color('#76A5AF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6FA8DC;cursor:pointer" onclick="bv_select_popup_color('#6FA8DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#8E7CC3;cursor:pointer" onclick="bv_select_popup_color('#8E7CC3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#C27BA0;cursor:pointer" onclick="bv_select_popup_color('#C27BA0');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CC0000;cursor:pointer" onclick="bv_select_popup_color('#CC0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E69138;cursor:pointer" onclick="bv_select_popup_color('#E69138');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F1C232;cursor:pointer" onclick="bv_select_popup_color('#F1C232');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6AA84F;cursor:pointer" onclick="bv_select_popup_color('#6AA84F');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#45818E;cursor:pointer" onclick="bv_select_popup_color('#45818E');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#3D85C6;cursor:pointer" onclick="bv_select_popup_color('#3D85C6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#674EA7;cursor:pointer" onclick="bv_select_popup_color('#674EA7');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A64D79;cursor:pointer" onclick="bv_select_popup_color('#A64D79');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#990000;cursor:pointer" onclick="bv_select_popup_color('#990000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B45F06;cursor:pointer" onclick="bv_select_popup_color('#B45F06');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#BF9000;cursor:pointer" onclick="bv_select_popup_color('#BF9000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#38761D;cursor:pointer" onclick="bv_select_popup_color('#38761D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#134F5C;cursor:pointer" onclick="bv_select_popup_color('#134F5C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0B5394;cursor:pointer" onclick="bv_select_popup_color('#0B5394');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#351C75;cursor:pointer" onclick="bv_select_popup_color('#351C75');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#741B47;cursor:pointer" onclick="bv_select_popup_color('#741B47');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#660000;cursor:pointer" onclick="bv_select_popup_color('#660000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#783F04;cursor:pointer" onclick="bv_select_popup_color('#783F04');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#7F6000;cursor:pointer" onclick="bv_select_popup_color('#7F6000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#274E13;cursor:pointer" onclick="bv_select_popup_color('#274E13');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0C343D;cursor:pointer" onclick="bv_select_popup_color('#0C343D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#073763;cursor:pointer" onclick="bv_select_popup_color('#073763');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#20124D;cursor:pointer" onclick="bv_select_popup_color('#20124D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#4C1130;cursor:pointer" onclick="bv_select_popup_color('#4C1130');">&nbsp;</div>
+                <div class="cb">&nbsp;</div>
+        </div>
+        </div>
+
+                                <div id="wrapper_opacity_option" style="padding:2px;">
+                <div style="float:left;padding:4px;">Wrapper transparency</div>
+                <select name="wrapper_opacity" id="wrapper_opacity" style="float:right" onchange="edit_wrapper_opacity();">
+                    {% if bv.c_theme == "Custom" %}
+                    {% for cu in custom_theme %}
+                        <option value="100" {% if (cu.wrapper_opacity * 100)|round == 100 %} selected {% endif %}>None</option>
+                        <option value="90" {% if (cu.wrapper_opacity * 100)|round == 90 %} selected {% endif %}>10%</option>
+                        <option value="80" {% if (cu.wrapper_opacity * 100)|round == 80 %} selected {% endif %}>20%</option>
+                        <option value="70" {% if (cu.wrapper_opacity * 100)|round == 70 %} selected {% endif %}>30%</option>
+                        <option value="60" {% if (cu.wrapper_opacity * 100)|round == 60 %} selected {% endif %}>40%</option>
+                        <option value="50" {% if (cu.wrapper_opacity * 100)|round == 50 %} selected {% endif %}>50%</option>
+                        <option value="40" {% if (cu.wrapper_opacity * 100)|round == 40 %} selected {% endif %}>60%</option>
+                        <option value="30" {% if (cu.wrapper_opacity * 100)|round == 30 %} selected {% endif %}>70%</option>
+                        <option value="20" {% if (cu.wrapper_opacity * 100)|round == 20 %} selected {% endif %}>80%</option>
+                        <option value="10" {% if (cu.wrapper_opacity * 100)|round == 10 %} selected {% endif %}>90%</option>
+                        <option value="0" {% if (cu.wrapper_opacity * 100)|round == 0 %} selected {% endif %}>100%</option>
+                    {% endfor %}
+                {% else %}
+                    <option value="100">None</option>
+                    <option value="90">10%</option>
+                    <option value="80">20%</option>
+                    <option value="70">30%</option>
+                    <option value="60">40%</option>
+                    <option value="50">50%</option>
+                    <option value="40">60%</option>
+                    <option value="30">70%</option>
+                    <option value="20">80%</option>
+                    <option value="10">90%</option>
+                    <option value="0">100%</option>
+                {% endif %}
+                </select>
+                <div class="settings_separator_light">&nbsp;</div>
+        </div>
+
+                                <script>
+                window.background_image_counter = 1;
+        </script>
+        <div id="background_image_option" style="padding:2px;">
+                <div style="float:left;padding:4px">Background Image:</div>
+                <div id="background_upload_div" style="float:right">
+                        <input type="hidden" name="background_image" id="background_image" value="">
+                        <form action="{{handle}}" name="uploader" method="post" enctype="multipart/form-data" id="imageUploadForm">
+                        <input type="hidden" name="channel_background_counter" id="channel_background_counter" value="1">
+                <input type="hidden" name="upload_type" value="channel_background">
+                <input type="submit" style="display:none">
+                {% if not bv.c_background_image %}
+                <input name="body_background_image_path" id="body_background_image_path" type="file" onchange="uploadBackgroundImage();" style="font-size: 9px;">
+                {% else %}
+                    <a href="#" id="delete_background_image" onclick="deleteBackgroundImage();return false;">Delete</a>
+                {% endif %}
+        </form>
+                        <br>
+                        <div class="smallText" style="color:#666;padding:3px;width:240px">Upload an image that will display as a background on your channel (maximum 2MB).</div>
+                </div>
+                <div class="settings_separator_light">&nbsp;</div>
+        </div>
+        <div id="background_repeat_option" style="padding:2px;">
+                <div style="float:left;padding:4px">Repeat Background:</div>
+                <div style="float:right">
+                        <input type="hidden" name="background_repeat" id="background_repeat" value="no-repeat">
+                        <input type="checkbox" name="background_repeat_check" id="background_repeat_check" onclick="repeat_background();" {% if c.repeat == 1 %}checked{% endif %}>
+                </div>
+                <div class="settings_separator_light">&nbsp;</div>
+        </div>
+
+                </div>
+        </td>
+        <td width="460" valign="top" id="css_options_parent" style="padding:0.5em 0 0.1em 2em">
+                <div style="font-size:130%">Color Palettes</div>
+                <select onchange="set_palette(this.value)" style="display:none">
+                        <option value="default" selected="">Default</option>
+                </select>
+                <div id="palette_colors" style="padding-left: 1em;">
+                                <div id="box_background_color_option" style="padding:2px;">
+                <div style="float:left;padding:4px;">Background Color</div>
+                <input type="text" maxlength="7" style="float:right;width:50px;font-size:10px;margin-left:2px" id="box_background_color" name="box_background_color" value="#{{c.boxBackgroundColor}}"onblur="bv_color_picker_keypress(this);" oninput="bv_color_picker_keypress(this);" onpaste="bv_color_picker_keypress(this);">
+                <div class="color_selector" onclick="bv_popup_color_grid('box_background_color')">
+                        <div id="box_background_color-preview" style="width:13px;height:13px;background-color:#{{c.boxBackgroundColor}}">&nbsp;</div>
+                </div>
+                <div class="settings_separator_light">&nbsp;</div>
+                <div id="popup_color_grid_box_background_color" class="popup_color_grid" style="display:none;right: -34px;margin-top: -3px;">
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#000000;cursor:pointer" onclick="bv_select_popup_color('#000000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#444444;cursor:pointer" onclick="bv_select_popup_color('#444444');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#666666;cursor:pointer" onclick="bv_select_popup_color('#666666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#999999;cursor:pointer" onclick="bv_select_popup_color('#999999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CCCCCC;cursor:pointer" onclick="bv_select_popup_color('#CCCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EEEEEE;cursor:pointer" onclick="bv_select_popup_color('#EEEEEE');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F3F3F3;cursor:pointer" onclick="bv_select_popup_color('#F3F3F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFFFF;cursor:pointer" onclick="bv_select_popup_color('#FFFFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF0000;cursor:pointer" onclick="bv_select_popup_color('#FF0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF9900;cursor:pointer" onclick="bv_select_popup_color('#FF9900');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFF00;cursor:pointer" onclick="bv_select_popup_color('#FFFF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FF00;cursor:pointer" onclick="bv_select_popup_color('#00FF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FFFF;cursor:pointer" onclick="bv_select_popup_color('#00FFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0000FF;cursor:pointer" onclick="bv_select_popup_color('#0000FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9900FF;cursor:pointer" onclick="bv_select_popup_color('#9900FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF00FF;cursor:pointer" onclick="bv_select_popup_color('#FF00FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFCCCC;cursor:pointer" onclick="bv_select_popup_color('#FFCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FCE5CD;cursor:pointer" onclick="bv_select_popup_color('#FCE5CD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFF2CC;cursor:pointer" onclick="bv_select_popup_color('#FFF2CC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9EAD3;cursor:pointer" onclick="bv_select_popup_color('#D9EAD3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D0E0E3;cursor:pointer" onclick="bv_select_popup_color('#D0E0E3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CFE2F3;cursor:pointer" onclick="bv_select_popup_color('#CFE2F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9D2E9;cursor:pointer" onclick="bv_select_popup_color('#D9D2E9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EAD1DC;cursor:pointer" onclick="bv_select_popup_color('#EAD1DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EA9999;cursor:pointer" onclick="bv_select_popup_color('#EA9999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F9CB9C;cursor:pointer" onclick="bv_select_popup_color('#F9CB9C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFE599;cursor:pointer" onclick="bv_select_popup_color('#FFE599');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B6D7A8;cursor:pointer" onclick="bv_select_popup_color('#B6D7A8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A2C4C9;cursor:pointer" onclick="bv_select_popup_color('#A2C4C9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9FC5E8;cursor:pointer" onclick="bv_select_popup_color('#9FC5E8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B4A7D6;cursor:pointer" onclick="bv_select_popup_color('#B4A7D6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D5A6BD;cursor:pointer" onclick="bv_select_popup_color('#D5A6BD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E06666;cursor:pointer" onclick="bv_select_popup_color('#E06666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F6B26B;cursor:pointer" onclick="bv_select_popup_color('#F6B26B');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFD966;cursor:pointer" onclick="bv_select_popup_color('#FFD966');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#93C47D;cursor:pointer" onclick="bv_select_popup_color('#93C47D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#76A5AF;cursor:pointer" onclick="bv_select_popup_color('#76A5AF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6FA8DC;cursor:pointer" onclick="bv_select_popup_color('#6FA8DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#8E7CC3;cursor:pointer" onclick="bv_select_popup_color('#8E7CC3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#C27BA0;cursor:pointer" onclick="bv_select_popup_color('#C27BA0');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CC0000;cursor:pointer" onclick="bv_select_popup_color('#CC0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E69138;cursor:pointer" onclick="bv_select_popup_color('#E69138');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F1C232;cursor:pointer" onclick="bv_select_popup_color('#F1C232');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6AA84F;cursor:pointer" onclick="bv_select_popup_color('#6AA84F');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#45818E;cursor:pointer" onclick="bv_select_popup_color('#45818E');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#3D85C6;cursor:pointer" onclick="bv_select_popup_color('#3D85C6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#674EA7;cursor:pointer" onclick="bv_select_popup_color('#674EA7');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A64D79;cursor:pointer" onclick="bv_select_popup_color('#A64D79');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#990000;cursor:pointer" onclick="bv_select_popup_color('#990000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B45F06;cursor:pointer" onclick="bv_select_popup_color('#B45F06');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#BF9000;cursor:pointer" onclick="bv_select_popup_color('#BF9000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#38761D;cursor:pointer" onclick="bv_select_popup_color('#38761D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#134F5C;cursor:pointer" onclick="bv_select_popup_color('#134F5C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0B5394;cursor:pointer" onclick="bv_select_popup_color('#0B5394');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#351C75;cursor:pointer" onclick="bv_select_popup_color('#351C75');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#741B47;cursor:pointer" onclick="bv_select_popup_color('#741B47');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#660000;cursor:pointer" onclick="bv_select_popup_color('#660000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#783F04;cursor:pointer" onclick="bv_select_popup_color('#783F04');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#7F6000;cursor:pointer" onclick="bv_select_popup_color('#7F6000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#274E13;cursor:pointer" onclick="bv_select_popup_color('#274E13');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0C343D;cursor:pointer" onclick="bv_select_popup_color('#0C343D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#073763;cursor:pointer" onclick="bv_select_popup_color('#073763');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#20124D;cursor:pointer" onclick="bv_select_popup_color('#20124D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#4C1130;cursor:pointer" onclick="bv_select_popup_color('#4C1130');">&nbsp;</div>
+                <div class="cb">&nbsp;</div>
+        </div>
+        </div>
+
+                                <div id="title_text_color_option" style="padding:2px;">
+                <div style="float:left;padding:4px;">Title text color</div>
+                <input type="text" maxlength="7" style="float:right;width:50px;font-size:10px;margin-left:2px" id="title_text_color" name="title_text_color" value="#{{c.titleTextColor}}"onblur="bv_color_picker_keypress(this);" oninput="bv_color_picker_keypress(this);" onpaste="bv_color_picker_keypress(this);">
+                <div class="color_selector" onclick="bv_popup_color_grid('title_text_color')">
+                        <div id="title_text_color-preview" style="width:13px;height:13px;background-color:#{{c.titleTextColor}}">&nbsp;</div>
+                </div>
+                <div class="settings_separator_light">&nbsp;</div>
+                <div id="popup_color_grid_title_text_color" class="popup_color_grid" style="display:none;right: -34px;margin-top: -3px;">
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#000000;cursor:pointer" onclick="bv_select_popup_color('#000000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#444444;cursor:pointer" onclick="bv_select_popup_color('#444444');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#666666;cursor:pointer" onclick="bv_select_popup_color('#666666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#999999;cursor:pointer" onclick="bv_select_popup_color('#999999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CCCCCC;cursor:pointer" onclick="bv_select_popup_color('#CCCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EEEEEE;cursor:pointer" onclick="bv_select_popup_color('#EEEEEE');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F3F3F3;cursor:pointer" onclick="bv_select_popup_color('#F3F3F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFFFF;cursor:pointer" onclick="bv_select_popup_color('#FFFFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF0000;cursor:pointer" onclick="bv_select_popup_color('#FF0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF9900;cursor:pointer" onclick="bv_select_popup_color('#FF9900');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFF00;cursor:pointer" onclick="bv_select_popup_color('#FFFF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FF00;cursor:pointer" onclick="bv_select_popup_color('#00FF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FFFF;cursor:pointer" onclick="bv_select_popup_color('#00FFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0000FF;cursor:pointer" onclick="bv_select_popup_color('#0000FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9900FF;cursor:pointer" onclick="bv_select_popup_color('#9900FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF00FF;cursor:pointer" onclick="bv_select_popup_color('#FF00FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFCCCC;cursor:pointer" onclick="bv_select_popup_color('#FFCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FCE5CD;cursor:pointer" onclick="bv_select_popup_color('#FCE5CD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFF2CC;cursor:pointer" onclick="bv_select_popup_color('#FFF2CC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9EAD3;cursor:pointer" onclick="bv_select_popup_color('#D9EAD3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D0E0E3;cursor:pointer" onclick="bv_select_popup_color('#D0E0E3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CFE2F3;cursor:pointer" onclick="bv_select_popup_color('#CFE2F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9D2E9;cursor:pointer" onclick="bv_select_popup_color('#D9D2E9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EAD1DC;cursor:pointer" onclick="bv_select_popup_color('#EAD1DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EA9999;cursor:pointer" onclick="bv_select_popup_color('#EA9999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F9CB9C;cursor:pointer" onclick="bv_select_popup_color('#F9CB9C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFE599;cursor:pointer" onclick="bv_select_popup_color('#FFE599');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B6D7A8;cursor:pointer" onclick="bv_select_popup_color('#B6D7A8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A2C4C9;cursor:pointer" onclick="bv_select_popup_color('#A2C4C9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9FC5E8;cursor:pointer" onclick="bv_select_popup_color('#9FC5E8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B4A7D6;cursor:pointer" onclick="bv_select_popup_color('#B4A7D6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D5A6BD;cursor:pointer" onclick="bv_select_popup_color('#D5A6BD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E06666;cursor:pointer" onclick="bv_select_popup_color('#E06666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F6B26B;cursor:pointer" onclick="bv_select_popup_color('#F6B26B');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFD966;cursor:pointer" onclick="bv_select_popup_color('#FFD966');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#93C47D;cursor:pointer" onclick="bv_select_popup_color('#93C47D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#76A5AF;cursor:pointer" onclick="bv_select_popup_color('#76A5AF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6FA8DC;cursor:pointer" onclick="bv_select_popup_color('#6FA8DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#8E7CC3;cursor:pointer" onclick="bv_select_popup_color('#8E7CC3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#C27BA0;cursor:pointer" onclick="bv_select_popup_color('#C27BA0');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CC0000;cursor:pointer" onclick="bv_select_popup_color('#CC0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E69138;cursor:pointer" onclick="bv_select_popup_color('#E69138');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F1C232;cursor:pointer" onclick="bv_select_popup_color('#F1C232');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6AA84F;cursor:pointer" onclick="bv_select_popup_color('#6AA84F');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#45818E;cursor:pointer" onclick="bv_select_popup_color('#45818E');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#3D85C6;cursor:pointer" onclick="bv_select_popup_color('#3D85C6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#674EA7;cursor:pointer" onclick="bv_select_popup_color('#674EA7');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A64D79;cursor:pointer" onclick="bv_select_popup_color('#A64D79');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#990000;cursor:pointer" onclick="bv_select_popup_color('#990000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B45F06;cursor:pointer" onclick="bv_select_popup_color('#B45F06');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#BF9000;cursor:pointer" onclick="bv_select_popup_color('#BF9000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#38761D;cursor:pointer" onclick="bv_select_popup_color('#38761D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#134F5C;cursor:pointer" onclick="bv_select_popup_color('#134F5C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0B5394;cursor:pointer" onclick="bv_select_popup_color('#0B5394');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#351C75;cursor:pointer" onclick="bv_select_popup_color('#351C75');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#741B47;cursor:pointer" onclick="bv_select_popup_color('#741B47');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#660000;cursor:pointer" onclick="bv_select_popup_color('#660000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#783F04;cursor:pointer" onclick="bv_select_popup_color('#783F04');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#7F6000;cursor:pointer" onclick="bv_select_popup_color('#7F6000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#274E13;cursor:pointer" onclick="bv_select_popup_color('#274E13');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0C343D;cursor:pointer" onclick="bv_select_popup_color('#0C343D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#073763;cursor:pointer" onclick="bv_select_popup_color('#073763');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#20124D;cursor:pointer" onclick="bv_select_popup_color('#20124D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#4C1130;cursor:pointer" onclick="bv_select_popup_color('#4C1130');">&nbsp;</div>
+                <div class="cb">&nbsp;</div>
+        </div>
+        </div>
+
+                                <div id="link_color_option" style="padding:2px;">
+                <div style="float:left;padding:4px;">Link Color</div>
+                <input type="text" maxlength="7" style="float:right;width:50px;font-size:10px;margin-left:2px" id="link_color" name="link_color" value="#{{c.linkColor}}"onblur="bv_color_picker_keypress(this);" oninput="bv_color_picker_keypress(this);" onpaste="bv_color_picker_keypress(this);">
+                <div class="color_selector" onclick="bv_popup_color_grid('link_color')">
+                        <div id="link_color-preview" style="width:13px;height:13px;background-color:#{{c.linkColor}}">&nbsp;</div>
+                </div>
+                <div class="settings_separator_light">&nbsp;</div>
+                <div id="popup_color_grid_link_color" class="popup_color_grid" style="display:none;right: -34px;margin-top: -3px;">
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#000000;cursor:pointer" onclick="bv_select_popup_color('#000000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#444444;cursor:pointer" onclick="bv_select_popup_color('#444444');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#666666;cursor:pointer" onclick="bv_select_popup_color('#666666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#999999;cursor:pointer" onclick="bv_select_popup_color('#999999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CCCCCC;cursor:pointer" onclick="bv_select_popup_color('#CCCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EEEEEE;cursor:pointer" onclick="bv_select_popup_color('#EEEEEE');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F3F3F3;cursor:pointer" onclick="bv_select_popup_color('#F3F3F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFFFF;cursor:pointer" onclick="bv_select_popup_color('#FFFFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF0000;cursor:pointer" onclick="bv_select_popup_color('#FF0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF9900;cursor:pointer" onclick="bv_select_popup_color('#FF9900');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFF00;cursor:pointer" onclick="bv_select_popup_color('#FFFF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FF00;cursor:pointer" onclick="bv_select_popup_color('#00FF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FFFF;cursor:pointer" onclick="bv_select_popup_color('#00FFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0000FF;cursor:pointer" onclick="bv_select_popup_color('#0000FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9900FF;cursor:pointer" onclick="bv_select_popup_color('#9900FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF00FF;cursor:pointer" onclick="bv_select_popup_color('#FF00FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFCCCC;cursor:pointer" onclick="bv_select_popup_color('#FFCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FCE5CD;cursor:pointer" onclick="bv_select_popup_color('#FCE5CD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFF2CC;cursor:pointer" onclick="bv_select_popup_color('#FFF2CC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9EAD3;cursor:pointer" onclick="bv_select_popup_color('#D9EAD3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D0E0E3;cursor:pointer" onclick="bv_select_popup_color('#D0E0E3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CFE2F3;cursor:pointer" onclick="bv_select_popup_color('#CFE2F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9D2E9;cursor:pointer" onclick="bv_select_popup_color('#D9D2E9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EAD1DC;cursor:pointer" onclick="bv_select_popup_color('#EAD1DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EA9999;cursor:pointer" onclick="bv_select_popup_color('#EA9999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F9CB9C;cursor:pointer" onclick="bv_select_popup_color('#F9CB9C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFE599;cursor:pointer" onclick="bv_select_popup_color('#FFE599');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B6D7A8;cursor:pointer" onclick="bv_select_popup_color('#B6D7A8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A2C4C9;cursor:pointer" onclick="bv_select_popup_color('#A2C4C9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9FC5E8;cursor:pointer" onclick="bv_select_popup_color('#9FC5E8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B4A7D6;cursor:pointer" onclick="bv_select_popup_color('#B4A7D6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D5A6BD;cursor:pointer" onclick="bv_select_popup_color('#D5A6BD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E06666;cursor:pointer" onclick="bv_select_popup_color('#E06666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F6B26B;cursor:pointer" onclick="bv_select_popup_color('#F6B26B');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFD966;cursor:pointer" onclick="bv_select_popup_color('#FFD966');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#93C47D;cursor:pointer" onclick="bv_select_popup_color('#93C47D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#76A5AF;cursor:pointer" onclick="bv_select_popup_color('#76A5AF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6FA8DC;cursor:pointer" onclick="bv_select_popup_color('#6FA8DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#8E7CC3;cursor:pointer" onclick="bv_select_popup_color('#8E7CC3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#C27BA0;cursor:pointer" onclick="bv_select_popup_color('#C27BA0');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CC0000;cursor:pointer" onclick="bv_select_popup_color('#CC0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E69138;cursor:pointer" onclick="bv_select_popup_color('#E69138');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F1C232;cursor:pointer" onclick="bv_select_popup_color('#F1C232');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6AA84F;cursor:pointer" onclick="bv_select_popup_color('#6AA84F');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#45818E;cursor:pointer" onclick="bv_select_popup_color('#45818E');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#3D85C6;cursor:pointer" onclick="bv_select_popup_color('#3D85C6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#674EA7;cursor:pointer" onclick="bv_select_popup_color('#674EA7');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A64D79;cursor:pointer" onclick="bv_select_popup_color('#A64D79');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#990000;cursor:pointer" onclick="bv_select_popup_color('#990000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B45F06;cursor:pointer" onclick="bv_select_popup_color('#B45F06');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#BF9000;cursor:pointer" onclick="bv_select_popup_color('#BF9000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#38761D;cursor:pointer" onclick="bv_select_popup_color('#38761D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#134F5C;cursor:pointer" onclick="bv_select_popup_color('#134F5C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0B5394;cursor:pointer" onclick="bv_select_popup_color('#0B5394');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#351C75;cursor:pointer" onclick="bv_select_popup_color('#351C75');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#741B47;cursor:pointer" onclick="bv_select_popup_color('#741B47');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#660000;cursor:pointer" onclick="bv_select_popup_color('#660000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#783F04;cursor:pointer" onclick="bv_select_popup_color('#783F04');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#7F6000;cursor:pointer" onclick="bv_select_popup_color('#7F6000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#274E13;cursor:pointer" onclick="bv_select_popup_color('#274E13');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0C343D;cursor:pointer" onclick="bv_select_popup_color('#0C343D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#073763;cursor:pointer" onclick="bv_select_popup_color('#073763');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#20124D;cursor:pointer" onclick="bv_select_popup_color('#20124D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#4C1130;cursor:pointer" onclick="bv_select_popup_color('#4C1130');">&nbsp;</div>
+                <div class="cb">&nbsp;</div>
+        </div>
+        </div>
+
+                                <div id="body_text_color_option" style="padding:2px;">
+                <div style="float:left;padding:4px;">Body text color</div>
+                <input type="text" maxlength="7" style="float:right;width:50px;font-size:10px;margin-left:2px" id="body_text_color" name="body_text_color" value="#{{c.bodyTextColor}}"onblur="bv_color_picker_keypress(this);" oninput="bv_color_picker_keypress(this);" onpaste="bv_color_picker_keypress(this);">
+                <div class="color_selector" onclick="bv_popup_color_grid('body_text_color')">
+                        <div id="body_text_color-preview" style="width:13px;height:13px;background-color:#{{c.bodyTextColor}}">&nbsp;</div>
+                </div>
+                <div class="settings_separator_light">&nbsp;</div>
+                <div id="popup_color_grid_body_text_color" class="popup_color_grid" style="display:none;right: -34px;margin-top: -3px;">
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#000000;cursor:pointer" onclick="bv_select_popup_color('#000000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#444444;cursor:pointer" onclick="bv_select_popup_color('#444444');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#666666;cursor:pointer" onclick="bv_select_popup_color('#666666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#999999;cursor:pointer" onclick="bv_select_popup_color('#999999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CCCCCC;cursor:pointer" onclick="bv_select_popup_color('#CCCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EEEEEE;cursor:pointer" onclick="bv_select_popup_color('#EEEEEE');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F3F3F3;cursor:pointer" onclick="bv_select_popup_color('#F3F3F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFFFF;cursor:pointer" onclick="bv_select_popup_color('#FFFFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF0000;cursor:pointer" onclick="bv_select_popup_color('#FF0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF9900;cursor:pointer" onclick="bv_select_popup_color('#FF9900');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFFF00;cursor:pointer" onclick="bv_select_popup_color('#FFFF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FF00;cursor:pointer" onclick="bv_select_popup_color('#00FF00');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#00FFFF;cursor:pointer" onclick="bv_select_popup_color('#00FFFF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0000FF;cursor:pointer" onclick="bv_select_popup_color('#0000FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9900FF;cursor:pointer" onclick="bv_select_popup_color('#9900FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FF00FF;cursor:pointer" onclick="bv_select_popup_color('#FF00FF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFCCCC;cursor:pointer" onclick="bv_select_popup_color('#FFCCCC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FCE5CD;cursor:pointer" onclick="bv_select_popup_color('#FCE5CD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFF2CC;cursor:pointer" onclick="bv_select_popup_color('#FFF2CC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9EAD3;cursor:pointer" onclick="bv_select_popup_color('#D9EAD3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D0E0E3;cursor:pointer" onclick="bv_select_popup_color('#D0E0E3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CFE2F3;cursor:pointer" onclick="bv_select_popup_color('#CFE2F3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D9D2E9;cursor:pointer" onclick="bv_select_popup_color('#D9D2E9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EAD1DC;cursor:pointer" onclick="bv_select_popup_color('#EAD1DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#EA9999;cursor:pointer" onclick="bv_select_popup_color('#EA9999');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F9CB9C;cursor:pointer" onclick="bv_select_popup_color('#F9CB9C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFE599;cursor:pointer" onclick="bv_select_popup_color('#FFE599');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B6D7A8;cursor:pointer" onclick="bv_select_popup_color('#B6D7A8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A2C4C9;cursor:pointer" onclick="bv_select_popup_color('#A2C4C9');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#9FC5E8;cursor:pointer" onclick="bv_select_popup_color('#9FC5E8');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B4A7D6;cursor:pointer" onclick="bv_select_popup_color('#B4A7D6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#D5A6BD;cursor:pointer" onclick="bv_select_popup_color('#D5A6BD');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E06666;cursor:pointer" onclick="bv_select_popup_color('#E06666');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F6B26B;cursor:pointer" onclick="bv_select_popup_color('#F6B26B');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#FFD966;cursor:pointer" onclick="bv_select_popup_color('#FFD966');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#93C47D;cursor:pointer" onclick="bv_select_popup_color('#93C47D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#76A5AF;cursor:pointer" onclick="bv_select_popup_color('#76A5AF');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6FA8DC;cursor:pointer" onclick="bv_select_popup_color('#6FA8DC');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#8E7CC3;cursor:pointer" onclick="bv_select_popup_color('#8E7CC3');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#C27BA0;cursor:pointer" onclick="bv_select_popup_color('#C27BA0');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#CC0000;cursor:pointer" onclick="bv_select_popup_color('#CC0000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#E69138;cursor:pointer" onclick="bv_select_popup_color('#E69138');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#F1C232;cursor:pointer" onclick="bv_select_popup_color('#F1C232');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#6AA84F;cursor:pointer" onclick="bv_select_popup_color('#6AA84F');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#45818E;cursor:pointer" onclick="bv_select_popup_color('#45818E');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#3D85C6;cursor:pointer" onclick="bv_select_popup_color('#3D85C6');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#674EA7;cursor:pointer" onclick="bv_select_popup_color('#674EA7');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#A64D79;cursor:pointer" onclick="bv_select_popup_color('#A64D79');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#990000;cursor:pointer" onclick="bv_select_popup_color('#990000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#B45F06;cursor:pointer" onclick="bv_select_popup_color('#B45F06');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#BF9000;cursor:pointer" onclick="bv_select_popup_color('#BF9000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#38761D;cursor:pointer" onclick="bv_select_popup_color('#38761D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#134F5C;cursor:pointer" onclick="bv_select_popup_color('#134F5C');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0B5394;cursor:pointer" onclick="bv_select_popup_color('#0B5394');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#351C75;cursor:pointer" onclick="bv_select_popup_color('#351C75');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#741B47;cursor:pointer" onclick="bv_select_popup_color('#741B47');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#660000;cursor:pointer" onclick="bv_select_popup_color('#660000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#783F04;cursor:pointer" onclick="bv_select_popup_color('#783F04');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#7F6000;cursor:pointer" onclick="bv_select_popup_color('#7F6000');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#274E13;cursor:pointer" onclick="bv_select_popup_color('#274E13');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#0C343D;cursor:pointer" onclick="bv_select_popup_color('#0C343D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#073763;cursor:pointer" onclick="bv_select_popup_color('#073763');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#20124D;cursor:pointer" onclick="bv_select_popup_color('#20124D');">&nbsp;</div>
+                        <div style="float:left;margin:2px;width:12px;height:12px;background-color:#4C1130;cursor:pointer" onclick="bv_select_popup_color('#4C1130');">&nbsp;</div>
+                <div class="cb">&nbsp;</div>
+        </div>
+        </div>
+
+                                <div id="box_opacity_option" style="padding:2px;">
+                <div style="float:left;padding:4px;">Transparency</div>
+                <select name="box_opacity" id="box_opacity" style="float:right" onchange="edit_box_opacity();">
+                        {% if bv.c_theme == "Custom" %}
+                    {% for cu in custom_theme %}
+                        <option value="100" {% if (cu.box_opacity * 100)|round == 100 %} selected {% endif %}>None</option>
+                        <option value="90" {% if (cu.box_opacity * 100)|round == 90 %} selected {% endif %}>10%</option>
+                        <option value="80" {% if (cu.box_opacity * 100)|round == 80 %} selected {% endif %}>20%</option>
+                        <option value="70" {% if (cu.box_opacity * 100)|round == 70 %} selected {% endif %}>30%</option>
+                        <option value="60" {% if (cu.box_opacity * 100)|round == 60 %} selected {% endif %}>40%</option>
+                        <option value="50" {% if (cu.box_opacity * 100)|round == 50 %} selected {% endif %}>50%</option>
+                        <option value="40" {% if (cu.box_opacity * 100)|round == 40 %} selected {% endif %}>60%</option>
+                        <option value="30" {% if (cu.box_opacity * 100)|round == 30 %} selected {% endif %}>70%</option>
+                        <option value="20" {% if (cu.box_opacity * 100)|round == 20 %} selected {% endif %}>80%</option>
+                        <option value="10" {% if (cu.box_opacity * 100)|round == 10 %} selected {% endif %}>90%</option>
+                        <option value="0" {% if (cu.box_opacity * 100)|round == 0 %} selected {% endif %}>100%</option>
+                    {% endfor %}
+                {% else %}
+                    <option value="100">None</option>
+                    <option value="90">10%</option>
+                    <option value="80">20%</option>
+                    <option value="70">30%</option>
+                    <option value="60">40%</option>
+                    <option value="50">50%</option>
+                    <option value="40">60%</option>
+                    <option value="30">70%</option>
+                    <option value="20">80%</option>
+                    <option value="10">90%</option>
+                    <option value="0">100%</option>
+                {% endif %}
+                </select>
+                <div class="settings_separator_light">&nbsp;</div>
+        </div>
+
+                </div>
+        </td>
+        </tr></tbody></table></div>
+                </div>
+                

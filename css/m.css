@@ -3498,3 +3498,47 @@ select {
 #vl-address-save { display: none; }
 #vl-address-save.show { display: inline-block; }
 .vl-hidden { display: none; }
+
+/* Quicklist button of the video thumbnails (made by vl.js): always visible, a + that turns into a check while the video is queued */
+.ql_btn {
+    position: absolute;
+    left: 6px;
+    bottom: 10px;
+    width: 17px;
+    height: 17px;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, .85);
+    background: linear-gradient(#fff, #fff) center / 9px 2px no-repeat, linear-gradient(#fff, #fff) center / 2px 9px no-repeat, #6b6b6b;
+    z-index: 3;
+    text-decoration: none !important
+}
+
+.ql_add:hover {
+    background-color: #4a9a2a
+}
+
+.ql_remove {
+    background: #4a9a2a
+}
+
+.ql_remove::before {
+    content: "\2713";
+    display: block;
+    color: #fff;
+    font: bold 12px/15px Arial, sans-serif;
+    text-align: center
+}
+
+.ql_btn:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: -2px;
+    bottom: 23px;
+    padding: 7px 9px;
+    border-radius: 2px;
+    background: #222;
+    color: #fff;
+    font: 12px/1 Arial, sans-serif;
+    white-space: nowrap;
+    pointer-events: none
+}

@@ -213,6 +213,7 @@
             $args["config"]["logo"] = $LOGO_VALUE;
             $args["q"] = (isset($_GET["q"]) && $_GET["q"] != "") ? $_GET["q"] : ((isset($_GET["search_query"]) && is_string($_GET["search_query"]) && $_GET["search_query"] != "") ? $_GET["search_query"] : null);
             $args["session"] = $this->api->session();
+            if(!$return) { $args["quicklist_count"] = 0; $args["quicklist_map"] = []; try { $queued = (new \VidLii\API\Library($_SERVER["DOCUMENT_ROOT"]))->quicklistVideos(); $args["quicklist_count"] = count($queued); foreach($queued as $queuedUrl) $args["quicklist_map"]["ql_".$queuedUrl] = true; } catch(\Throwable $e) {} }
             $args["cookie"] = $_COOKIE;
 
             // Modify some "keywords" defined by us

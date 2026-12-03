@@ -1,0 +1,52 @@
+{# One list of the Playnav video box. name: uploads | favorites | all, videos: rows, sorters/search: show the toolbar #}
+<div id="playnav-play-{{name}}-scrollbox" class="scrollbox-wrapper inner-box-colors">
+    <input type="hidden" id="playnav-playlist-{{name}}-count" value="{{videos|length}}">
+    <div class="scrollbox-content{%if name != "all"%} playnav-playlist-non-all{%endif%}">
+        {%if toolbar%}
+        <div class="scrollbox-header">
+            <div class="playnav-playlist-header">
+                <div class="spacer">&nbsp;</div>
+                <div class="search-box">
+                    <input type="text" id="upload_search_query-play" class="box-outline-color" value="{{query}}" style="width:120px;border-width:1px;border-style:solid;padding: 1px" onkeypress="if (event.keyCode == 13) { playnav.searchChannel(this.id); }">
+                    &nbsp;
+                    <a class="yt-button" href="javascript:;" onclick="playnav.searchChannel('upload_search_query-play');return false;"><span>Search</span></a>
+                </div>
+                <div style="display:none" id="uploads-sort">{{sort}}</div>
+                <div class="sorters">
+                    <a href="javascript:;" onmousedown="playnav.sort('date')">Date Added</a> |
+                    <a href="javascript:;" onmousedown="playnav.sort('popularity')">Most Viewed</a> |
+                    <a href="javascript:;" onmousedown="playnav.sort('rating')">Top Rated</a>
+                </div>
+                <div class="spacer">&nbsp;</div>
+            </div>
+            <div class="scrollbox-separator"><div class="outer-box-bg-as-border"></div></div>
+        </div>
+        {%endif%}
+        <div class="scrollbox-body" style="height: 516px; zoom: 1;">
+            <div class="outer-scrollbox" onscroll="playnav.updateScrollbox('playnav-play-{{name}}-scrollbox');">
+                <div id="playnav-play-{{name}}-items" class="inner-scrollbox">
+                    <div class="pinned"><div class="highlightbox transparent-link-as-bg-color" style="display: none;"></div></div>
+                    <div id="playnav-play-{{name}}-page-0" class="scrollbox-page loaded{%if videos|length > 12%} videos-rows-12{%endif%}" style="visibility: visible;">
+                        {%for i, video in videos%}
+                        <div id="playnav-video-play-{{name}}-{{i}}-{{video.url}}" class="playnav-item playnav-video">
+                            <div style="display:none" class="encryptedVideoId">{{video.url}}</div>
+                            <div id="playnav-video-play-{{name}}-{{i}}-{{video.url}}-selector" class="selector"></div>
+                            <div class="content">
+                                <div class="playnav-video-thumb link-as-border-color">
+                                    <a class="video-thumb-90 no-quicklist" href="/watch?v={{video.url}}" onclick="playnav.playVideo('{{name}}','{{i}}','{{video.url}}');return false;"><img title="{{video.title}}" src="/vi/{{video.url}}/default.jpg" class="vimg90 yt-uix-hovercard-target" alt="{{video.title}}"></a>
+                                </div>
+                                <div class="playnav-video-info">
+                                    <a href="/watch?v={{video.url}}" class="playnav-item-title ellipsis" onclick="playnav.playVideo('{{name}}','{{i}}','{{video.url}}');return false;" id="playnav-video-title-play-{{name}}-{{i}}-{{video.url}}"><span>{{video.title}}</span></a>
+                                    <div class="metadata">{%if name == "favorites"%}<a href="/user/{{video.uploaded_by}}">{{video.uploaded_by}}</a> - {%endif%}{{video.views|number_format}} views{%if name != "favorites"%} - {{ago(video.uploaded_on)}}{%endif%}</div>
+                                    <div style="display:none" id="playnav-video-play-{{name}}-{{i}}">{{video.url}}</div>
+                                </div>
+                            </div>
+                        </div>
+                        {%endfor%}
+                        {%if videos|length == 0%}<div style="padding:12px;font-size:13px">No videos found.</div>{%endif%}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

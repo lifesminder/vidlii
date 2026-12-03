@@ -1,0 +1,5 @@
+<div id="playnav-panel-share" style="margin: -2px 0; float: left; font-size: 13px">
+    <h2>Share this video</h2>
+    <p>Link<br><input type="text" readonly onclick="this.select()" style="width:360px" value="{{_server.REQUEST_SCHEME ?? 'http'}}://{{_server.HTTP_HOST}}/watch?v={{video.url}}"></p>
+    <p>Embed<br><input type="text" readonly onclick="this.select()" style="width:360px" value="{{ '<iframe allowfullscreen src="/embed?v=' ~ video.url ~ '" width="640" height="360" frameborder="0"></iframe>' }}"></p>
+</div>

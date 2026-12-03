@@ -66,14 +66,30 @@
             return ["nouveau/account/my_subscriptions.html", $args + ["videos" => $rows["data"] ?? [], "channels" => $channels, "selected" => $selected]];
         }
 
-        /** Quicklist: videos queued with "add to quicklist"; POST removes one (remove) or all of them (clear) */
-        public function quicklist(array $post = []): array {
-            $id = (int)$this->user["id"];
-            if (isset($post["clear"])) $this->api->db("DELETE FROM quicklist WHERE user = :id", false, ["id" => $id]);
-            elseif (!empty($post["remove"])) $this->api->db("DELETE FROM quicklist WHERE user = :id AND video = :v", false, ["id" => $id, "v" => (string)$post["remove"]]);
+        private function lists(): \VidLii\API\Library {
+            return new \VidLii\API\Library($_SERVER["DOCUMENT_ROOT"]);
+        }
 
-            $rows = $this->api->db("SELECT ".self::VIDEO." FROM quicklist q INNER JOIN videos v ON v.url = q.video WHERE q.user = :id AND v.status = 2 ORDER BY q.sequence ASC", true, ["id" => $id]);
-            return ["nouveau/account/my_quicklist.html", $this->frame("quicklist", "Quicklist", count($rows["data"] ?? [])) + ["videos" => $rows["data"] ?? []]];
+        /** Quicklist, for members and guests alike. POST: remove (video), clear, move ("up:VIDEO", "down:VIDEO", "top:VIDEO") */
+        public function quicklist(array $post = []): array {
+            $lists = $this->lists(); $answer = null;
+            if (isset($post["clear"])) $answer = $lists->clearQuicklist();
+            elseif (!empty($post["remove"])) $answer = $lists->removeFromQuicklist((string)$post["remove"]);
+            elseif (!empty($post["move"]) && strpos((string)$post["move"], ":") !== false) { [$to, $video] = explode(":", (string)$post["move"], 2); $answer = $lists->moveInQuicklist($video, $to); }
+
+            $videos = $lists->queue(self::VIDEO);
+            $args = $this->frame("quicklist", "Quicklist", count($videos)) + ["videos" => $videos];
+            if ($answer && ($answer["status"] ?? 1) < 0) $args["message"] = $answer["message"];
+            return ["nouveau/account/my_quicklist.html", $args];
+        }
+
+        /** Watch history, for members and guests alike. POST: remove (video) or clear */
+        public function history(array $get = [], array $post = []): array {
+            $lists = $this->lists();
+            if (isset($post["clear"])) $lists->clearHistory();
+            elseif (!empty($post["remove"])) $lists->removeFromHistory((string)$post["remove"]);
+            $args = $this->frame("history", "Watch History", $lists->watchedCount(), 20, $get);
+            return ["nouveau/account/my_history.html", $args + ["videos" => $lists->watched(self::VIDEO, 20, ($args["pager"]["current"] - 1) * 20)]];
         }
 
         /** Playlists: the list, or one playlist when ?pl= is set; POST creates, renames and fills them */

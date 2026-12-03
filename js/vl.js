@@ -2,12 +2,14 @@
  *
  *   data-vl-action="contest.vote"  click -> call a named action (see ACTIONS below; the API addresses live in this file, never in the markup); the JSON answer is {status,message}
  *   data-vl-arg-v="abc"          argument sent with the action (data-vl-arg-NAME -> ?NAME=value); the link's own href stays as the fallback without scripts
- *   data-vl-confirm="Sure?"      ask before calling
- *   data-vl-done="reload"        what to do on success: reload | remove:<selector> (closest match) | hide:<selector> | set:<key>=<value>
+ *   data-vl-confirm="Sure?"      ask before calling (data-vl-confirm-unless="key": not while that scope value is truthy)
+ *   data-vl-done="reload"        what to do on success: reload | none | remove:<selector> (closest match) | hide:<selector> | set:<key>=<value>
+ *   data-vl-note="#box"          shows the answer's message in that element (a green or red box that fades away) instead of an alert; an answer's "data" object is written into the scope
  *   data-vl-text="key"           element text follows the scope value
  *   data-vl-show="key"           element is visible while the scope value is truthy ("!key" negates)
  *   data-vl-class="name:key"     class "name" is present while the scope value is truthy
  *   data-vl-init='{"key":1}'     initial scope values
+ *   (video thumbnails - a ".th" with a link to /watch?v=ID - get the quicklist button on their own, no markup needed)
  *
  *
  *   <form data-vl-form="channel.comment" data-vl-into="#list, #list2" data-vl-template="#entry" data-vl-remove="#empty" data-vl-count="#total" data-vl-max="10">
@@ -30,7 +32,13 @@
     const ACTIONS = {
         "contest.vote": "/api/contest/vote",
         "playlist.remove": "/api/playlist/remove",
-        "user.subscribe": "/api/user/subscribe"
+        "user.subscribe": "/api/user/subscribe",
+        "user.friend": "/api/user/friend",
+        "user.block": "/api/user/block",
+        "quicklist.add": "/api/library/quicklist_add",
+        "quicklist.remove": "/api/library/quicklist_remove",
+        "quicklist.move": "/api/library/quicklist_move",
+        "history.remove": "/api/library/history_remove"
     };
     const INBOX = "/api/user/inbox";
     const FORMS = {
@@ -76,8 +84,32 @@
         set: function (t, k, v) { t[k] = v; draw(); return true; }
     });
 
+    /* The quicklist button of the video thumbnails: every ".th" with a link to /watch?v=ID gets a + (a check while the video is queued); the scope key ql_ID tells which */
+    function thumbs(root) {
+        root.querySelectorAll(".th").forEach(function (th) {
+            if (th.__ql) return;
+            th.__ql = true;
+            if (th.closest(".mv_sct")) return; // the lists of the library have buttons of their own
+            const link = th.querySelector('a[href*="watch?v="]');
+            const m = link && /[?&]v=([\w-]{11})(?:&|$)/.exec(link.getAttribute("href"));
+            if (!m) return;
+            ["add", "remove"].forEach(function (kind) {
+                const b = document.createElement("a");
+                b.href = "/my_quicklist";
+                b.className = "ql_btn ql_" + kind;
+                b.setAttribute("data-tip", kind === "add" ? "Add Video to QuickList" : "Remove from QuickList");
+                b.setAttribute("data-vl-action", "quicklist." + kind);
+                b.setAttribute(ARG + "video", m[1]);
+                b.setAttribute("data-vl-done", "none");
+                b.setAttribute("data-vl-show", (kind === "add" ? "!" : "") + "ql_" + m[1]);
+                th.appendChild(b);
+            });
+        });
+    }
+
     function scan(root) {
         root = root || document;
+        thumbs(root);
         bindings = bindings.filter(function (b) { return document.contains(b.el); });
         root.querySelectorAll("[data-vl-init]").forEach(function (el) {
             try { Object.assign(data, JSON.parse(el.getAttribute("data-vl-init"))); } catch (e) {}
@@ -96,7 +128,18 @@
         draw();
     }
 
+    /* data-vl-note="#box": the answer's message is shown there as the channel pages do (green or red box that fades away) instead of an alert */
+    function notice(el, text, ok) {
+        const box = el.getAttribute("data-vl-note") ? document.querySelector(el.getAttribute("data-vl-note")) : null;
+        if (!box) { if (!ok) alert(text || "Something went wrong"); return; }
+        box.textContent = text || "";
+        box.style.cssText = "display:block;padding:1em;margin:1em;text-align:center;color:#333;background-color:" + (ok ? "#d0ffd8" : "#F99");
+        clearTimeout(box.__t);
+        box.__t = setTimeout(function () { box.style.display = "none"; }, 4000);
+    }
+
     function done(el, how) {
+        if (how === "none") return;
         if (!how || how === "reload") { location.reload(); return; }
         const i = how.indexOf(":"), kind = how.slice(0, i), arg = how.slice(i + 1);
         if (kind === "remove") { const t = el.closest(arg); if (t) t.remove(); }
@@ -125,10 +168,13 @@
         fetch(url, {credentials: "same-origin", headers: {"X-Requested-With": "vl"}})
             .then(function (r) { return r.json(); })
             .then(function (d) {
-                if (d && d.status == 1) done(el, el.getAttribute("data-vl-done"));
-                else alert((d && d.message) || "Something went wrong");
+                if (d && d.status == 1) {
+                    if (d.data) Object.keys(d.data).forEach(function (k) { scope[k] = d.data[k]; });
+                    notice(el, d.message, true);
+                    done(el, el.getAttribute("data-vl-done"));
+                } else notice(el, (d && d.message) || "Something went wrong", false);
             })
-            .catch(function () { alert("Something went wrong"); })
+            .catch(function () { notice(el, "Something went wrong", false); })
             .then(function () { el.__busy = false; el.classList.remove("vl-busy"); });
     }
 
@@ -136,8 +182,8 @@
         const el = e.target.closest ? e.target.closest("[data-vl-action]") : null;
         if (!el) return;
         e.preventDefault();
-        const q = el.getAttribute("data-vl-confirm");
-        if (q && !confirm(q)) return;
+        const q = el.getAttribute("data-vl-confirm"), unless = el.getAttribute("data-vl-confirm-unless");
+        if (q && !(unless && lookup(unless)) && !confirm(q)) return;
         post(el);
     });
 

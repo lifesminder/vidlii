@@ -1,0 +1,254 @@
+{# Boxes of the main page of a channel 2, as BitView draws them: column(side, a) draws the visible modules of a column (0 left, 1 right) #}
+{%macro column(side, a)%}
+{%for code in (side == 0 ? a.visible.left : a.visible.right)%}{{_self.module(code, a, side)}}{%endfor%}
+{%endmacro%}
+
+{%macro module(code, a, side)%}
+{%if code == "cu"%}{{_self.custom(a, side)}}
+{%elseif code == "re"%}{{_self.recent(a, side)}}
+{%elseif code == "ft"%}{{_self.featured(a, side)}}
+{%elseif code == "s2"%}{{_self.people(a, side, "s2", "Subscribers", a.profile.subscribers, "subscribers", a.subscribers, "subscriber")}}
+{%elseif code == "s1"%}{{_self.people(a, side, "s1", "Subscriptions", a.profile.subscriptions, "subscriptions", a.subscriptions, "subscription")}}
+{%elseif code == "fr"%}{{_self.people(a, side, "fr", "Friends", a.profile.friends, "friends", a.friends, "friend")}}
+{%elseif code == "co"%}{{_self.comments(a, side)}}
+{%endif%}
+{%endmacro%}
+
+{%macro open(code, a, side, title, edit)%}
+{%set id = {"cu": "branding", "re": "recent_activity", "ft": "hubber_links", "s2": "subscribers", "s1": "subscriptions", "fr": "friends", "co": "comments"}[code]%}
+{%set list = side == 0 ? a.visible.left : a.visible.right%}
+<div class="inner-box" id="user_{{id}}">
+    <div style="zoom:1">
+        <div class="box-title title-text-color">{{title|raw}}</div>
+        {%if a.owner%}<div class="updown_arrows "><img id="user_{{id}}-left-arrow" src="/img/pixel.gif" class="module-left-arrow{{side == 0 ? " disabled"}}"{%if side == 1%} onclick="bv_move_left('{{id}}')"{%endif%}><img id="user_{{id}}-up-arrow" src="/img/pixel.gif" class="module-up-arrow{{list|first == code ? " disabled"}}" onclick="bv_move_up('{{id}}');return false"><img id="user_{{id}}-down-arrow" src="/img/pixel.gif" class="module-down-arrow{{list|last == code ? " disabled"}}" onclick="bv_move_down('{{id}}');return false"><img id="user_{{id}}-right-arrow" src="/img/pixel.gif" class="module-right-arrow{{side == 1 ? " disabled"}}"{%if side == 0%} onclick="bv_move_right('{{id}}')"{%endif%}></div>{%endif%}
+        <div style="float:right;zoom:1;_display:inline;white-space:nowrap">
+            {%if code == "co"%}<div style="float:right"><a href="{{a.handle}}">Refresh</a></div>{%endif%}
+            {%if a.owner and edit%}<a class="channel-cmd" href="#" onclick="document.getElementById('user_{{id}}').classList.add('edit_mode');return false;" id="user_{{id}}_edit_link">edit</a>{%endif%}
+        </div>
+        <div class="cb"></div>
+    </div>
+    {%if a.owner and edit == "rows"%}
+        <img src="/img/pixel.gif" class="edit-widget" style="right: 85px;">
+        <div class="edit_info">
+            <form action="{{a.handle}}" method="POST" onsubmit="return false">
+            <div class="edit_top_box" style="padding: 6px;">
+                <div class="edit_info">
+                    <div id="edit_info" style="float:left;padding-left:4px;">
+                        <div>Rows to show:
+                            <select name="rows_to_show" id="rows_to_show_{{id}}">
+                                {%for n in 1..3%}<option value="{{n}}"{%if a.rows[id] == n%} selected=""{%endif%}>{{n}}</option>{%endfor%}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="spacer">&nbsp;</div>
+                </div>
+                <div class="edit_profile_separator spacer" style="border-style: solid">&nbsp;</div>
+                <div class="user_{{id}}_save_cancel" style="position:relative;line-height: 27px;">
+                    <button type="button" class=" yt-uix-button yt-uix-button-primary" name="save_settings_user_{{id}}" onclick="save_rows('{{id}}');"><span class="yt-uix-button-content">Save Changes</span></button>
+                    or
+                    <a href="#" onclick="document.getElementById('user_{{id}}').classList.remove('edit_mode');return false;">Cancel</a>
+                    <div class="save_overlay" style="padding:0.4em;padding-left:3em;width:60%"><img src="/img/icn_loading_animated.gif"></div>
+                </div>
+            </div>
+            </form>
+        </div>
+    {%elseif a.owner and edit == "featured"%}
+        <img src="/img/pixel.gif" class="edit-widget" style="right: 85px;">
+        <div class="edit_info">
+            <form action="{{a.handle}}" method="POST" onsubmit="return false">
+            <div class="edit_top_box" style="padding: 6px;">
+                <div class="edit_info">
+                    <div id="edit_info_fc_title" style="float:left;padding-left:4px;">
+                        <div style="float:left;">Title:</div>
+                        <br>
+                        <div style="float:left;text-align:right;">
+                            <input type="text" name="fc_title" maxlength="60" style="width: 245px;" id="fc_title" value="{{a.profile.featured_title ?: "Featured Channels"}}">
+                        </div>
+                        <div style="float:left;margin-top: 6px;">Enter the usernames of the channels you want to feature, separated by commas (up to 8).</div>
+                        <div style="float:left;text-align:right;">
+                            <textarea maxlength="125" name="fc" id="fc" class="edit_text" style="width: 245px;height: 80px;resize: none;margin-top: 2px;margin-bottom: 6px;">{{a.profile.featured_channels}}</textarea>
+                        </div>
+                    </div>
+                    <div class="spacer">&nbsp;</div>
+                </div>
+                <div class="edit_profile_separator spacer" style="border-style: solid">&nbsp;</div>
+                <div class="user_hubber_links_save_cancel" style="position:relative;line-height: 27px;">
+                    <button type="button" class=" yt-uix-button yt-uix-button-primary" name="save_settings_user_hubber_links" onclick="save_featured_channels();"><span class="yt-uix-button-content">Save Changes</span></button>
+                    or
+                    <a href="#" onclick="document.getElementById('user_hubber_links').classList.remove('edit_mode');return false;">Cancel</a>
+                    <div class="save_overlay" style="padding:0.4em;padding-left:3em;width:60%"><img src="/img/icn_loading_animated.gif"></div>
+                </div>
+            </div>
+            </form>
+        </div>
+    {%endif%}
+    <div id="user_{{id}}-messages" style="color:#333;margin:1em;padding:1em;display:none"></div>
+{%endmacro%}
+
+{%macro people(a, side, code, title, total, page, list, key)%}
+{%set per = {"s2": 7, "s1": 7, "fr": 3}[code]%}
+{%set id = page%}
+{{_self.open(code, a, side, title ~ " (" ~ (total > 0 ? '<a href="' ~ a.handle ~ "/" ~ page ~ '" class="headersSmall" name="channel-box-item-count">' ~ total ~ "</a>" : "0") ~ ")", "rows")}}
+    <div id="user_{{id}}-body">
+        <div style="zoom:1;margin: 0 -12px">
+            {%for person in list.data%}
+            {%set name = attribute(person, key)%}
+            <div class="user-peep" style="width:{{(100 / per)|round(1, "floor")}}%;">
+                <center>
+                    <div class="user-thumb-large link-as-border-color"><div><a href="/user/{{name|url_encode}}"><img src="/vi/ava/{{name|url_encode}}.jpg" alt="{{name}}"></a></div></div>
+                    <a href="/user/{{name|url_encode}}" title="{{name}}">{{name|length > 10 ? name|slice(0, 9) ~ "..." : name}}</a>
+                </center>
+            </div>
+            {%endfor%}
+            <div style="clear:both;font-height:1px"></div>
+        </div>
+        {%if total > list.data|length%}<div style="font-size: 12px; text-align: right; margin-top: 7px;"><b><a name="channel-box-see-all" href="{{a.handle}}/{{page}}">see all</a></b></div>{%endif%}
+    </div>
+    <div class="clear"></div>
+</div>
+{%endmacro%}
+
+{%macro custom(a, side)%}
+{{_self.open("cu", a, side, a.profile.custom_title ?? "Custom Box", "")}}
+    <div id="user_branding-body" style="padding:6px 2px;word-wrap:break-word">{{a.custom_html|raw}}</div>
+    <div class="clear"></div>
+</div>
+{%endmacro%}
+
+{%macro featured(a, side)%}
+{{_self.open("ft", a, side, a.featured_channels_title|e, "featured")}}
+    {%for card in a.featured_channels%}
+    <div id="user_hubber_links-body">
+        <table border="0" cellspacing="0" cellpadding="0" width="100%">
+            <tbody><tr><td valign="top" width="48%" style="padding-bottom: 15px;">
+                <a href="/user/{{card.displayname|url_encode}}">{{card.displayname}}</a><br>
+                <div class="user-thumb-medium"><div><a href="/user/{{card.displayname|url_encode}}"><img id="" src="/vi/ava/{{card.displayname|url_encode}}.jpg" alt="{{card.displayname}}"></a></div></div>
+                <div><span class="smallText" width="100%">Videos:</span> {{card.videos|number_format}}</div>
+                <div><span class="smallText" width="100%">Channel Views:</span> {{card.channel_views|number_format}}</div>
+                <div><span class="smallText" width="100%">Subscribers:</span> {{card.subscribers|number_format}}</div>
+            </td></tr></tbody>
+        </table>
+    </div>
+    {%endfor%}
+    <div class="clear"></div>
+</div>
+{%endmacro%}
+
+{%macro recent(a, side)%}
+{{_self.open("re", a, side, "Recent Activity &nbsp;", "")}}
+    <div id="user_recent_activity-body">
+    {%if a.owner%}
+    <div id="feed_bulletin">
+        <form name="post_bulletin" action="{{a.handle}}" method="POST">
+            <input type="hidden" name="cst" value="{{a.cst}}">
+            <table border="0" cellspacing="0" cellpadding="0">
+                <tbody><tr>
+                    <td class="input_box_left"><span style="font-weight: bold; margin: 0px 3px;">{{a.profile.displayname}}</span></td>
+                    <td class="input_box_right" width="100%"><input id="bulletin_input" name="activity" type="text" maxlength="500" placeholder="..." onkeyup="document.getElementById('post_button_input').disabled = !this.value;"></td>
+                </tr></tbody>
+            </table>
+            <table border="0" cellspacing="0" cellpadding="0">
+                <tbody><tr>
+                    <td width="100%"></td>
+                    <td><div id="post_button" style="display: block;"><input id="post_button_input" type="submit" name="activity_post" value="post bulletin" disabled=""></div></td>
+                </tr></tbody>
+            </table>
+        </form>
+    </div>
+    {%endif%}
+    <div class="text-field recent-activity-content outer-box-bg-as-border">
+    <table id="feed_table" border="0" cellspacing="0" cellpadding="0" width="97%">
+        <tbody>
+        {%for item in a.recent.data%}
+            {%set n = loop.index%}
+            {%set long = (item.content|striptags|length) > 80%}
+            <tr id="feed_item_{{item.id}}" valign="top">
+                <td class="feed_icon"><img class="icon-{{{"bulletin": "BUL", "comment": "C", "favorite": "F", "friend": "FRI"}[item.type_name]}}" src="/img/pixel.gif"></td>
+                <td>
+                {%if item.type_name == "bulletin"%}
+                    <div><b>{{a.profile.displayname}}</b>&nbsp;{{item.content|striptags}}&nbsp;<span class="timestamp">({{ago(item.date)}})</span></div>
+                {%elseif item.type_name == "friend"%}
+                    {%set other = item.content != a.profile.displayname ? item.content : item.id%}
+                    <div class="feed_title">{{a.profile.displayname}} became friends with <a href="/user/{{other|url_encode}}">{{other}}</a> <span class="timestamp">({{ago(item.date)}})</span></div>
+                {%else%}
+                    <div class="feed_title">{{a.profile.displayname}} {%if item.type_name == "comment"%}commented on <a href="/watch?v={{item.id}}" rel="nofollow">{{item.title}}</a>{%else%}favorited a video{%endif%} <span class="timestamp">({{ago(item.date)}})</span></div>
+                    <div class="centerpiece">
+                        <div style="float:left; margin-right: 8px;"><a href="/watch?v={{item.id}}" rel="nofollow"><img style="width: 60px; height: 45px; border: 1px solid #999;" src="/vi/{{item.id}}/hqresdefault.jpg"></a></div>
+                        {%if item.type_name == "favorite"%}<div><a href="/watch?v={{item.id}}" rel="nofollow">{{item.title|length > 24 ? item.title|slice(0, 24) ~ "..." : item.title}}</a></div>{%endif%}
+                        <div style="width:210px">
+                            <span id="feed_item_j_{{n}}_collapsed" style="display: block;">{%if item.type_name == "comment"%}<i>"{{long ? item.content|striptags|slice(0, 80) ~ "..." : item.content|striptags}}"</i>{%else%}{{long ? item.content|striptags|slice(0, 80) ~ "..." : item.content|striptags}}{%endif%}&nbsp;
+                            {%if long%}<a href="#" onclick="document.getElementById('feed_item_j_{{n}}_collapsed').style.display='none';document.getElementById('feed_item_j_{{n}}_expanded').style.display='block';return false;" style="font-size: 10px;text-decoration: none;border-bottom: 1px dotted;" class="eLink">more</a>{%endif%}
+                            </span>
+                            {%if long%}<span id="feed_item_j_{{n}}_expanded" style="display:none">{%if item.type_name == "comment"%}<i>"{{item.content|striptags|nl2br}}"</i>{%else%}{{item.content|striptags|nl2br}}{%endif%}&nbsp;
+                            <a href="#" onclick="document.getElementById('feed_item_j_{{n}}_expanded').style.display='none';document.getElementById('feed_item_j_{{n}}_collapsed').style.display='block';return false;" style="font-size: 10px;text-decoration: none;border-bottom: 1px dotted;" class="eLink">less</a></span>{%endif%}
+                        </div>
+                    </div>
+                {%endif%}
+                </td>
+                <td class="feed_delete">&nbsp;{%if item.type_name == "bulletin" and a.owner%}<a href="{{a.handle}}?remove_post={{item.id}}" style="text-decoration: none; color: #000;"><img src="/img/pixel.gif"></a>{%endif%}</td>
+            </tr>
+            {%if not loop.last%}<tr id="feed_divider_{{item.id}}" class="divider"><td colspan="3" class="outer-box-bg-as-border divider">&nbsp;</td></tr>{%endif%}
+        {%endfor%}
+        </tbody>
+    </table>
+    {%if a.recent.data|length == 0%}<div class="alignC" style="margin: 20px;">No Recent Activity found...</div>{%endif%}
+    </div>
+    </div>
+    <div class="clear"></div>
+</div>
+{%endmacro%}
+
+{%macro comments(a, side)%}
+{{_self.open("co", a, side, "Channel Comments (" ~ a.profile.channel_comments ~ ")", "")}}
+    <div id="user_comments-body">
+    <div class="commentsTableFull text-field outer-box-bg-as-border">
+        <table border="0" cellspacing="0" cellpadding="0" id="profile_comments_table">
+            <tbody>
+            {%for comment in a.comments.data%}
+                {%set by = comment.displayname ?? comment.by_user%}
+                <tr class="commentsTableFull" id="cc_{{comment.id}}">
+                    <td valign="top" width="60" style="padding-bottom: 15px;">
+                        <div class="user-thumb-medium"><div>
+                            <a href="/user/{{by|url_encode}}"><img id="" src="/vi/ava/{{by|url_encode}}.jpg" alt="{{by}}"></a>
+                        </div></div>
+                    </td>
+                    <td valign="top" style="padding-bottom: 15px;">
+                        <div style="float:left; margin-bottom: 5px;">
+                            <a name="profile-comment-username" href="/user/{{by|url_encode}}" style="font-size: 12px;"><b>{{by}}</b></a>
+                            <span class="profile-comment-time-created">({{ago(comment.date)}})</span>
+                        </div>
+                        <div style="float:right; margin-bottom: 5px">
+                            {%if a.owner or comment.by_user == a.user%}<a style="float:right" href="{{a.handle}}?remove_comment={{comment.id}}">Delete</a>{%endif%}
+                        </div>
+                        <div class="profile-comment-body" style="clear:both;">{{comment.comment|striptags|nl2br}}</div>
+                    </td>
+                </tr>
+            {%endfor%}
+            </tbody>
+        </table>
+        {%if a.comments.data|length == 0%}<div class="alignC">There are no comments for this user.</div>{%endif%}
+    </div>
+    {%if not a.authorized%}
+        <div id="user-comments-login-add-comment" style="font-size: 12px; margin-top: 10px" class="alignC"><a href="/login?next={{a.handle|url_encode}}">Add Comment</a></div>
+    {%elseif a.can_comment%}
+        <div id="comment_entry_box"><a name="entry"></a>
+            <div style="padding-bottom: 3px; font-size: 14px;font-weight: bold;">Add Comment</div>
+            <form action="{{a.handle}}" method="POST">
+                <input type="hidden" name="cst" value="{{a.cst}}">
+                <textarea name="comment" id="comment_entry_box_text" cols="80" rows="3" maxlength="500" style="width:98%"></textarea>
+                <br>
+                <input id="comment_entry_submit_button" type="submit" name="channel_comment" value="Post Comment" style="margin-top:2px;">
+            </form>
+        </div>
+    {%elseif a.is_blocked or a.has_blocked%}
+        You can't comment on this channel because you are blocked!
+    {%endif%}
+    {%if a.comment_pages > 1%}
+        <div style="font-size: 12px; text-align: right; margin-top: 7px;font-weight:bold">
+        {%for n in 1..a.comment_pages%}{%if n == a.comment_page%}<span id="current-page-{{n}}">{{n}}</span>{%else%}<a href="{{a.handle}}{{n > 1 ? "/" ~ n}}" id="change-page-{{n}}" style="font-weight: bold;">{{n}}</a>{%endif%}&nbsp;{%endfor%}{%if a.comment_page < a.comment_pages%}<a href="{{a.handle}}/{{a.comment_page + 1}}" id="change-page-next" style="font-weight: bold;">Next</a>{%endif%}
+        </div>
+    {%endif%}
+    </div>
+    <div class="clear"></div>
+</div>
+{%endmacro%}

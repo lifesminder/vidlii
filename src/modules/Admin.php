@@ -756,7 +756,7 @@
         }
 
         /* ---------- settings (administrators): general, mail, cron, tools ---------- */
-        private const TABS = ["general" => "General", "mail" => "Mail", "cron" => "Cron", "tools" => "Tools"];
+        private const TABS = ["general" => "General", "mail" => "Mail", "captcha" => "Captcha", "cron" => "Cron", "tools" => "Tools"];
         private const MAIL = ["mail_enabled", "mail_host", "mail_port", "mail_security", "mail_username", "mail_from", "mail_from_name", "mail_verification", "mail_verify_cert"];
 
         private function tableExists(string $table): bool {
@@ -786,7 +786,8 @@
             $mail = [];
             foreach (self::MAIL as $k) $mail[substr($k, 5)] = $s[$k] ?? "";
             $mail["password_set"] = ($s["mail_password"] ?? "") !== "";
-            $args = ["tab" => $tab, "tabs" => self::TABS, "s" => $s, "o" => $o, "mail" => $mail, "tools" => array_map(fn($t) => $t[1], $this->tools())];
+            $captcha = ["enabled" => ($s["captcha_enabled"] ?? "0") === "1", "length" => max(3, min(8, (int)($s["captcha_length"] ?? 5))), "mode" => ($s["captcha_mode"] ?? "image") === "math" ? "math" : "image", "gd" => function_exists("imagecreatetruecolor"), "table" => $this->tableExists("captcha_challenges")];
+            $args = ["tab" => $tab, "tabs" => self::TABS, "s" => $s, "o" => $o, "mail" => $mail, "captcha" => $captcha, "tools" => array_map(fn($t) => $t[1], $this->tools())];
             if ($tab === "cron") $args += $this->cronData((int)($get["job"] ?? 0));
             return ["settings", $args];
         }
@@ -810,6 +811,13 @@
             }
             if (isset($post["save_logo"])) return $this->saveLogo($post, $files, $back);
             if (isset($post["save_mail"])) return $this->saveMail($post, $back);
+            if (isset($post["save_captcha"])) {
+                if (!empty($post["captcha_enabled"]) && !$this->tableExists("captcha_challenges")) return $this->go($back, "The captcha_challenges table doesn't exist yet. Run php bin/vidlii migrate first.", "red");
+                $this->setting("captcha_enabled", !empty($post["captcha_enabled"]) ? 1 : 0);
+                $this->setting("captcha_length", max(3, min(8, (int)($post["captcha_length"] ?? 5))));
+                $this->setting("captcha_mode", ($post["captcha_mode"] ?? "") === "math" ? "math" : "image");
+                return $this->go($back, "Captcha settings saved.");
+            }
             if (isset($post["test_mail"])) return $this->testMail($back);
             foreach ($this->tools() as $key => [$sql, $label]) if (isset($post["job_$key"])) { $this->run($sql); return $this->go($back, "$label recalculated or cleaned."); }
             if ($tab === "cron") return $this->doCron($post, $back);

@@ -1,0 +1,28 @@
+{# The captcha rows of a form (a table): needs captcha = {token, mode, question}, posts captcha_token and captcha_answer #}
+<tr id="captcha_row">
+    <td align="right" valign="top" style="padding-top:22px"><label for="captcha_answer">Captcha:</label></td>
+    <td align="left" style="text-align:left"><div style="width:172px;text-align:left">
+        <input type="hidden" name="captcha_token" id="captcha_token" value="{{captcha.token}}">
+        {%if captcha.mode == "image"%}
+        <img id="captcha_image" src="/captcha?t={{captcha.token}}" alt="Captcha" style="display:block;width:170px;height:56px;margin:0 0 4px 0;padding:0;border:1px solid #999">
+        {%else%}
+        <div id="captcha_question" style="margin:0 0 4px 0;padding:6px 0">{{captcha.question}}</div>
+        {%endif%}
+        <input type="text" name="captcha_answer" id="captcha_answer" maxlength="16" autocomplete="off" required style="display:block;box-sizing:border-box;width:172px;margin:0 0 3px 0">
+        <a href="#" onclick="return vlCaptchaRefresh()" style="font-size:11px;display:block;text-align:right">Another one</a>
+        <script>
+            function vlCaptchaRefresh() {
+                fetch("/captcha?new=1", {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(function (c) {
+                    if (!c || !c.token) return;
+                    document.getElementById("captcha_token").value = c.token;
+                    var image = document.getElementById("captcha_image"), question = document.getElementById("captcha_question");
+                    if (image) image.src = "/captcha?t=" + c.token;
+                    if (question) question.textContent = c.question;
+                    document.getElementById("captcha_answer").value = "";
+                });
+                return false;
+            }
+        </script>
+        </div>
+    </td>
+</tr>

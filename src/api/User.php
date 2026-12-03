@@ -91,23 +91,121 @@
 					if($check_existance["count"] == 1) {
 						$from = $session["user"]["displayname"]; $to = $check_existance["data"]["displayname"];
 						if($from != $to) {
+							$blocked = $this->db("SELECT count(*) AS c FROM users_block WHERE (blocker = :a AND blocked = :b) OR (blocker = :b AND blocked = :a)", false, ["a" => $session["user"]["username"], "b" => $check_existance["data"]["username"]]);
+							if((int)($blocked["data"]["c"] ?? 0) > 0) return $this->api_message(-1, "You cannot interact with $to!");
 							$is_subscribed = (bool)$this->db("SELECT count(*) from subscriptions where subscriber = '$from' and subscription = '$to'")["data"]["count(*)"];
 							if($is_subscribed) {
 								$unsubscribe = $this->db("DELETE from subscriptions where subscriber = '$from' and subscription = '$to'");
 								$unsubscription_visual = $this->db("UPDATE users set subscriptions = subscriptions - 1 where username = '$from'");
 								$unsubscribe_visual = $this->db("UPDATE users set subscribers = subscribers - 1 where username = '$to'");
-								$data = $this->api_message(1, "Unsubscribed successfully");
+								$data = $this->answer("Unsubscribed successfully", $session["user"], $check_existance["data"]);
 							} else {
 								$subscribe = $this->db("INSERT into subscriptions (subscriber, subscription, submit_date, source) values ('$from', '$to', '".date("Y-m-d")."', 'channels')");
 								$subscription_visual = $this->db("UPDATE users set subscriptions = subscriptions + 1 where username = '$from'");
 								$subscribe_visual = $this->db("UPDATE users set subscribers = subscribers + 1 where username = '$to'");
-								$data = $this->api_message(1, "Subscribed successfully");
+								$data = $this->answer("Subscribed successfully", $session["user"], $check_existance["data"]);
 							}
 						} else $data = $this->api_message(-1, "You can't subscribe to yourself");
 					} else $data = $this->api_message(-1, "User not found");
 				} else $data = $this->api_message(-1, "Select channel where you want to subscribe");
 			} else $data = $this->api_message(-1, "You must log in to subscribe to others");
 			return $data;
+		}
+
+		/* The signed in user and the channel they act on (a user name or a display name): [viewer, channel] or an error answer */
+		private function target($args) {
+			$session = $this->session($_COOKIE["session"] ?? "");
+			$viewer = $session["user"] ?? [];
+			if((int)($viewer["id"] ?? -1) < 1) return $this->api_message(-1, "You must log in first");
+			if(($_SERVER["HTTP_X_REQUESTED_WITH"] ?? "") !== "vl") return $this->api_message(-1, "Something went wrong");
+			$to = (string)($args["to"] ?? "");
+			$found = $this->db("SELECT username, displayname, can_friend FROM users WHERE (username = :n OR displayname = :n) AND banned = 0", false, ["n" => $to]);
+			if(($found["count"] ?? 0) != 1) return $this->api_message(-1, "User not found");
+			if($found["data"]["username"] === $viewer["username"]) return $this->api_message(-1, "You can't do this to yourself");
+			return [$viewer, $found["data"]];
+		}
+
+		/* What the buttons of a channel draw: whether the signed in user subscribes to it, has blocked it and where the friendship stands (friend_0 none, friend_1 friends, friend_2 invited by the user, friend_3 invited by the channel) */
+		private function state($viewer, $channel) {
+			$pair = ["a" => $viewer["username"], "b" => $channel["username"], "c" => $viewer["displayname"] ?? $viewer["username"], "d" => $channel["displayname"]];
+			$blocked = (int)($this->db("SELECT count(*) AS c FROM users_block WHERE blocker = :a AND blocked = :b", false, ["a" => $pair["a"], "b" => $pair["b"]])["data"]["c"] ?? 0) > 0;
+			$subscribed = (int)($this->db("SELECT count(*) AS c FROM subscriptions WHERE subscriber IN (:a, :c) AND subscription IN (:b, :d)", false, $pair)["data"]["c"] ?? 0) > 0;
+			$row = $this->db("SELECT status, by_user FROM friends WHERE (friend_1 = :a AND friend_2 = :b) OR (friend_1 = :b AND friend_2 = :a)", false, ["a" => $pair["a"], "b" => $pair["b"]]);
+			$friend = 0;
+			if(($row["count"] ?? 0) > 0) $friend = (int)$row["data"]["status"] == 1 ? 1 : ($row["data"]["by_user"] === $pair["a"] ? 2 : 3);
+			$state = ["subscribed" => $subscribed, "blocked" => $blocked];
+			for($i = 0; $i < 4; $i++) $state["friend_$i"] = !$blocked && $friend == $i;
+			return $state;
+		}
+
+		private function answer($message, $viewer, $channel) {
+			$answer = $this->api_message(1, $message);
+			$answer["data"] = $this->state($viewer, $channel);
+			return $answer;
+		}
+
+		/* GET /api/user/friend?to=NAME: invites the channel, accepts its invitation, cancels the invitation sent to it or removes the friend, whichever applies */
+		function friend($args, $files = []) {
+			$target = $this->target($args);
+			if(isset($target["status"])) return $target;
+			[$viewer, $channel] = $target;
+			if(empty($viewer["activated"])) return $this->api_message(-1, "Please click on the activation link we sent to your email first");
+			$pair = ["a" => $viewer["username"], "b" => $channel["username"]];
+
+			if((int)($this->db("SELECT count(*) AS c FROM users_block WHERE (blocker = :a AND blocked = :b) OR (blocker = :b AND blocked = :a)", false, $pair)["data"]["c"] ?? 0) > 0)
+				return $this->api_message(-1, "You cannot interact with ".$channel["displayname"]."!");
+
+			$row = $this->db("SELECT status, by_user FROM friends WHERE (friend_1 = :a AND friend_2 = :b) OR (friend_1 = :b AND friend_2 = :a)", false, $pair);
+			if(($row["count"] ?? 0) < 1) {
+				if((int)$channel["can_friend"] == 0) return $this->api_message(-1, $channel["displayname"]." has disabled friend requests");
+				$this->db("INSERT INTO friends (friend_1, friend_2, by_user, status, sent_on, seen) VALUES (:a, :b, :a, 0, :d, 0)", false, $pair + ["d" => date("Y-m-d H:i:s")]);
+				return $this->answer("Friend invitation sent", $viewer, $channel);
+			}
+
+			$status = (int)$row["data"]["status"];
+			$mine = $row["data"]["by_user"] === $viewer["username"];
+			if($status == 0 && !$mine) {
+				$this->db("UPDATE friends SET status = 1, sent_on = :d WHERE (friend_1 = :a AND friend_2 = :b) OR (friend_1 = :b AND friend_2 = :a)", false, $pair + ["d" => date("Y-m-d H:i:s")]);
+				$this->db("UPDATE users SET friends = friends + 1 WHERE username IN (:a, :b)", false, $pair);
+				return $this->answer("You are now friends with ".$channel["displayname"], $viewer, $channel);
+			}
+			$this->db("DELETE FROM friends WHERE (friend_1 = :a AND friend_2 = :b) OR (friend_1 = :b AND friend_2 = :a)", false, $pair);
+			if($status == 1) {
+				$this->db("UPDATE users SET friends = GREATEST(friends - 1, 0) WHERE username IN (:a, :b)", false, $pair);
+				return $this->answer("Friend removed", $viewer, $channel);
+			}
+			return $this->answer("Friend invitation canceled", $viewer, $channel);
+		}
+
+		/* GET /api/user/block?to=NAME: blocks the channel (ending the subscriptions and the friendship between both) or lifts the block the signed in user put on it */
+		function block($args, $files = []) {
+			$target = $this->target($args);
+			if(isset($target["status"])) return $target;
+			[$viewer, $channel] = $target;
+			$pair = ["a" => $viewer["username"], "b" => $channel["username"]];
+
+			if((int)($this->db("SELECT count(*) AS c FROM users_block WHERE blocker = :a AND blocked = :b", false, $pair)["data"]["c"] ?? 0) > 0) {
+				$this->db("DELETE FROM users_block WHERE blocker = :a AND blocked = :b", false, $pair);
+				return $this->answer("User unblocked", $viewer, $channel);
+			}
+			$this->db("INSERT INTO users_block (blocker, blocked) VALUES (:a, :b)", false, $pair);
+
+			/* subscriptions are kept by user name or display name; the counters follow the rows that were removed */
+			$names = ["a" => $viewer["username"], "b" => $channel["username"], "c" => $viewer["displayname"] ?? $viewer["username"], "d" => $channel["displayname"]];
+			foreach([["a, :c", "b, :d", "a", "b"], ["b, :d", "a, :c", "b", "a"]] as [$from, $to, $subscriber, $subscription]) {
+				$count = (int)($this->db("SELECT count(*) AS c FROM subscriptions WHERE subscriber IN (:$from) AND subscription IN (:$to)", false, $names)["data"]["c"] ?? 0);
+				if($count < 1) continue;
+				$this->db("DELETE FROM subscriptions WHERE subscriber IN (:$from) AND subscription IN (:$to)", false, $names);
+				$this->db("UPDATE users SET subscriptions = GREATEST(subscriptions - :n, 0) WHERE username = :s", false, ["n" => $count, "s" => $names[$subscriber]]);
+				$this->db("UPDATE users SET subscribers = GREATEST(subscribers - :n, 0) WHERE username = :s", false, ["n" => $count, "s" => $names[$subscription]]);
+			}
+
+			$friend = $this->db("SELECT status FROM friends WHERE (friend_1 = :a AND friend_2 = :b) OR (friend_1 = :b AND friend_2 = :a)", false, $pair);
+			if(($friend["count"] ?? 0) > 0) {
+				$this->db("DELETE FROM friends WHERE (friend_1 = :a AND friend_2 = :b) OR (friend_1 = :b AND friend_2 = :a)", false, $pair);
+				if((int)$friend["data"]["status"] == 1) $this->db("UPDATE users SET friends = GREATEST(friends - 1, 0) WHERE username IN (:a, :b)", false, $pair);
+			}
+			return $this->answer("User blocked", $viewer, $channel);
 		}
 
 		function check($args, $files = null) {
