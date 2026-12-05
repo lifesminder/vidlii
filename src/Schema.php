@@ -857,7 +857,8 @@
                 foreach($spec["columns"] as $column => $definition) {
                     $editor = Column::editor()
                         ->setQuotedName($column)
-                        ->setTypeName($definition[0])
+                        // tinyint(1) is a number for this code ("= 1", "SET seen = 1"), PostgreSQL would make it a real boolean which refuses that
+                        ->setTypeName($definition[0] == "boolean" && !$mysql && !$nocase ? "smallint" : $definition[0])
                         ->setNotNull(!($definition["null"] ?? false));
                     if(isset($definition[1])) $editor->setLength($definition[1]);
                     if(array_key_exists("default", $definition)) {

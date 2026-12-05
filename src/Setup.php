@@ -41,16 +41,23 @@
                                     $conn = \Doctrine\DBAL\DriverManager::getConnection($connectionParams);
                                     $conn->executeQuery("SELECT 1");
                                 } else {
-                                    $conn = \Doctrine\DBAL\DriverManager::getConnection($connectionParams);
+                                    if($type == "postgres") {
+                                        // PostgreSQL uses the database which already exists, nothing is dropped or created
+                                        $node .= "/".$db."?charset=utf8";
+                                        $conn = \Doctrine\DBAL\DriverManager::getConnection($this->dsn()->parse($node));
+                                        $conn->executeQuery("SELECT 1");
+                                    } else {
+                                        $conn = \Doctrine\DBAL\DriverManager::getConnection($connectionParams);
 
-                                    // Initialize schema manager and create DB, if exists, delete and make new one
-                                    $schemaManager = $conn->createSchemaManager();
-                                    $existingDatabases = array_map(function($e) { return strtolower($e); }, $schemaManager->listDatabases());
-                                    if(in_array(strtolower($db), $existingDatabases)) {
-                                        $schemaManager->dropDatabase($db);
+                                        // Initialize schema manager and create DB, if exists, delete and make new one
+                                        $schemaManager = $conn->createSchemaManager();
+                                        $existingDatabases = array_map(function($e) { return strtolower($e); }, $schemaManager->listDatabases());
+                                        if(in_array(strtolower($db), $existingDatabases)) {
+                                            $schemaManager->dropDatabase($db);
+                                        }
+                                        $schemaManager->createDatabase($db);
+                                        $node .= "/".$db."?charset=utf8mb4";
                                     }
-                                    $schemaManager->createDatabase($db);
-                                    $node .= "/".$db."?charset=".($type == "mysql" ? "utf8mb4" : "utf8");
                                 }
 
                                 // Make a cookie with Step 1 details
@@ -93,13 +100,15 @@
                                         ob_end_clean();
                                     }
 
+                                    // host, db, username and password for the legacy code come from the same DSN
+                                    $params = $this->dsn()->parse($node);
                                     $file = fopen($envFile, "w");
                                     fwrite($file, "database = \"".$node."\"\n");
-                                    fwrite($file, "host = \"".$_SESSION["host"]."\"\n");
-                                    fwrite($file, "db = \"".$_SESSION["name"]."\"\n");
-                                    fwrite($file, "username = \"".$_SESSION["username"]."\"\n");
-                                    if(isset($_SESSION["password"]) && $_SESSION["password"] != "")
-                                        fwrite($file, "password = \"".$_SESSION["password"]."\"\n");
+                                    fwrite($file, "host = \"".($params["host"] ?? "")."\"\n");
+                                    fwrite($file, "db = \"".($params["dbname"] ?? "")."\"\n");
+                                    fwrite($file, "username = \"".($params["user"] ?? "")."\"\n");
+                                    if(($params["password"] ?? "") != "")
+                                        fwrite($file, "password = \"".$params["password"]."\"\n");
                                     fclose($file);
 
                                     // And apply them

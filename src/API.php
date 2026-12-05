@@ -349,6 +349,8 @@
                     "last" => $this->lastId()
                 ];
 			} catch(\Exception $e) {
+                // Without this a failing query is only an empty result for the caller
+                error_log("VidLii SQL error: ".$e->getMessage()." | ".preg_replace('/\s+/', ' ', substr($query, 0, 300)));
                 $data = ["status" => -1, "message" => $e->getMessage()];
             }
 			return $data;
